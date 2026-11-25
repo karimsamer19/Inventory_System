@@ -10,3 +10,4 @@ G:\vs code\Full Projects\InventoryMangementSystem\Backend\src\BuildingBlocks\obj
 G:\vs code\Full Projects\InventoryMangementSystem\Backend\src\BuildingBlocks\obj\Debug\net10.0\refint\BuildingBlocks.dll
 G:\vs code\Full Projects\InventoryMangementSystem\Backend\src\BuildingBlocks\obj\Debug\net10.0\BuildingBlocks.pdb
 G:\vs code\Full Projects\InventoryMangementSystem\Backend\src\BuildingBlocks\obj\Debug\net10.0\ref\BuildingBlocks.dll
+G:\vs code\Full Projects\InventoryMangementSystem\Backend\src\BuildingBlocks\obj\Debug\net10.0\BuildingBlocks.sourcelink.json

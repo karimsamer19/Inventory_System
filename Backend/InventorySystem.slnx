@@ -1,16 +1,33 @@
 <Solution>
   <Folder Name="/src/">
-    <Project Path="src/BuildingBlocks/BuildingBlocks.csproj" />
     <Project Path="src/InventorySystem.API/InventorySystem.API.csproj" />
   </Folder>
-  <Folder Name="/src/Modules/">
-    <Project Path="src/Modules/Product/Product.csproj" />
-    <Project Path="src/Modules/Purchase/Purchase.csproj" />
-    <Project Path="src/Modules/Sales/Sales.csproj" />
-    <Project Path="src/Modules/Stock/Stock.csproj" />
-    <Project Path="src/Modules/Transfer/Transfer.csproj" />
-    <Project Path="src/Modules/User/User.csproj" />
-    <Project Path="src/Modules/Warehouse/Warehouse.csproj" />
+  <Folder Name="/src/BuildingBlocks/">
+    <Project Path="src/BuildingBlocks/Domain/BuildingBlocks.Domain.csproj" />
+    <Project Path="src/BuildingBlocks/Application/BuildingBlocks.Application.csproj" />
+    <Project Path="src/BuildingBlocks/Infrastructure/BuildingBlocks.Infrastructure.csproj" />
   </Folder>
-  <Folder Name="/src/Modules/Product/" />
+  <Folder Name="/src/Modules/">
+    <Project Path="src/Modules/ProductModule/Domain/ProductModule.Domain.csproj" />
+    <Project Path="src/Modules/ProductModule/Application/ProductModule.Application.csproj" />
+    <Project Path="src/Modules/ProductModule/Infrastructure/ProductModule.Infrastructure.csproj" />
+    <Project Path="src/Modules/PurchaseModule/Domain/PurchaseModule.Domain.csproj" />
+    <Project Path="src/Modules/PurchaseModule/Application/PurchaseModule.Application.csproj" />
+    <Project Path="src/Modules/PurchaseModule/Infrastructure/PurchaseModule.Infrastructure.csproj" />
+    <Project Path="src/Modules/SalesModule/Domain/SalesModule.Domain.csproj" />
+    <Project Path="src/Modules/SalesModule/Application/SalesModule.Application.csproj" />
+    <Project Path="src/Modules/SalesModule/Infrastructure/SalesModule.Infrastructure.csproj" />
+    <Project Path="src/Modules/StockModule/Domain/StockModule.Domain.csproj" />
+    <Project Path="src/Modules/StockModule/Application/StockModule.Application.csproj" />
+    <Project Path="src/Modules/StockModule/Infrastructure/StockModule.Infrastructure.csproj" />
+    <Project Path="src/Modules/TransferModule/Domain/TransferModule.Domain.csproj" />
+    <Project Path="src/Modules/TransferModule/Application/TransferModule.Application.csproj" />
+    <Project Path="src/Modules/TransferModule/Infrastructure/TransferModule.Infrastructure.csproj" />
+    <Project Path="src/Modules/UserModule/Domain/UserModule.Domain.csproj" />
+    <Project Path="src/Modules/UserModule/Application/UserModule.Application.csproj" />
+    <Project Path="src/Modules/UserModule/Infrastructure/UserModule.Infrastructure.csproj" />
+    <Project Path="src/Modules/WarehouseModule/Domain/WarehouseModule.Domain.csproj" />
+    <Project Path="src/Modules/WarehouseModule/Application/WarehouseModule.Application.csproj" />
+    <Project Path="src/Modules/WarehouseModule/Infrastructure/WarehouseModule.Infrastructure.csproj" />
+  </Folder>
 </Solution>

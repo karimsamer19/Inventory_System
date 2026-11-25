@@ -1,0 +1,12 @@
+G:\vs code\Full Projects\InventoryMangementSystem\Backend\src\Modules\User\bin\Debug\net10.0\User.deps.json
+G:\vs code\Full Projects\InventoryMangementSystem\Backend\src\Modules\User\bin\Debug\net10.0\User.dll
+G:\vs code\Full Projects\InventoryMangementSystem\Backend\src\Modules\User\bin\Debug\net10.0\User.pdb
+G:\vs code\Full Projects\InventoryMangementSystem\Backend\src\Modules\User\obj\Debug\net10.0\User.GeneratedMSBuildEditorConfig.editorconfig
+G:\vs code\Full Projects\InventoryMangementSystem\Backend\src\Modules\User\obj\Debug\net10.0\User.AssemblyInfoInputs.cache
+G:\vs code\Full Projects\InventoryMangementSystem\Backend\src\Modules\User\obj\Debug\net10.0\User.AssemblyInfo.cs
+G:\vs code\Full Projects\InventoryMangementSystem\Backend\src\Modules\User\obj\Debug\net10.0\User.csproj.CoreCompileInputs.cache
+G:\vs code\Full Projects\InventoryMangementSystem\Backend\src\Modules\User\obj\Debug\net10.0\User.dll
+G:\vs code\Full Projects\InventoryMangementSystem\Backend\src\Modules\User\obj\Debug\net10.0\refint\User.dll
+G:\vs code\Full Projects\InventoryMangementSystem\Backend\src\Modules\User\obj\Debug\net10.0\User.pdb
+G:\vs code\Full Projects\InventoryMangementSystem\Backend\src\Modules\User\obj\Debug\net10.0\ref\User.dll
+G:\vs code\Full Projects\InventoryMangementSystem\Backend\src\Modules\User\obj\Debug\net10.0\User.csproj.AssemblyReference.cache

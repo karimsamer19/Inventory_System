@@ -1,0 +1,12 @@
+G:\vs code\Full Projects\InventoryMangementSystem\Backend\src\Modules\Stock\bin\Debug\net10.0\Stock.deps.json
+G:\vs code\Full Projects\InventoryMangementSystem\Backend\src\Modules\Stock\bin\Debug\net10.0\Stock.dll
+G:\vs code\Full Projects\InventoryMangementSystem\Backend\src\Modules\Stock\bin\Debug\net10.0\Stock.pdb
+G:\vs code\Full Projects\InventoryMangementSystem\Backend\src\Modules\Stock\obj\Debug\net10.0\Stock.GeneratedMSBuildEditorConfig.editorconfig
+G:\vs code\Full Projects\InventoryMangementSystem\Backend\src\Modules\Stock\obj\Debug\net10.0\Stock.AssemblyInfoInputs.cache
+G:\vs code\Full Projects\InventoryMangementSystem\Backend\src\Modules\Stock\obj\Debug\net10.0\Stock.AssemblyInfo.cs
+G:\vs code\Full Projects\InventoryMangementSystem\Backend\src\Modules\Stock\obj\Debug\net10.0\Stock.csproj.CoreCompileInputs.cache
+G:\vs code\Full Projects\InventoryMangementSystem\Backend\src\Modules\Stock\obj\Debug\net10.0\Stock.dll
+G:\vs code\Full Projects\InventoryMangementSystem\Backend\src\Modules\Stock\obj\Debug\net10.0\refint\Stock.dll
+G:\vs code\Full Projects\InventoryMangementSystem\Backend\src\Modules\Stock\obj\Debug\net10.0\Stock.pdb
+G:\vs code\Full Projects\InventoryMangementSystem\Backend\src\Modules\Stock\obj\Debug\net10.0\ref\Stock.dll
+G:\vs code\Full Projects\InventoryMangementSystem\Backend\src\Modules\Stock\obj\Debug\net10.0\Stock.csproj.AssemblyReference.cache

@@ -9,9 +9,14 @@
   <ItemGroup>
     <PackageReference Include="DotNetEnv" Version="3.2.0" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.12" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.12">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\BuildingBlocks\Infrastructure\BuildingBlocks.Infrastructure.csproj" />
     <ProjectReference Include="..\Modules\ProductModule\Application\ProductModule.Application.csproj" />
     <ProjectReference Include="..\Modules\ProductModule\Infrastructure\ProductModule.Infrastructure.csproj" />
     <ProjectReference Include="..\Modules\PurchaseModule\Application\PurchaseModule.Application.csproj" />

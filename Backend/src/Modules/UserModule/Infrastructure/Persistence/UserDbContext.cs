@@ -1,3 +1,4 @@
+using BuildingBlocks.Infrastructure.Configrations;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using UserModule.Domain.Entities;
@@ -9,6 +10,19 @@ public class UserDbContext : IdentityDbContext<User>
     public UserDbContext(DbContextOptions<UserDbContext> options) : base(options)
     {
     }
-    public DbSet<User> users => Set<User>();
+    public DbSet<Role> roles => Set<Role>();
+    public DbSet<Permission> permissions => Set<Permission>();
+    public DbSet<RolePermission> rolesPemessions => Set<RolePermission>();
+
+    // ? فنكشن جاهة من IdentityDbContext بتخليني اتحكم في Configration
+    protected override void OnModelCreating(ModelBuilder builder)
+    {
+        base.OnModelCreating(builder);
+
+        builder.Owned<Address>();
+
+        builder.Entity<User>()
+            .OwnsOne(user => user.Address);
+    }
 
 }

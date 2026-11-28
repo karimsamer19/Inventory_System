@@ -30,4 +30,14 @@
     <Project Path="src/Modules/WarehouseModule/Application/WarehouseModule.Application.csproj" />
     <Project Path="src/Modules/WarehouseModule/Infrastructure/WarehouseModule.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/tests/" />
+  <Folder Name="/tests/BuildingBlocks/">
+    <Project Path="tests/BuildingBlocks/BuildingBlocks.IntegrationTests/BuildingBlocks.IntegrationTests.csproj" />
+    <Project Path="tests/BuildingBlocks/BuildingBlocks.UnitTest/BuildingBlocks.UnitTest.csproj" />
+  </Folder>
+  <Folder Name="/tests/Modules/" />
+  <Folder Name="/tests/Modules/UserModule/">
+    <Project Path="tests/Modules/UserModule/User.IntegrationTests/User.IntegrationTests.csproj" />
+    <Project Path="tests/Modules/UserModule/User.UnitTests/User.UnitTests.csproj" />
+  </Folder>
 </Solution>

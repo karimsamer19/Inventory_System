@@ -1,3 +1,4 @@
+using BuildingBlocks.Infrastructure.Configrations;
 using DotNetEnv;
 using ProductModule.Infrastructure;
 using PurchaseModule.Infrastructure;
@@ -5,16 +6,15 @@ using SalesModule.Infrastructure;
 using StockModule.Infrastructure;
 using TransferModule.Infrastructure;
 using UserModule.Infrastructure;
+using UserModule.Infrastructure.Persistence;
 using WarehouseModule.Infrastructure;
 
-
-
-Env.Load();
+// Load environment variables from the .env file
+EnvironmentConfiguration.LoadEnvVariables();
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-
 builder.Services
     .AddProductInfrastructure(builder.Configuration)
     .AddPurchaseInfrastructure(builder.Configuration)
@@ -25,12 +25,8 @@ builder.Services
     .AddWarehouseInfrastructure(builder.Configuration);
 
 builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 builder.Services.AddAuthentication();
-
-
-
 
 var app = builder.Build();
 

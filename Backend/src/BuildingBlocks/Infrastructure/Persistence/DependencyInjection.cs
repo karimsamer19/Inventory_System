@@ -12,6 +12,7 @@ public static class DependencyInjection
         IConfiguration configuration)
         where TContext : DbContext
     {
+
         var connectionStringBuilder = new NpgsqlConnectionStringBuilder
         {
             Host = configuration["DB_HOST"],

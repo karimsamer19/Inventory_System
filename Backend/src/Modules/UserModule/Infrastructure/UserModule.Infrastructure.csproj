@@ -5,6 +5,7 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="..\..\..\BuildingBlocks\Infrastructure\BuildingBlocks.Infrastructure.csproj" />
     <ProjectReference Include="..\Application\UserModule.Application.csproj" />
     <ProjectReference Include="..\Domain\UserModule.Domain.csproj" />
   </ItemGroup>

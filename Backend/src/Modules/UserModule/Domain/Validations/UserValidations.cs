@@ -10,4 +10,33 @@ public static class UserValidations
         return birthday > minimumBirthday &&
                birthday <= maximumBirthday;
     }
+    public const int FirstNameMinLength = 2;
+    public const int FirstNameMaxLength = 50;
+
+    public const int LastNameMinLength = 2;
+    public const int LastNameMaxLength = 50;
+
+    public static bool IsFirstNameValid(string? firstName)
+    {
+        if (string.IsNullOrWhiteSpace(firstName))
+            return false;
+
+        var name = firstName.Trim();
+
+        return name.Length >= FirstNameMinLength &&
+               name.Length <= FirstNameMaxLength;
+    }
+
+    public static bool IsLastNameValid(string? lastName)
+    {
+        if (string.IsNullOrWhiteSpace(lastName))
+            return false;
+
+        var name = lastName.Trim();
+
+        return name.Length >= LastNameMinLength &&
+               name.Length <= LastNameMaxLength;
+    }
+
+    
 }

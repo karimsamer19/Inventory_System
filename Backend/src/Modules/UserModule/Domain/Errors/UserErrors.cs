@@ -5,4 +5,10 @@ public static class UserErrors
 {
     public static DomainException InvalidBirthday() =>
         new($"Birthday must be More than 18 and lower than 60");
+
+    public static DomainException InvalidFirstName(int minLength, int maxLength) =>
+        new($"First name must be between {minLength} and {maxLength} characters.");
+
+    public static DomainException InvalidLastName(int minLength, int maxLength) =>
+        new($"Last name must be between {minLength} and {maxLength} characters.");
 }

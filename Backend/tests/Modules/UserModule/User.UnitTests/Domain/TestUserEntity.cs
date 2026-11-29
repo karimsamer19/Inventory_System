@@ -1,8 +1,6 @@
-
-using Microsoft.VisualStudio.TestTools.UnitTesting;
-using UserModule.Domain.Entities;
 using UserModule.Domain.Enums;
 using UserModule.Domain.Errors;
+
 using AddressValueObject = UserModule.Domain.Entities.Address;
 using UserEntity = UserModule.Domain.Entities.User;
 
@@ -11,16 +9,30 @@ namespace Inventory.Tests.Modules.UserModule.Domain.Entities;
 [TestClass]
 public class TestUserEntity
 {
-    private static readonly Guid ValidRoleId =
-        Guid.NewGuid();
+    private static readonly Guid ValidRoleId = Guid.NewGuid();
 
     private static readonly DateOnly ValidBirthday =
         DateOnly.FromDateTime(DateTime.UtcNow).AddYears(-25);
+
+    private const string ValidFirstName = "Karim";
+    private const string ValidLastName = "Samer";
 
     private const string ValidCountry = "Egypt";
     private const string ValidCity = "Cairo";
     private const string ValidStreet = "Nasr City";
     private const string ValidBuildingNumber = "12";
+
+    private static UserEntity CreateValidUser(
+        DateOnly? birthday = null,
+        AddressValueObject? address = null)
+    {
+        return new UserEntity(
+            ValidRoleId,
+            ValidFirstName,
+            ValidLastName,
+            birthday,
+            address);
+    }
 
     private static AddressValueObject CreateAddress()
     {
@@ -30,16 +42,7 @@ public class TestUserEntity
             ValidStreet,
             ValidBuildingNumber,
             "5",
-            "12345"
-        );
-    }
-
-    private static Role CreateRole()
-    {
-        return new Role(
-            "Admin",
-            "Administrator role"
-        );
+            "12345");
     }
 
     // -----------------------------------------
@@ -49,130 +52,249 @@ public class TestUserEntity
     [TestMethod]
     public void Constructor_ShouldCreateUser_WhenParametersAreValid()
     {
-        // Arrange
         var address = CreateAddress();
 
-        // Act
-        var user = new UserEntity(
-            ValidRoleId,
-            ValidBirthday,
-            address
-        );
+        var user = CreateValidUser(ValidBirthday, address);
 
-        // Assert
         Assert.IsFalse(string.IsNullOrWhiteSpace(user.Id));
         Assert.AreEqual(ValidRoleId, user.RoleId);
-        Assert.AreEqual(ValidBirthday, user.Date_Of_Birth);
+        Assert.AreEqual(ValidFirstName, user.FirstName);
+        Assert.AreEqual(ValidLastName, user.LastName);
+        Assert.AreEqual(ValidBirthday, user.DateOfBirth);
         Assert.AreSame(address, user.Address);
-        Assert.AreEqual(UserStatus.Suspended, user.status);
-        Assert.IsTrue(user.Created_At != default);
+        Assert.AreEqual(UserStatus.Suspended, user.Status);
+        Assert.IsTrue(user.CreatedAt != default);
     }
 
     [TestMethod]
     public void Constructor_ShouldSetCreatedAtInUtc()
     {
-        // Arrange
         DateTime beforeCreation = DateTime.UtcNow;
 
-        // Act
-        var user = new UserEntity(
-            ValidRoleId,
-            ValidBirthday,
-            null
-        );
+        var user = CreateValidUser();
 
         DateTime afterCreation = DateTime.UtcNow;
 
-        // Assert
-        Assert.IsTrue(user.Created_At >= beforeCreation);
-        Assert.IsTrue(user.Created_At <= afterCreation);
-        Assert.AreEqual(DateTimeKind.Utc, user.Created_At.Kind);
+        Assert.IsTrue(user.CreatedAt >= beforeCreation);
+        Assert.IsTrue(user.CreatedAt <= afterCreation);
+        Assert.AreEqual(DateTimeKind.Utc, user.CreatedAt.Kind);
     }
 
     [TestMethod]
     public void Constructor_ShouldSetInitialStatusToSuspended()
     {
-        // Arrange & Act
-        var user = new UserEntity(
-            ValidRoleId,
-            null,
-            null
-        );
+        var user = CreateValidUser();
 
-        // Assert
-        Assert.AreEqual(UserStatus.Suspended, user.status);
+        Assert.AreEqual(UserStatus.Suspended, user.Status);
     }
 
     [TestMethod]
     public void Constructor_ShouldAcceptNullBirthday()
     {
-        // Arrange & Act
-        var user = new UserEntity(
-            ValidRoleId,
-            null,
-            null
-        );
+        var user = CreateValidUser();
 
-        // Assert
-        Assert.IsNull(user.Date_Of_Birth);
+        Assert.IsNull(user.DateOfBirth);
     }
 
     [TestMethod]
     public void Constructor_ShouldAcceptNullAddress()
     {
-        // Arrange & Act
-        var user = new UserEntity(
-            ValidRoleId,
-            ValidBirthday,
-            null
-        );
+        var user = CreateValidUser(ValidBirthday);
 
-        // Assert
         Assert.IsNull(user.Address);
     }
 
     [TestMethod]
     public void Constructor_ShouldAcceptBirthdayAtMinimumAge()
     {
-        var exactlyEighteen = DateOnly
-       .FromDateTime(DateTime.UtcNow)
-       .AddYears(-18);
+        var exactlyEighteen =
+            DateOnly.FromDateTime(DateTime.UtcNow).AddYears(-18);
 
-        var user = new UserEntity(
-            ValidRoleId,
-            exactlyEighteen,
-            null
-        );
+        var user = CreateValidUser(exactlyEighteen);
 
-        Assert.AreEqual(exactlyEighteen, user.Date_Of_Birth);
+        Assert.AreEqual(exactlyEighteen, user.DateOfBirth);
     }
 
     [TestMethod]
     public void Constructor_ShouldThrow_WhenBirthdayIsInvalid()
     {
-        // Arrange
         DateOnly underEighteen =
             DateOnly.FromDateTime(DateTime.UtcNow)
                 .AddYears(-18)
                 .AddDays(1);
 
-        // Act & Assert
         Assert.Throws<DomainException>(() =>
-            new UserEntity(ValidRoleId, underEighteen, null)
-        );
+            CreateValidUser(underEighteen));
     }
 
     [TestMethod]
     public void Constructor_ShouldThrow_WhenRoleIdIsEmpty()
     {
-        // Act & Assert
-        Assert.Throws<ArgumentException>(
-            () => new UserEntity(
+        Assert.Throws<ArgumentException>(() =>
+            new UserEntity(
                 Guid.Empty,
+                ValidFirstName,
+                ValidLastName,
                 null,
-                null
-            )
-        );
+                null));
+    }
+
+    // -----------------------------------------
+    // FirstName Tests
+    // -----------------------------------------
+
+    [TestMethod]
+    public void Constructor_ShouldSetFirstName_WhenValueIsValid()
+    {
+        var user = CreateValidUser();
+
+        Assert.AreEqual(ValidFirstName, user.FirstName);
+    }
+
+    [TestMethod]
+    public void Constructor_ShouldTrimFirstName_WhenValueContainsWhitespace()
+    {
+        var user = new UserEntity(
+            ValidRoleId,
+            "  Karim  ",
+            ValidLastName,
+            null,
+            null);
+
+        Assert.AreEqual(ValidFirstName, user.FirstName);
+    }
+
+    [TestMethod]
+    public void Constructor_ShouldThrowDomainException_WhenFirstNameIsInvalid()
+    {
+        Assert.Throws<DomainException>(() =>
+            new UserEntity(
+                ValidRoleId,
+                "K",
+                ValidLastName,
+                null,
+                null));
+    }
+
+    [TestMethod]
+    public void UpdateFirstName_ShouldUpdateName_WhenValueIsValid()
+    {
+        var user = CreateValidUser();
+
+        user.UpdateFirstName("Ahmed");
+
+        Assert.AreEqual("Ahmed", user.FirstName);
+    }
+
+    [TestMethod]
+    public void UpdateFirstName_ShouldTrimName_WhenValueContainsWhitespace()
+    {
+        var user = CreateValidUser();
+
+        user.UpdateFirstName("  Ahmed  ");
+
+        Assert.AreEqual("Ahmed", user.FirstName);
+    }
+
+    [TestMethod]
+    public void UpdateFirstName_ShouldThrowDomainException_WhenValueIsInvalid()
+    {
+        var user = CreateValidUser();
+
+        Assert.Throws<DomainException>(() =>
+            user.UpdateFirstName("A"));
+    }
+
+    [TestMethod]
+    public void UpdateFirstName_ShouldPreserveOldValue_WhenNewValueIsInvalid()
+    {
+        var user = CreateValidUser();
+
+        string oldFirstName = user.FirstName;
+
+        Assert.Throws<DomainException>(() =>
+            user.UpdateFirstName("A"));
+
+        Assert.AreEqual(oldFirstName, user.FirstName);
+    }
+
+    // -----------------------------------------
+    // LastName Tests
+    // -----------------------------------------
+
+    [TestMethod]
+    public void Constructor_ShouldSetLastName_WhenValueIsValid()
+    {
+        var user = CreateValidUser();
+
+        Assert.AreEqual(ValidLastName, user.LastName);
+    }
+
+    [TestMethod]
+    public void Constructor_ShouldTrimLastName_WhenValueContainsWhitespace()
+    {
+        var user = new UserEntity(
+            ValidRoleId,
+            ValidFirstName,
+            "  Samer  ",
+            null,
+            null);
+
+        Assert.AreEqual(ValidLastName, user.LastName);
+    }
+
+    [TestMethod]
+    public void Constructor_ShouldThrowDomainException_WhenLastNameIsInvalid()
+    {
+        Assert.Throws<DomainException>(() =>
+            new UserEntity(
+                ValidRoleId,
+                ValidFirstName,
+                "S",
+                null,
+                null));
+    }
+
+    [TestMethod]
+    public void UpdateLastName_ShouldUpdateName_WhenValueIsValid()
+    {
+        var user = CreateValidUser();
+
+        user.UpdateLastName("Mohamed");
+
+        Assert.AreEqual("Mohamed", user.LastName);
+    }
+
+    [TestMethod]
+    public void UpdateLastName_ShouldTrimName_WhenValueContainsWhitespace()
+    {
+        var user = CreateValidUser();
+
+        user.UpdateLastName("  Mohamed  ");
+
+        Assert.AreEqual("Mohamed", user.LastName);
+    }
+
+    [TestMethod]
+    public void UpdateLastName_ShouldThrowDomainException_WhenValueIsInvalid()
+    {
+        var user = CreateValidUser();
+
+        Assert.Throws<DomainException>(() =>
+            user.UpdateLastName("S"));
+    }
+
+    [TestMethod]
+    public void UpdateLastName_ShouldPreserveOldValue_WhenNewValueIsInvalid()
+    {
+        var user = CreateValidUser();
+
+        string oldLastName = user.LastName;
+
+        Assert.Throws<DomainException>(() =>
+            user.UpdateLastName("S"));
+
+        Assert.AreEqual(oldLastName, user.LastName);
     }
 
     // -----------------------------------------
@@ -182,92 +304,57 @@ public class TestUserEntity
     [TestMethod]
     public void UpdateBirthday_ShouldUpdateBirthday_WhenDateIsValid()
     {
-        // Arrange
-        var user = new UserEntity(
-            ValidRoleId,
-            null,
-            null
-        );
+        var user = CreateValidUser();
 
         DateOnly newBirthday =
             DateOnly.FromDateTime(DateTime.UtcNow).AddYears(-30);
 
-        // Act
-        user.UpdateBrithday(newBirthday);
+        user.UpdateBirthday(newBirthday);
 
-        // Assert
-        Assert.AreEqual(newBirthday, user.Date_Of_Birth);
+        Assert.AreEqual(newBirthday, user.DateOfBirth);
     }
 
     [TestMethod]
     public void UpdateBirthday_ShouldAcceptBirthdayAtMinimumAge()
     {
-        // Arrange
-        var user = new UserEntity(
-            ValidRoleId,
-            null,
-            null
-        );
+        var user = CreateValidUser();
 
-        DateOnly exactlyEighteenYearsOld =
+        DateOnly exactlyEighteen =
             DateOnly.FromDateTime(DateTime.UtcNow).AddYears(-18);
 
-        // Act
-        user.UpdateBrithday(exactlyEighteenYearsOld);
+        user.UpdateBirthday(exactlyEighteen);
 
-        // Assert
-        Assert.AreEqual(
-            exactlyEighteenYearsOld,
-            user.Date_Of_Birth
-        );
+        Assert.AreEqual(exactlyEighteen, user.DateOfBirth);
     }
 
     [TestMethod]
     public void UpdateBirthday_ShouldThrow_WhenUserIsUnderEighteen()
     {
-        // Arrange
-        var user = new UserEntity(
-            ValidRoleId,
-            null,
-            null
-        );
+        var user = CreateValidUser();
 
         DateOnly underEighteen =
             DateOnly.FromDateTime(DateTime.UtcNow)
                 .AddYears(-18)
                 .AddDays(1);
 
-        // Act & Assert
         Assert.Throws<DomainException>(() =>
-            user.UpdateBrithday(underEighteen)
-        );
-
+            user.UpdateBirthday(underEighteen));
     }
 
     [TestMethod]
     public void UpdateBirthday_ShouldPreserveOldBirthday_WhenNewBirthdayIsInvalid()
     {
-        // Arrange
-        var user = new UserEntity(
-            ValidRoleId,
-            ValidBirthday,
-            null
-        );
-
-        DateOnly oldBirthday = user.Date_Of_Birth!.Value;
+        var user = CreateValidUser(ValidBirthday);
 
         DateOnly invalidBirthday =
             DateOnly.FromDateTime(DateTime.UtcNow)
                 .AddYears(-18)
                 .AddDays(1);
 
-        // Act
         Assert.Throws<DomainException>(() =>
-            user.UpdateBrithday(invalidBirthday)
-        );
+            user.UpdateBirthday(invalidBirthday));
 
-        // Assert
-        Assert.AreEqual(oldBirthday, user.Date_Of_Birth);
+        Assert.AreEqual(ValidBirthday, user.DateOfBirth);
     }
 
     // -----------------------------------------
@@ -277,67 +364,43 @@ public class TestUserEntity
     [TestMethod]
     public void Constructor_ShouldAssignAddress_WhenAddressIsProvided()
     {
-        // Arrange
         var address = CreateAddress();
 
-        // Act
-        var user = new UserEntity(
-            ValidRoleId,
-            null,
-            address
-        );
+        var user = CreateValidUser(address: address);
 
-        // Assert
         Assert.AreSame(address, user.Address);
     }
 
     [TestMethod]
     public void UpdateAddress_ShouldUpdateAddress()
     {
-        // Arrange
-        var user = new UserEntity(
-            ValidRoleId,
-            null,
-            null
-        );
+        var user = CreateValidUser();
 
         var newAddress = new AddressValueObject(
             "Egypt",
             "Alexandria",
             "Stanley",
-            "25"
-        );
+            "25");
 
-        // Act
         user.UpdateAddress(newAddress);
 
-        // Assert
         Assert.AreSame(newAddress, user.Address);
     }
 
     [TestMethod]
     public void UpdateAddress_ShouldReplaceOldAddress()
     {
-        // Arrange
         var oldAddress = CreateAddress();
-
-        var user = new UserEntity(
-            ValidRoleId,
-            null,
-            oldAddress
-        );
+        var user = CreateValidUser(address: oldAddress);
 
         var newAddress = new AddressValueObject(
             "Egypt",
             "Alexandria",
             "Stanley",
-            "25"
-        );
+            "25");
 
-        // Act
         user.UpdateAddress(newAddress);
 
-        // Assert
         Assert.AreSame(newAddress, user.Address);
         Assert.AreNotSame(oldAddress, user.Address);
     }
@@ -346,74 +409,35 @@ public class TestUserEntity
     // Role Tests
     // -----------------------------------------
 
-
-
     [TestMethod]
     public void UpdateRole_ShouldUpdateRoleId_WhenRoleIdIsValid()
     {
-        // Arrange
-        var birthday = DateOnly.FromDateTime(DateTime.UtcNow).AddYears(-25);
-        var user = new UserEntity(ValidRoleId, birthday, null);
-        var newRoleId = Guid.NewGuid();
-
-        // Act
-        user.UpdateRole(newRoleId);
-
-        // Assert
-        Assert.AreEqual(newRoleId, user.RoleId);
-    }
-
-    [TestMethod]
-    public void UpdateRoleId_ShouldUpdateRoleId_WhenIdIsValid()
-    {
-        // Arrange
-        var user = new UserEntity(
-            ValidRoleId,
-            null,
-            null
-        );
+        var user = CreateValidUser();
 
         Guid newRoleId = Guid.NewGuid();
 
-        // Act
-        user.UpdateRoleId(newRoleId);
+        user.UpdateRole(newRoleId);
 
-        // Assert
         Assert.AreEqual(newRoleId, user.RoleId);
     }
 
     [TestMethod]
-    public void UpdateRoleId_ShouldThrow_WhenIdIsEmpty()
+    public void UpdateRole_ShouldThrow_WhenRoleIdIsEmpty()
     {
-        // Arrange
-        var user = new UserEntity(
-            ValidRoleId,
-            null,
-            null
-        );
+        var user = CreateValidUser();
 
-        // Act & Assert
-        Assert.Throws<ArgumentException>(
-            () => user.UpdateRoleId(Guid.Empty)
-        );
+        Assert.Throws<ArgumentException>(() =>
+            user.UpdateRole(Guid.Empty));
     }
 
     [TestMethod]
-    public void UpdateRoleId_ShouldPreserveOldRoleId_WhenNewIdIsInvalid()
+    public void UpdateRole_ShouldPreserveOldRoleId_WhenNewIdIsInvalid()
     {
-        // Arrange
-        var user = new UserEntity(
-            ValidRoleId,
-            null,
-            null
-        );
+        var user = CreateValidUser();
 
-        // Act
-        Assert.Throws<ArgumentException>(
-            () => user.UpdateRoleId(Guid.Empty)
-        );
+        Assert.Throws<ArgumentException>(() =>
+            user.UpdateRole(Guid.Empty));
 
-        // Assert
         Assert.AreEqual(ValidRoleId, user.RoleId);
     }
 
@@ -424,90 +448,52 @@ public class TestUserEntity
     [TestMethod]
     public void Active_ShouldSetStatusToActive()
     {
-        // Arrange
-        var user = new UserEntity(
-            ValidRoleId,
-            null,
-            null
-        );
+        var user = CreateValidUser();
 
-        // Act
-        user.Active();
+        user.Activate();
 
-        // Assert
-        Assert.AreEqual(UserStatus.Active, user.status);
+        Assert.AreEqual(UserStatus.Active, user.Status);
     }
 
     [TestMethod]
     public void Deactivate_ShouldSetStatusToInactive()
     {
-        // Arrange
-        var user = new UserEntity(
-            ValidRoleId,
-            null,
-            null
-        );
+        var user = CreateValidUser();
 
-        // Act
         user.Deactivate();
 
-        // Assert
-        Assert.AreEqual(UserStatus.InActive, user.status);
+        Assert.AreEqual(UserStatus.InActive, user.Status);
     }
 
     [TestMethod]
     public void Suspend_ShouldSetStatusToSuspended()
     {
-        // Arrange
-        var user = new UserEntity(
-            ValidRoleId,
-            null,
-            null
-        );
+        var user = CreateValidUser();
 
-        // Act
-        user.Active();
-
-        // Act
+        user.Activate();
         user.Suspend();
 
-        // Assert
-        Assert.AreEqual(UserStatus.Suspended, user.status);
+        Assert.AreEqual(UserStatus.Suspended, user.Status);
     }
 
     [TestMethod]
     public void Active_ShouldReactivateInactiveUser()
     {
-        // Arrange
-        var user = new UserEntity(
-            ValidRoleId,
-            null,
-            null
-        );
+        var user = CreateValidUser();
 
         user.Deactivate();
+        user.Activate();
 
-        // Act
-        user.Active();
-
-        // Assert
-        Assert.AreEqual(UserStatus.Active, user.status);
+        Assert.AreEqual(UserStatus.Active, user.Status);
     }
 
     [TestMethod]
     public void Deactivate_ShouldChangeSuspendedUserToInactive()
     {
-        // Arrange
-        var user = new UserEntity(
-            ValidRoleId,
-            null,
-            null
-        );
+        var user = CreateValidUser();
 
-        // Act
         user.Deactivate();
 
-        // Assert
-        Assert.AreEqual(UserStatus.InActive, user.status);
+        Assert.AreEqual(UserStatus.InActive, user.Status);
     }
 }

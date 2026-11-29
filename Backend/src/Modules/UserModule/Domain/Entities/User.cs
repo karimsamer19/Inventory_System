@@ -1,65 +1,120 @@
-using System.ComponentModel.DataAnnotations.Schema;
+
 using Microsoft.AspNetCore.Identity;
 using UserModule.Domain.Enums;
 using UserModule.Domain.Errors;
 using UserModule.Domain.Validations;
+
 namespace UserModule.Domain.Entities;
 
 public class User : IdentityUser
 {
-    public DateOnly? Date_Of_Birth { get; private set; }
-    public DateTime Created_At { get; private set; }
-    // Role
-    public Guid RoleId { get; private set; }
-    [ForeignKey(nameof(RoleId))]
-    public Role Role { get; private set; }
-    public Address? Address { get; private set; }
-    public UserStatus status { get; private set; }
+    public string FirstName { get; private set; } = null!;
+    public string LastName { get; private set; } = null!;
 
+    public DateOnly? DateOfBirth { get; private set; }
+
+    public DateTime CreatedAt { get; private set; }
+
+    public Guid RoleId { get; private set; }
+
+    public Role Role { get; private set; } = null!;
+
+    public Address? Address { get; private set; }
+
+    public UserStatus Status { get; private set; }
 
     protected User() { }
 
-    public User(Guid roleId, DateOnly? birthday, Address? address)
+    public User(
+        Guid roleId,
+        string firstName,
+        string lastName,
+        DateOnly? birthday,
+        Address? address)
     {
-        if (birthday is DateOnly date)
-            UpdateBrithday(date);
-
-        if (address != null)
-            Address = address;
-
         if (roleId == Guid.Empty)
             throw new ArgumentException("Invalid Role ID", nameof(roleId));
 
+        UpdateFirstName(firstName);
+        UpdateLastName(lastName);
+
+        if (birthday.HasValue)
+            UpdateBirthday(birthday.Value);
+
+        if (address is not null)
+            UpdateAddress(address);
+
         RoleId = roleId;
-        Created_At = DateTime.UtcNow;
-        Date_Of_Birth = birthday;
-        status = UserStatus.Suspended;
+        CreatedAt = DateTime.UtcNow;
+        Status = UserStatus.Suspended;
     }
 
-    public void Active() => status = UserStatus.Active;
-    public void Deactivate() => status = UserStatus.InActive;
-    public void Suspend() => status = UserStatus.Suspended;
+    // -----------------------------------------
+    // Name Methods
+    // -----------------------------------------
 
-    public void UpdateRole(Guid roleId)
+    public void UpdateFirstName(string firstName)
     {
-        if (roleId == Guid.Empty)
-            throw new ArgumentException("Invalid Id");
-        RoleId = roleId;
+        if (!UserValidations.IsFirstNameValid(firstName))
+            throw UserErrors.InvalidFirstName(
+                UserValidations.FirstNameMinLength,
+                UserValidations.FirstNameMaxLength);
+
+        FirstName = firstName.Trim();
     }
-    public void UpdateBrithday(DateOnly birthday)
+
+    public void UpdateLastName(string lastName)
+    {
+        if (!UserValidations.IsLastNameValid(lastName))
+            throw UserErrors.InvalidLastName(
+                UserValidations.LastNameMinLength,
+                UserValidations.LastNameMaxLength);
+
+        LastName = lastName.Trim();
+    }
+
+    // -----------------------------------------
+    // Birthday Methods
+    // -----------------------------------------
+
+    public void UpdateBirthday(DateOnly birthday)
     {
         if (!UserValidations.IsBirthdayValid(birthday))
             throw UserErrors.InvalidBirthday();
 
-        Date_Of_Birth = birthday;
+        DateOfBirth = birthday;
     }
-    public void UpdateAddress(Address NewAddress) => Address = NewAddress;
-    public void UpdateRoleId(Guid roleId)
+
+    // -----------------------------------------
+    // Address Methods
+    // -----------------------------------------
+
+    public void UpdateAddress(Address newAddress)
+    {
+        ArgumentNullException.ThrowIfNull(newAddress);
+
+        Address = newAddress;
+    }
+
+    // -----------------------------------------
+    // Role Methods
+    // -----------------------------------------
+
+    public void UpdateRole(Guid roleId)
     {
         if (roleId == Guid.Empty)
-            throw new ArgumentException("Invalid Role ID");
+            throw new ArgumentException("Invalid Role ID", nameof(roleId));
 
         RoleId = roleId;
     }
 
+    // -----------------------------------------
+    // Status Methods
+    // -----------------------------------------
+
+    public void Activate() => Status = UserStatus.Active;
+
+    public void Deactivate() => Status = UserStatus.InActive;
+
+    public void Suspend() => Status = UserStatus.Suspended;
 }

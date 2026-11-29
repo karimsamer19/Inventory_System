@@ -33,7 +33,7 @@ public class RolePermissionTests
         var rolePermission = new RolePermission(_roleId, _permissionId);
 
         // Assert
-        Assert.AreEqual(PermissionStatus.InActive, rolePermission.status);
+        Assert.AreEqual(PermissionStatus.InActive, rolePermission.Status);
     }
 
     [TestMethod]
@@ -72,7 +72,7 @@ public class RolePermissionTests
         rolePermission.Activate();
 
         // Assert
-        Assert.AreEqual(PermissionStatus.Active, rolePermission.status);
+        Assert.AreEqual(PermissionStatus.Active, rolePermission.Status);
     }
 
     [TestMethod]
@@ -101,7 +101,7 @@ public class RolePermissionTests
         rolePermission.Deactivate();
 
         // Assert
-        Assert.AreEqual(PermissionStatus.InActive, rolePermission.status);
+        Assert.AreEqual(PermissionStatus.InActive, rolePermission.Status);
     }
 
     [TestMethod]

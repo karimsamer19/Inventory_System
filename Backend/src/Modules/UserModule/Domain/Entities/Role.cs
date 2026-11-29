@@ -22,7 +22,7 @@ public class Role
     public ICollection<RolePermission> RolePermissions { get; private set; }
         = new List<RolePermission>();
 
-    public RoleStatus status { get; private set; }
+    public RoleStatus Status { get; private set; }
 
 
     private Role() { }
@@ -34,10 +34,10 @@ public class Role
         UpdateDescription(description);
         UpdateTitle(title);
 
-        status = RoleStatus.InActive;
+        Status = RoleStatus.InActive;
     }
-    public void Activate() => status = RoleStatus.Active;
-    public void Deactivate() => status = RoleStatus.InActive;
+    public void Activate() => Status = RoleStatus.Active;
+    public void Deactivate() => Status = RoleStatus.InActive;
 
     public void UpdateTitle(string title) =>
         Title = CommonValidations.ValidateTitle(title, TitleMinLength, TitleMaxLength
@@ -47,7 +47,7 @@ public class Role
         Description = CommonValidations.ValidateDescription(
             description, DescriptionMinLength, DescriptionMaxLength);
 
-    public bool IsActive => status == RoleStatus.Active;
+    public bool IsActive => Status == RoleStatus.Active;
 
     public void AddPermission(Guid permissionId)
     {

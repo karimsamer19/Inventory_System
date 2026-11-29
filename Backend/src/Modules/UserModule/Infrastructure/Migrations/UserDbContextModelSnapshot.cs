@@ -186,6 +186,9 @@ namespace UserModule.Infrastructure.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -208,6 +211,9 @@ namespace UserModule.Infrastructure.Migrations
                     b.Property<Guid>("RoleId")
                         .HasColumnType("uuid");
 
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
 
                     b.HasIndex("PermissionId");
@@ -225,17 +231,14 @@ namespace UserModule.Infrastructure.Migrations
                     b.Property<int>("AccessFailedCount")
                         .HasColumnType("integer");
 
-                    b.Property<Guid>("CategoryId")
-                        .HasColumnType("uuid");
-
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
                         .HasColumnType("text");
 
-                    b.Property<DateTime>("Created_At")
+                    b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<DateOnly?>("Date_Of_Birth")
+                    b.Property<DateOnly?>("DateOfBirth")
                         .HasColumnType("date");
 
                     b.Property<string>("Email")
@@ -244,6 +247,14 @@ namespace UserModule.Infrastructure.Migrations
 
                     b.Property<bool>("EmailConfirmed")
                         .HasColumnType("boolean");
+
+                    b.Property<string>("FirstName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("LastName")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("boolean");
@@ -273,6 +284,9 @@ namespace UserModule.Infrastructure.Migrations
 
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("text");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
 
                     b.Property<bool>("TwoFactorEnabled")
                         .HasColumnType("boolean");
@@ -349,13 +363,13 @@ namespace UserModule.Infrastructure.Migrations
             modelBuilder.Entity("UserModule.Domain.Entities.RolePermission", b =>
                 {
                     b.HasOne("UserModule.Domain.Entities.Permission", "Permission")
-                        .WithMany("PermissionsRoles")
+                        .WithMany("RolesPermission")
                         .HasForeignKey("PermissionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("UserModule.Domain.Entities.Role", "Role")
-                        .WithMany("PermissionsRoles")
+                        .WithMany("RolePermissions")
                         .HasForeignKey("RoleId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -415,12 +429,12 @@ namespace UserModule.Infrastructure.Migrations
 
             modelBuilder.Entity("UserModule.Domain.Entities.Permission", b =>
                 {
-                    b.Navigation("PermissionsRoles");
+                    b.Navigation("RolesPermission");
                 });
 
             modelBuilder.Entity("UserModule.Domain.Entities.Role", b =>
                 {
-                    b.Navigation("PermissionsRoles");
+                    b.Navigation("RolePermissions");
                 });
 #pragma warning restore 612, 618
         }

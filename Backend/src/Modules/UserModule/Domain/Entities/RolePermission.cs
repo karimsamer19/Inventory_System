@@ -16,7 +16,7 @@ public class RolePermission
     public Guid RoleId { get; private set; }
     [ForeignKey(nameof(RoleId))]
     public Role Role { get; private set; }
-    public PermissionStatus status { get; private set; }
+    public PermissionStatus Status { get; private set; }
     private RolePermission() { }
 
     public RolePermission(Guid roleId, Guid permissionId)
@@ -34,13 +34,13 @@ public class RolePermission
 
         RoleId = roleId;
         PermissionId = permissionId;
-        status = PermissionStatus.InActive;
+        Status = PermissionStatus.InActive;
 
     }
 
     // Business Behaviors
-    public void Activate() => status = PermissionStatus.Active;
-    public void Deactivate() => status = PermissionStatus.InActive;
+    public void Activate() => Status = PermissionStatus.Active;
+    public void Deactivate() => Status = PermissionStatus.InActive;
     // Business Queries
-    public bool IsActive => status == PermissionStatus.Active;
+    public bool IsActive => Status == PermissionStatus.Active;
 }

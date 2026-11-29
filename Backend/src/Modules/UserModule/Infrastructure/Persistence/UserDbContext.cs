@@ -1,4 +1,3 @@
-using BuildingBlocks.Infrastructure.Configrations;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using UserModule.Domain.Entities;
@@ -18,7 +17,7 @@ public class UserDbContext : IdentityDbContext<User>
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
-        
+
         builder.Owned<Address>();
 
         builder.Entity<User>()

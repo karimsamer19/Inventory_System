@@ -17,8 +17,8 @@ public sealed record Address
         string city,
         string street,
         string buildingNumber,
-        string? apartmentNumber,
-        string? postalCode)
+        string? apartmentNumber = null,
+        string? postalCode = null)
     {
         Country = country;
         City = city;
@@ -27,4 +27,5 @@ public sealed record Address
         ApartmentNumber = apartmentNumber;
         PostalCode = postalCode;
     }
+
 }

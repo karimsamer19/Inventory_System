@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using UserModule.Domain.Enums;
 
 namespace UserModule.Domain.Entities;
 
@@ -15,7 +16,7 @@ public class RolePermission
     public Guid RoleId { get; private set; }
     [ForeignKey(nameof(RoleId))]
     public Role Role { get; private set; }
-
+    public PermissionStatus status { get; private set; }
     private RolePermission() { }
 
     public RolePermission(Guid roleId, Guid permissionId)
@@ -33,6 +34,13 @@ public class RolePermission
 
         RoleId = roleId;
         PermissionId = permissionId;
+        status = PermissionStatus.InActive;
+
     }
 
+    // Business Behaviors
+    public void Activate() => status = PermissionStatus.Active;
+    public void Deactivate() => status = PermissionStatus.InActive;
+    // Business Queries
+    public bool IsActive => status == PermissionStatus.Active;
 }

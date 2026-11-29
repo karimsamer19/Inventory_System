@@ -1,39 +1,199 @@
+
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using UserModule.Domain.Entities;
+using UserModule.Domain.Enums;
 
-namespace Company.TestProject1;
+namespace UserModule.UnitTests.Domain.Entities;
 
 [TestClass]
-public class TestRolePermission
+public class RolePermissionTests
 {
+    private readonly Guid _roleId = Guid.NewGuid();
+    private readonly Guid _permissionId = Guid.NewGuid();
+
+    // Constructor Tests
+
     [TestMethod]
-    public void TestRolePermissionCreation()
+    public void Constructor_ShouldCreateRolePermission_WhenParametersAreValid()
     {
-        //Arrange
-        var roleId = Guid.NewGuid();
-        var permissionId = Guid.NewGuid();
+        // Act
+        var rolePermission = new RolePermission(_roleId, _permissionId);
 
-        //Act
-        var rolePermission = new UserModule.Domain.Entities.RolePermission(roleId, permissionId);
-
-        //Assert
+        // Assert
         Assert.IsNotNull(rolePermission);
-        Assert.AreEqual(roleId, rolePermission.RoleId);
-        Assert.AreEqual(permissionId, rolePermission.PermissionId);
-    }
-    [TestMethod]
-    public void Should_Throw_When_RoleId_Is_Empty()
-    {
-        Assert.ThrowsExactly<ArgumentException>(
-            () => new RolePermission(Guid.Empty, Guid.NewGuid())
-        );
+        Assert.AreNotEqual(Guid.Empty, rolePermission.Id);
+        Assert.AreEqual(_roleId, rolePermission.RoleId);
+        Assert.AreEqual(_permissionId, rolePermission.PermissionId);
     }
 
     [TestMethod]
-    public void Should_Throw_When_PermissionId_Is_Empty()
+    public void Constructor_ShouldSetStatusToInactive_WhenCreated()
     {
-        Assert.ThrowsExactly<ArgumentException>(
-            () => new RolePermission(Guid.NewGuid(), Guid.Empty)
+        // Act
+        var rolePermission = new RolePermission(_roleId, _permissionId);
+
+        // Assert
+        Assert.AreEqual(PermissionStatus.InActive, rolePermission.status);
+    }
+
+    [TestMethod]
+    public void Constructor_ShouldThrowArgumentException_WhenRoleIdIsEmpty()
+    {
+        // Act & Assert
+        var exception = Assert.ThrowsExactly<ArgumentException>(
+            () => new RolePermission(Guid.Empty, _permissionId)
         );
+
+        Assert.AreEqual("roleId", exception.ParamName);
+        StringAssert.Contains(exception.Message, "RoleId cannot be empty.");
+    }
+
+    [TestMethod]
+    public void Constructor_ShouldThrowArgumentException_WhenPermissionIdIsEmpty()
+    {
+        // Act & Assert
+        var exception = Assert.ThrowsExactly<ArgumentException>(
+            () => new RolePermission(_roleId, Guid.Empty)
+        );
+
+        Assert.AreEqual("permissionId", exception.ParamName);
+        StringAssert.Contains(exception.Message, "PermissionId cannot be empty.");
+    }
+
+    // Activate Tests
+
+    [TestMethod]
+    public void Activate_ShouldSetStatusToActive()
+    {
+        // Arrange
+        var rolePermission = new RolePermission(_roleId, _permissionId);
+
+        // Act
+        rolePermission.Activate();
+
+        // Assert
+        Assert.AreEqual(PermissionStatus.Active, rolePermission.status);
+    }
+
+    [TestMethod]
+    public void Activate_ShouldMakeIsActiveReturnTrue()
+    {
+        // Arrange
+        var rolePermission = new RolePermission(_roleId, _permissionId);
+
+        // Act
+        rolePermission.Activate();
+
+        // Assert
+        Assert.IsTrue(rolePermission.IsActive);
+    }
+
+    // Deactivate Tests
+
+    [TestMethod]
+    public void Deactivate_ShouldSetStatusToInactive()
+    {
+        // Arrange
+        var rolePermission = new RolePermission(_roleId, _permissionId);
+        rolePermission.Activate();
+
+        // Act
+        rolePermission.Deactivate();
+
+        // Assert
+        Assert.AreEqual(PermissionStatus.InActive, rolePermission.status);
+    }
+
+    [TestMethod]
+    public void Deactivate_ShouldMakeIsActiveReturnFalse()
+    {
+        // Arrange
+        var rolePermission = new RolePermission(_roleId, _permissionId);
+        rolePermission.Activate();
+
+        // Act
+        rolePermission.Deactivate();
+
+        // Assert
+        Assert.IsFalse(rolePermission.IsActive);
+    }
+
+    // Business Query Tests
+
+    [TestMethod]
+    public void IsActive_ShouldReturnFalse_WhenStatusIsInactive()
+    {
+        // Arrange
+        var rolePermission = new RolePermission(_roleId, _permissionId);
+
+        // Act
+        var result = rolePermission.IsActive;
+
+        // Assert
+        Assert.IsFalse(result);
+    }
+
+    [TestMethod]
+    public void IsActive_ShouldReturnTrue_WhenStatusIsActive()
+    {
+        // Arrange
+        var rolePermission = new RolePermission(_roleId, _permissionId);
+        rolePermission.Activate();
+
+        // Act
+        var result = rolePermission.IsActive;
+
+        // Assert
+        Assert.IsTrue(result);
+    }
+
+    // State Transition Tests
+
+    [TestMethod]
+    public void Activate_ShouldRemainActive_WhenCalledMultipleTimes()
+    {
+        // Arrange
+        var rolePermission = new RolePermission(_roleId, _permissionId);
+
+        // Act
+        rolePermission.Activate();
+        rolePermission.Activate();
+
+        // Assert
+        Assert.IsTrue(rolePermission.IsActive);
+    }
+
+    [TestMethod]
+    public void Deactivate_ShouldRemainInactive_WhenCalledMultipleTimes()
+    {
+        // Arrange
+        var rolePermission = new RolePermission(_roleId, _permissionId);
+        rolePermission.Activate();
+
+        // Act
+        rolePermission.Deactivate();
+        rolePermission.Deactivate();
+
+        // Assert
+        Assert.IsFalse(rolePermission.IsActive);
+    }
+
+    [TestMethod]
+    public void RolePermission_ShouldSupportActivateAndDeactivateTransitions()
+    {
+        // Arrange
+        var rolePermission = new RolePermission(_roleId, _permissionId);
+
+        // Act & Assert
+        Assert.IsFalse(rolePermission.IsActive);
+
+        rolePermission.Activate();
+        Assert.IsTrue(rolePermission.IsActive);
+
+        rolePermission.Deactivate();
+        Assert.IsFalse(rolePermission.IsActive);
+
+        rolePermission.Activate();
+        Assert.IsTrue(rolePermission.IsActive);
     }
 }

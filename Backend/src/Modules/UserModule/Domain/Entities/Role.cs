@@ -1,19 +1,28 @@
-using System;
 using System.ComponentModel.DataAnnotations;
+using UserModule.Domain.Enums;
+using UserModule.Domain.Errors;
+using UserModule.Domain.Validations;
 
 namespace UserModule.Domain.Entities;
 
 public class Role
 {
+    private const int TitleMinLength = 3;
+    private const int TitleMaxLength = 50;
+    private const int DescriptionMinLength = 3;
+    private const int DescriptionMaxLength = 200;
+
     [Key]
     public Guid Id { get; private set; }
     [Required]
-    [MaxLength(50), MinLength(3)]
+    [MinLength(TitleMinLength), MaxLength(TitleMaxLength)]
     public string Title { get; private set; }
-    [MaxLength(200), MinLength(3)]
+    [MinLength(DescriptionMinLength), MaxLength(DescriptionMaxLength)]
     public string Description { get; private set; }
-    public ICollection<RolePermission> PermissionsRoles { get; private set; }
+    public ICollection<RolePermission> RolePermissions { get; private set; }
         = new List<RolePermission>();
+
+    public RoleStatus status { get; private set; }
 
 
     private Role() { }
@@ -21,14 +30,55 @@ public class Role
     public Role(string title, string description)
     {
         Id = Guid.NewGuid();
-        if (string.IsNullOrWhiteSpace(title) || title.Length < 3 || title.Length > 50)
-            throw new ArgumentException("Title must be between 3 and 50 characters.", nameof(title));
-        
 
-        if (string.IsNullOrWhiteSpace(description) || description.Length < 3 || description.Length > 200)
-            throw new ArgumentException("Description must be between 3 and 200 characters.", nameof(description));
-        
-        Title = title;
-        Description = description;
+        UpdateDescription(description);
+        UpdateTitle(title);
+
+        status = RoleStatus.InActive;
+    }
+    public void Activate() => status = RoleStatus.Active;
+    public void Deactivate() => status = RoleStatus.InActive;
+
+    public void UpdateTitle(string title) =>
+        Title = CommonValidations.ValidateTitle(title, TitleMinLength, TitleMaxLength
+    );
+
+    public void UpdateDescription(string description) =>
+        Description = CommonValidations.ValidateDescription(
+            description, DescriptionMinLength, DescriptionMaxLength);
+
+    public bool IsActive => status == RoleStatus.Active;
+
+    public void AddPermission(Guid permissionId)
+    {
+        if (permissionId == Guid.Empty)
+            throw CommonErrors.InvalidId("Permission");
+
+
+        bool alreadyExists = RolePermissions
+            .Any(rp => rp.PermissionId == permissionId);
+
+        if (alreadyExists)
+            throw RoleErrors.PermissionAlreadyAssigned();
+
+        var rolePermission = new RolePermission(
+            Id,
+            permissionId
+        );
+
+        RolePermissions.Add(rolePermission);
+    }
+
+    public void RemovePermission(Guid permissionId)
+    {
+        if (permissionId == Guid.Empty)
+            throw CommonErrors.InvalidId("Permission");
+
+        var rolePermission = RolePermissions
+            .FirstOrDefault(rp => rp.PermissionId == permissionId);
+        if (rolePermission is null)
+            throw RoleErrors.PermissionNotAssigned();
+
+        RolePermissions.Remove(rolePermission);
     }
 }

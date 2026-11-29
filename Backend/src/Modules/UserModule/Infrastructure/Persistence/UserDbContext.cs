@@ -18,7 +18,7 @@ public class UserDbContext : IdentityDbContext<User>
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
-
+        
         builder.Owned<Address>();
 
         builder.Entity<User>()

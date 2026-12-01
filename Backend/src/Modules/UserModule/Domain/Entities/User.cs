@@ -10,31 +10,21 @@ public class User : IdentityUser
 {
     public string FirstName { get; private set; } = null!;
     public string LastName { get; private set; } = null!;
-
     public DateOnly? DateOfBirth { get; private set; }
-
     public DateTime CreatedAt { get; private set; }
-
     public Guid RoleId { get; private set; }
-
     public Role Role { get; private set; } = null!;
-
     public Address? Address { get; private set; }
-
     public UserStatus Status { get; private set; }
-
     protected User() { }
 
     public User(
-        Guid roleId,
-        string firstName,
-        string lastName,
-        DateOnly? birthday,
-        Address? address)
+        Guid roleId, string firstName, string lastName,
+        string email, string userName, DateOnly? birthday, Address? address)
     {
         if (roleId == Guid.Empty)
             throw new ArgumentException("Invalid Role ID", nameof(roleId));
-
+        UpdateUserName(userName);
         UpdateFirstName(firstName);
         UpdateLastName(lastName);
 
@@ -45,6 +35,7 @@ public class User : IdentityUser
             UpdateAddress(address);
 
         RoleId = roleId;
+        UpdateEmail(email);
         CreatedAt = DateTime.UtcNow;
         Status = UserStatus.Suspended;
     }
@@ -71,6 +62,15 @@ public class User : IdentityUser
                 UserValidations.LastNameMaxLength);
 
         LastName = lastName.Trim();
+    }
+    public void UpdateUserName(string userName)
+    {
+        if (!UserValidations.IsUserNameValid(userName))
+            throw UserErrors.InvalidUserName(
+                UserValidations.UserNameMinLength,
+                UserValidations.UserNameMaxLength);
+
+        UserName = userName.Trim();
     }
 
     // -----------------------------------------
@@ -109,12 +109,26 @@ public class User : IdentityUser
     }
 
     // -----------------------------------------
-    // Status Methods
+    // Email Methods
     // -----------------------------------------
 
+    public void UpdateEmail(string email)
+    {
+        if (!UserValidations.IsEmailValid(email))
+            throw UserErrors.InvalidEmail();
+
+        email = email.Trim();
+        Email = email;
+    }
+    // -----------------------------------------
+    // Status Methods
+    // -----------------------------------------
     public void Activate() => Status = UserStatus.Active;
 
     public void Deactivate() => Status = UserStatus.InActive;
+    public bool IsActive => Status == UserStatus.Active;
 
     public void Suspend() => Status = UserStatus.Suspended;
+
+
 }

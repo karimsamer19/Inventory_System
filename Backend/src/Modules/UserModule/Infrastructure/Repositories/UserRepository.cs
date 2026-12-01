@@ -1,6 +1,5 @@
-using System;
 using Microsoft.EntityFrameworkCore;
-using UserModule.Application.Interfaces;
+using UserModule.Application.Interfaces.Persistence.Repositories;
 using UserModule.Domain.Entities;
 using UserModule.Infrastructure.Persistence;
 

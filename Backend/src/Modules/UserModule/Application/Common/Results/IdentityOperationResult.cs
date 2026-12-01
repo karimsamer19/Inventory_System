@@ -21,5 +21,4 @@ public class IdentityOperationResult
     {
         return new IdentityOperationResult(false, errors.ToList());
     }
-
 }

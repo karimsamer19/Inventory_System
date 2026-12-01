@@ -11,4 +11,9 @@ public static class UserErrors
 
     public static DomainException InvalidLastName(int minLength, int maxLength) =>
         new($"Last name must be between {minLength} and {maxLength} characters.");
+    public static DomainException InvalidEmail() =>
+        new($"Email is not valid.");
+
+    public static DomainException InvalidUserName(int minLength, int maxLength) =>
+        new($"User name must be between {minLength} and {maxLength} characters and can only contain letters, digits, underscores, hyphens, and periods.");
 }

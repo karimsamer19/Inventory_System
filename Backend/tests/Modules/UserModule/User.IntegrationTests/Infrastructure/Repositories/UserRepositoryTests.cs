@@ -1,22 +1,16 @@
-using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using UserModule.Infrastructure.Persistence;
 using UserModule.Infrastructure.Repositories;
-using User.IntegrationTests.Fixtures;
+using UserModule.IntegrationTests.Fixtures;
 using UserModule.Domain.Entities;
-using UserEntity = UserModule.Domain.Entities.User;
+using UserModule.IntegrationTests.Data;
 
-namespace User.IntegrationTests.Infrastructure.Repositories;
+namespace UserModule.IntegrationTests.Infrastructure.Repositories;
 
 [TestClass]
 public class UserRepositoryTests
 {
-    // ---------- Shared state (one container per test class) ----------
 
-    private static PostgreSqlFixture _fixture = null!;
-    private static DbContextOptions<UserDbContext> _options = null!;
-
-    // ---------- Per-test state ----------
 
     private UserDbContext _context = null!;
     private UserRepository _repository = null!;
@@ -24,86 +18,16 @@ public class UserRepositoryTests
 
     // ---------- Test data ----------
 
-    private static readonly DateOnly ValidBirthday =
-        DateOnly.FromDateTime(DateTime.UtcNow).AddYears(-25);
-
-    private const string ValidFirstName = "Karim";
-    private const string ValidLastName = "Samer";
-
-    private static Role CreateRole()
-    {
-        return new Role(
-            "Administrator",
-            "System administrator role");
-    }
-
-    private static UserEntity CreateUser(
-        Guid roleId,
-        DateOnly? birthday = null,
-        Address? address = null)
-    {
-        return new UserEntity(
-            roleId,
-            ValidFirstName,
-            ValidLastName,
-            birthday,
-            address);
-    }
-
-    /// <summary>
-    /// Inserts a Role and a User into the database and saves them.
-    /// Do NOT call AddAsync again on the returned user.
-    /// </summary>
-    private async Task<UserEntity> AddUserAsync(string? email = null)
-    {
-        var role = CreateRole();
-        await _context.Set<Role>().AddAsync(role);
-
-        var user = CreateUser(role.Id, ValidBirthday);
-        user.Id = Guid.NewGuid().ToString();
-
-        if (email is not null)
-        {
-            user.Email = email;
-            user.NormalizedEmail = email.ToUpperInvariant();
-        }
-
-        await _context.Users.AddAsync(user);
-        await _context.SaveChangesAsync();
-
-        // Force the repository to read from the database, not the change tracker
-        _context.ChangeTracker.Clear();
-
-        return user;
-    }
+    private Task<User> AddUserAsync(string? email = null)
+        => UserTestData.AddUserAsync(_context, email);
 
     // ---------- Lifecycle ----------
-
-    [ClassInitialize]
-    public static async Task ClassInitialize(TestContext context)
-    {
-        // Start PostgreSQL container
-        _fixture = new PostgreSqlFixture();
-        await _fixture.InitializeAsync();
-
-        // Configure DbContext
-        _options = new DbContextOptionsBuilder<UserDbContext>()
-            .UseNpgsql(_fixture.ConnectionString)
-            .Options;
-
-        // Apply migrations
-        await using var dbContext = new UserDbContext(_options);
-        await dbContext.Database.MigrateAsync();
-    }
 
     [TestInitialize]
     public async Task TestInitialize()
     {
-        _context = new UserDbContext(_options);
-
-        // Each test runs inside its own transaction
+        _context = new UserDbContext(AssemblyFixture.Options);
         _transaction = await _context.Database.BeginTransactionAsync();
-
         _repository = new UserRepository(_context);
     }
 
@@ -113,12 +37,6 @@ public class UserRepositoryTests
         await _transaction.RollbackAsync();
         await _transaction.DisposeAsync();
         await _context.DisposeAsync();
-    }
-
-    [ClassCleanup]
-    public static async Task ClassCleanup()
-    {
-        await _fixture.DisposeAsync();
     }
 
     // ---------- GetAllAsync ----------
@@ -154,7 +72,7 @@ public class UserRepositoryTests
         var result = await _repository.GetAllAsync();
 
         Assert.HasCount(1, result);
-        Assert.AreEqual(0, _context.ChangeTracker.Entries<UserEntity>().Count());
+        Assert.AreEqual(0, _context.ChangeTracker.Entries<User>().Count());
     }
 
     // ---------- GetByIdAsync ----------
@@ -168,9 +86,9 @@ public class UserRepositoryTests
 
         Assert.IsNotNull(result);
         Assert.AreEqual(user.Id, result.Id);
-        Assert.AreEqual(ValidFirstName, result.FirstName);
-        Assert.AreEqual(ValidLastName, result.LastName);
-        Assert.AreEqual(ValidBirthday, result.DateOfBirth);
+        Assert.AreEqual(UserTestData.ValidFirstName, result.FirstName);
+        Assert.AreEqual(UserTestData.ValidLastName, result.LastName);
+        Assert.AreEqual(UserTestData.ValidBirthday, result.DateOfBirth);
         Assert.AreEqual(user.RoleId, result.RoleId);
     }
 

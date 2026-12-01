@@ -1,6 +1,7 @@
-namespace UserModule.Application.DTOs.UserDTOs.Responses;
+namespace UserModule.Application.DTOs.UserDTOs.Queries;
+
 public record UserResponseDto(
-    Guid Id,
+    string Id,
     string UserName,
     string Email,
     string FirstName,

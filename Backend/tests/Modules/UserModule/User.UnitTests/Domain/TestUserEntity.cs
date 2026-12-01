@@ -16,6 +16,8 @@ public class TestUserEntity
 
     private const string ValidFirstName = "Karim";
     private const string ValidLastName = "Samer";
+    private const string ValidEmail = "karim@test.com";
+    private const string ValidUserName = "karim_samer";
 
     private const string ValidCountry = "Egypt";
     private const string ValidCity = "Cairo";
@@ -30,6 +32,8 @@ public class TestUserEntity
             ValidRoleId,
             ValidFirstName,
             ValidLastName,
+            ValidEmail,
+            ValidUserName,
             birthday,
             address);
     }
@@ -60,6 +64,8 @@ public class TestUserEntity
         Assert.AreEqual(ValidRoleId, user.RoleId);
         Assert.AreEqual(ValidFirstName, user.FirstName);
         Assert.AreEqual(ValidLastName, user.LastName);
+        Assert.AreEqual(ValidEmail, user.Email);
+        Assert.AreEqual(ValidUserName, user.UserName);
         Assert.AreEqual(ValidBirthday, user.DateOfBirth);
         Assert.AreSame(address, user.Address);
         Assert.AreEqual(UserStatus.Suspended, user.Status);
@@ -135,6 +141,8 @@ public class TestUserEntity
                 Guid.Empty,
                 ValidFirstName,
                 ValidLastName,
+                ValidEmail,
+                ValidUserName,
                 null,
                 null));
     }
@@ -158,6 +166,8 @@ public class TestUserEntity
             ValidRoleId,
             "  Karim  ",
             ValidLastName,
+            ValidEmail,
+            ValidUserName,
             null,
             null);
 
@@ -172,6 +182,8 @@ public class TestUserEntity
                 ValidRoleId,
                 "K",
                 ValidLastName,
+                ValidEmail,
+                ValidUserName,
                 null,
                 null));
     }
@@ -237,6 +249,8 @@ public class TestUserEntity
             ValidRoleId,
             ValidFirstName,
             "  Samer  ",
+            ValidEmail,
+            ValidUserName,
             null,
             null);
 
@@ -251,6 +265,8 @@ public class TestUserEntity
                 ValidRoleId,
                 ValidFirstName,
                 "S",
+                ValidEmail,
+                ValidUserName,
                 null,
                 null));
     }
@@ -295,6 +311,168 @@ public class TestUserEntity
             user.UpdateLastName("S"));
 
         Assert.AreEqual(oldLastName, user.LastName);
+    }
+
+    // -----------------------------------------
+    // UserName Tests
+    // -----------------------------------------
+
+    [TestMethod]
+    public void Constructor_ShouldSetUserName_WhenValueIsValid()
+    {
+        var user = CreateValidUser();
+
+        Assert.AreEqual(ValidUserName, user.UserName);
+    }
+
+    [TestMethod]
+    public void Constructor_ShouldTrimUserName_WhenValueContainsWhitespace()
+    {
+        var user = new UserEntity(
+            ValidRoleId,
+            ValidFirstName,
+            ValidLastName,
+            ValidEmail,
+            "  karim_samer  ",
+            null,
+            null);
+
+        Assert.AreEqual(ValidUserName, user.UserName);
+    }
+
+    [TestMethod]
+    public void Constructor_ShouldThrowDomainException_WhenUserNameIsInvalid()
+    {
+        Assert.Throws<DomainException>(() =>
+            new UserEntity(
+                ValidRoleId,
+                ValidFirstName,
+                ValidLastName,
+                ValidEmail,
+                "ab",
+                null,
+                null));
+    }
+
+    [TestMethod]
+    public void UpdateUserName_ShouldUpdateUserName_WhenValueIsValid()
+    {
+        var user = CreateValidUser();
+
+        user.UpdateUserName("new_user");
+
+        Assert.AreEqual("new_user", user.UserName);
+    }
+
+    [TestMethod]
+    public void UpdateUserName_ShouldThrowDomainException_WhenValueIsInvalid()
+    {
+        var user = CreateValidUser();
+
+        Assert.Throws<DomainException>(() =>
+            user.UpdateUserName("a b"));
+    }
+
+    [TestMethod]
+    public void UpdateUserName_ShouldPreserveOldValue_WhenNewValueIsInvalid()
+    {
+        var user = CreateValidUser();
+
+        Assert.Throws<DomainException>(() =>
+            user.UpdateUserName("ab"));
+
+        Assert.AreEqual(ValidUserName, user.UserName);
+    }
+
+    // -----------------------------------------
+    // Email Tests
+    // -----------------------------------------
+
+    [TestMethod]
+    public void Constructor_ShouldSetEmail_WhenValueIsValid()
+    {
+        var user = CreateValidUser();
+
+        Assert.AreEqual(ValidEmail, user.Email);
+    }
+
+    [TestMethod]
+    public void Constructor_ShouldTrimEmail_WhenValueContainsWhitespace()
+    {
+        var user = new UserEntity(
+            ValidRoleId,
+            ValidFirstName,
+            ValidLastName,
+            "  karim@test.com  ",
+            ValidUserName,
+            null,
+            null);
+
+        Assert.AreEqual(ValidEmail, user.Email);
+    }
+
+    [TestMethod]
+    public void Constructor_ShouldThrowDomainException_WhenEmailIsInvalid()
+    {
+        Assert.Throws<DomainException>(() =>
+            new UserEntity(
+                ValidRoleId,
+                ValidFirstName,
+                ValidLastName,
+                "not-an-email",
+                ValidUserName,
+                null,
+                null));
+    }
+
+    [TestMethod]
+    public void UpdateEmail_ShouldUpdateEmail_WhenValueIsValid()
+    {
+        var user = CreateValidUser();
+
+        user.UpdateEmail("new@test.com");
+
+        Assert.AreEqual("new@test.com", user.Email);
+    }
+
+    [TestMethod]
+    public void UpdateEmail_ShouldTrimEmail_WhenValueContainsWhitespace()
+    {
+        var user = CreateValidUser();
+
+        user.UpdateEmail("  new@test.com  ");
+
+        Assert.AreEqual("new@test.com", user.Email);
+    }
+
+    [TestMethod]
+    public void UpdateEmail_ShouldNotChangeUserName()
+    {
+        var user = CreateValidUser();
+
+        user.UpdateEmail("new@test.com");
+
+        Assert.AreEqual(ValidUserName, user.UserName);
+    }
+
+    [TestMethod]
+    public void UpdateEmail_ShouldThrowDomainException_WhenValueIsInvalid()
+    {
+        var user = CreateValidUser();
+
+        Assert.Throws<DomainException>(() =>
+            user.UpdateEmail("not-an-email"));
+    }
+
+    [TestMethod]
+    public void UpdateEmail_ShouldPreserveOldValue_WhenNewValueIsInvalid()
+    {
+        var user = CreateValidUser();
+
+        Assert.Throws<DomainException>(() =>
+            user.UpdateEmail("not-an-email"));
+
+        Assert.AreEqual(ValidEmail, user.Email);
     }
 
     // -----------------------------------------

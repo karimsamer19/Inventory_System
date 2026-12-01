@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 public static class UserValidations
 {
     public static bool IsBirthdayValid(DateOnly birthday)
@@ -37,6 +39,33 @@ public static class UserValidations
         return name.Length >= LastNameMinLength &&
                name.Length <= LastNameMaxLength;
     }
+    public const int UserNameMinLength = 3;
+    public const int UserNameMaxLength = 30;
 
-    
+    public static bool IsEmailValid(string? email)
+    {
+        if (string.IsNullOrWhiteSpace(email))
+            return false;
+
+        return new EmailAddressAttribute().IsValid(email.Trim());
+    }
+
+    public static bool IsUserNameValid(string? userName)
+    {
+        if (string.IsNullOrWhiteSpace(userName))
+            return false;
+
+        var name = userName.Trim();
+
+        if (name.Length is < UserNameMinLength or > UserNameMaxLength)
+            return false;
+
+        if (name[0] == '.' || name[^1] == '.')
+            return false;
+
+        if (name.Contains(".."))
+            return false;
+
+        return name.All(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '.');
+    }
 }

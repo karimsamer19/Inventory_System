@@ -7,6 +7,7 @@ namespace UserModule.Domain.Entities;
 public class RolePermission
 {
     [Key]
+    [DatabaseGenerated(DatabaseGeneratedOption.None)]
     public Guid Id { get; private set; }
 
     public Guid PermissionId { get; private set; }

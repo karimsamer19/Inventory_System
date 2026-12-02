@@ -48,7 +48,18 @@ public class Role
             description, DescriptionMinLength, DescriptionMaxLength);
 
     public bool IsActive => Status == RoleStatus.Active;
-
+    public string StatusString()
+    {
+        switch (Status)
+        {
+            case RoleStatus.Active:
+                return "Active";
+            case RoleStatus.InActive:
+                return "Inactive";
+            default:
+                throw new ArgumentOutOfRangeException();
+        }
+    }
     public void AddPermission(Guid permissionId)
     {
         if (permissionId == Guid.Empty)

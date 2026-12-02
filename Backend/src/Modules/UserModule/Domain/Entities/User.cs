@@ -129,6 +129,15 @@ public class User : IdentityUser
     public bool IsActive => Status == UserStatus.Active;
 
     public void Suspend() => Status = UserStatus.Suspended;
-
+    public string StatusString()
+    {
+        return Status switch
+        {
+            UserStatus.Active => "Active",
+            UserStatus.InActive => "Inactive",
+            UserStatus.Suspended => "Suspended",
+            _ => throw new ArgumentOutOfRangeException()
+        };
+    }
 
 }

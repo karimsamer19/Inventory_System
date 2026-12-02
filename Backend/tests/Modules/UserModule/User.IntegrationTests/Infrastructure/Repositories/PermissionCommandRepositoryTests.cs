@@ -1,3 +1,4 @@
+
 using Microsoft.EntityFrameworkCore;
 using UserModule.Application.Common.Results.Enums;
 using UserModule.Domain.Entities;
@@ -10,50 +11,56 @@ namespace UserModule.IntegrationTests.Repositories;
 [TestClass]
 public class PermissionCommandRepositoryTests
 {
-    // Each Arrange / Act / Assert step uses its own context, so we know the data
-    // really reached PostgreSQL and was not just served from the change tracker.
     private static UserDbContext NewContext() => new(AssemblyFixture.Options);
 
-    // The database is shared and NOT rolled back, so every test uses unique titles
-    // and never assumes the tables are empty.
-    private static string UniqueTitle(string prefix = "Permission") => $"{prefix}_{Guid.NewGuid():N}";
+    private static string UniqueTitle(string prefix = "Permission") =>
+        $"{prefix}_{Guid.NewGuid():N}";
 
     private static async Task<Permission> SeedPermissionAsync(string? title = null)
     {
         await using var context = NewContext();
 
-        var permission = new Permission(title ?? UniqueTitle(), "Integration test permission");
+        var permission = new Permission(
+            title ?? UniqueTitle(),
+            "Integration test permission");
+
         context.permissions.Add(permission);
         await context.SaveChangesAsync();
+
         return permission;
     }
 
     private static async Task<Permission?> LoadPermissionAsync(Guid id)
     {
         await using var context = NewContext();
+
         return await context.permissions
             .Include(p => p.RolesPermission)
             .FirstOrDefaultAsync(p => p.Id == id);
     }
 
-    // ------------------------------------------------------------------
-    // CreateAsync
-    // ------------------------------------------------------------------
+    // ---------------- CreateAsync ----------------
 
     [TestMethod]
     public async Task CreateAsync_WithValidPermission_ReturnsSuccessAndPersistsPermission()
     {
-        var permission = new Permission(UniqueTitle(), "Integration test permission");
+        var permission = new Permission(
+            UniqueTitle(),
+            "Integration test permission");
 
         await using (var context = NewContext())
         {
             var repo = new PermissionCommandRepository(context);
+
             var result = await repo.CreateAsync(permission);
 
-            Assert.AreEqual(EnRepositoryResults.Success, result);
+            Assert.IsTrue(result.Succeeded);
+            Assert.AreEqual(EnOpreationResults.Success, result.Status);
+            Assert.IsEmpty(result.Errors);
         }
 
         var saved = await LoadPermissionAsync(permission.Id);
+
         Assert.IsNotNull(saved);
         Assert.AreEqual(permission.Title, saved.Title);
         Assert.AreEqual(permission.Description, saved.Description);
@@ -63,7 +70,6 @@ public class PermissionCommandRepositoryTests
     [TestMethod]
     public async Task CreateAsync_WhenPermissionAlreadyExists_ThrowsDbUpdateException()
     {
-        // Same Id inserted twice -> PK violation (the same error we debugged earlier in UserRepositoryTests).
         var seeded = await SeedPermissionAsync();
 
         await using var context = NewContext();
@@ -73,46 +79,63 @@ public class PermissionCommandRepositoryTests
             () => repo.CreateAsync(seeded));
     }
 
-    // ------------------------------------------------------------------
-    // UpdateAsync
-    // ------------------------------------------------------------------
+    // ---------------- UpdateAsync ----------------
 
     [TestMethod]
     public async Task UpdateAsync_WhenPermissionExists_UpdatesTitleAndDescription()
     {
         var seeded = await SeedPermissionAsync();
+
         var newTitle = UniqueTitle("Updated");
-        var updated = new Permission(newTitle, "Updated description");
+        const string newDescription = "Updated description";
 
         await using (var context = NewContext())
         {
             var repo = new PermissionCommandRepository(context);
-            var result = await repo.UpdateAsync(seeded.Id, updated);
 
-            Assert.AreEqual(EnRepositoryResults.Success, result);
+            // Get tracked entity
+            var permission = await context.permissions.FindAsync([seeded.Id]);
+
+            Assert.IsNotNull(permission);
+
+            // Apply domain updates
+            permission.UpdateTitle(newTitle);
+            permission.UpdateDescription(newDescription);
+
+            var result = await repo.UpdateAsync(permission);
+
+            Assert.IsTrue(result.Succeeded);
+            Assert.AreEqual(EnOpreationResults.Success, result.Status);
+            Assert.IsEmpty(result.Errors);
         }
 
         var saved = await LoadPermissionAsync(seeded.Id);
+
         Assert.IsNotNull(saved);
         Assert.AreEqual(newTitle, saved.Title);
-        Assert.AreEqual("Updated description", saved.Description);
+        Assert.AreEqual(newDescription, saved.Description);
     }
 
     [TestMethod]
     public async Task UpdateAsync_KeepsOriginalId_AndDoesNotCreateNewRow()
     {
-        // The repository copies Title/Description from the argument; it must NOT take its Id.
         var seeded = await SeedPermissionAsync();
-        var updated = new Permission(UniqueTitle("Updated"), "Updated description");
 
         await using (var context = NewContext())
         {
             var repo = new PermissionCommandRepository(context);
-            await repo.UpdateAsync(seeded.Id, updated);
+
+            var permission = await context.permissions.FindAsync([seeded.Id]);
+
+            Assert.IsNotNull(permission);
+
+            permission.UpdateTitle(UniqueTitle("Updated"));
+            permission.UpdateDescription("Updated description");
+
+            await repo.UpdateAsync(permission);
         }
 
         Assert.IsNotNull(await LoadPermissionAsync(seeded.Id));
-        Assert.IsNull(await LoadPermissionAsync(updated.Id));
     }
 
     [TestMethod]
@@ -120,48 +143,39 @@ public class PermissionCommandRepositoryTests
     {
         var target = await SeedPermissionAsync();
         var other = await SeedPermissionAsync();
-        var updated = new Permission(UniqueTitle("Updated"), "Updated description");
 
         await using (var context = NewContext())
         {
             var repo = new PermissionCommandRepository(context);
-            await repo.UpdateAsync(target.Id, updated);
+
+            var permission = await context.permissions.FindAsync([target.Id]);
+
+            Assert.IsNotNull(permission);
+
+            permission.UpdateTitle(UniqueTitle("Updated"));
+            permission.UpdateDescription("Updated description");
+
+            await repo.UpdateAsync(permission);
         }
 
         var savedOther = await LoadPermissionAsync(other.Id);
+
         Assert.IsNotNull(savedOther);
         Assert.AreEqual(other.Title, savedOther.Title);
         Assert.AreEqual(other.Description, savedOther.Description);
     }
 
     [TestMethod]
-    public async Task UpdateAsync_WhenPermissionDoesNotExist_ReturnsNotFound()
-    {
-        var updated = new Permission(UniqueTitle("Updated"), "Updated description");
-
-        await using var context = NewContext();
-        var repo = new PermissionCommandRepository(context);
-
-        var result = await repo.UpdateAsync(Guid.NewGuid(), updated);
-
-        Assert.AreEqual(EnRepositoryResults.NotFound, result);
-    }
-
-    [TestMethod]
     public async Task UpdateAsync_WhenPermissionArgumentIsNull_ThrowsArgumentNullException()
     {
-        var seeded = await SeedPermissionAsync();
-
         await using var context = NewContext();
         var repo = new PermissionCommandRepository(context);
 
         await Assert.ThrowsExactlyAsync<ArgumentNullException>(
-            () => repo.UpdateAsync(seeded.Id, null!));
+            () => repo.UpdateAsync(null!));
     }
 
-    // ------------------------------------------------------------------
-    // DeleteAsync
-    // ------------------------------------------------------------------
+    // ---------------- DeleteAsync ----------------
 
     [TestMethod]
     public async Task DeleteAsync_WhenPermissionExists_ReturnsSuccessAndRemovesPermission()
@@ -171,9 +185,17 @@ public class PermissionCommandRepositoryTests
         await using (var context = NewContext())
         {
             var repo = new PermissionCommandRepository(context);
-            var result = await repo.DeleteAsync(seeded.Id);
 
-            Assert.AreEqual(EnRepositoryResults.Success, result);
+            // Get tracked entity
+            var permission = await context.permissions.FindAsync([seeded.Id]);
+
+            Assert.IsNotNull(permission);
+
+            var result = await repo.DeleteAsync(permission);
+
+            Assert.IsTrue(result.Succeeded);
+            Assert.AreEqual(EnOpreationResults.Success, result.Status);
+            Assert.IsEmpty(result.Errors);
         }
 
         Assert.IsNull(await LoadPermissionAsync(seeded.Id));
@@ -188,7 +210,12 @@ public class PermissionCommandRepositoryTests
         await using (var context = NewContext())
         {
             var repo = new PermissionCommandRepository(context);
-            await repo.DeleteAsync(target.Id);
+
+            var permission = await context.permissions.FindAsync([target.Id]);
+
+            Assert.IsNotNull(permission);
+
+            await repo.DeleteAsync(permission);
         }
 
         Assert.IsNull(await LoadPermissionAsync(target.Id));
@@ -196,13 +223,12 @@ public class PermissionCommandRepositoryTests
     }
 
     [TestMethod]
-    public async Task DeleteAsync_WhenPermissionDoesNotExist_ReturnsNotFound()
+    public async Task DeleteAsync_WhenPermissionArgumentIsNull_ThrowsArgumentNullException()
     {
         await using var context = NewContext();
         var repo = new PermissionCommandRepository(context);
 
-        var result = await repo.DeleteAsync(Guid.NewGuid());
-
-        Assert.AreEqual(EnRepositoryResults.NotFound, result);
+        await Assert.ThrowsExactlyAsync<ArgumentNullException>(
+            () => repo.DeleteAsync(null!));
     }
 }

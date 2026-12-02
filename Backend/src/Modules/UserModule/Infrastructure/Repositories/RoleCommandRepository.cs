@@ -16,35 +16,29 @@ public class RoleCommandRepository : IRoleCommandRepository
         _context = context;
     }
 
-    public async Task<EnRepositoryResults> CreateAsync(Role role, CancellationToken cancellationToken = default)
+    public async Task<OpreationResult> CreateAsync(Role role, CancellationToken cancellationToken = default)
     {
+        ArgumentNullException.ThrowIfNull(role);
+
         await _context.roles.AddAsync(role, cancellationToken);
         var result = await _context.SaveChangesAsync(cancellationToken);
 
-        return result switch
-        {
-            0 => EnRepositoryResults.Failed,
-            _ => EnRepositoryResults.Success,
-        };
+        return OpreationResult.ReturnResult(result);
     }
-    public async Task<EnRepositoryResults> UpdateAsync(Guid roleId, Role role, CancellationToken cancellationToken = default)
+    public async Task<OpreationResult> UpdateAsync(Role role, CancellationToken cancellationToken = default)
     {
-        var existingRole = await _context.roles.FindAsync([roleId], cancellationToken);
         ArgumentNullException.ThrowIfNull(role);
-        if (existingRole == null) return EnRepositoryResults.NotFound;
-
-        existingRole?.UpdateTitle(role.Title);
-        existingRole?.UpdateDescription(role.Description);
 
         var result = await _context.SaveChangesAsync(cancellationToken);
 
-        return RepositoryResults.ReturnResult(result);
+        return OpreationResult.ReturnResult(result);
     }
-    public async Task<EnRepositoryResults> UpdateStatusAsync(Guid roleId, RoleStatus status, CancellationToken cancellationToken = default)
+    public async Task<OpreationResult> UpdateStatusAsync(Guid roleId, RoleStatus status, CancellationToken cancellationToken = default)
     {
         var role = await _context.roles.FindAsync([roleId], cancellationToken);
 
-        if (role == null) return EnRepositoryResults.NotFound;
+        if (role == null)
+            return OpreationResult.Failure(EnOpreationResults.NotFound, ["Role Not Found"]);
 
 
         switch (status)
@@ -61,49 +55,49 @@ public class RoleCommandRepository : IRoleCommandRepository
         }
         var result = await _context.SaveChangesAsync(cancellationToken);
 
-        return RepositoryResults.ReturnResult(result);
+        return OpreationResult.ReturnResult(result);
     }
-    public async Task<EnRepositoryResults> DeleteAsync(Guid roleId, CancellationToken cancellationToken = default)
+    public async Task<OpreationResult> DeleteAsync(Role role, CancellationToken cancellationToken = default)
     {
-        var role = await _context.roles.FindAsync([roleId], cancellationToken);
-        if (role == null) return EnRepositoryResults.NotFound;
+        ArgumentNullException.ThrowIfNull(role);
 
         _context.roles.Remove(role);
+
         var result = await _context.SaveChangesAsync(cancellationToken);
 
-        return RepositoryResults.ReturnResult(result);
+        return OpreationResult.ReturnResult(result);
     }
 
-    public async Task<EnRepositoryResults> AddPermissionAsync(
+    public async Task<OpreationResult> AddPermissionAsync(
         Guid roleId, Guid permissionId, CancellationToken cancellationToken = default)
     {
         var role = await _context.roles
             .Include(r => r.RolePermissions)
             .FirstOrDefaultAsync(r => r.Id == roleId, cancellationToken);
 
-        if (role is null)
-            return EnRepositoryResults.NotFound;
+        if (role == null)
+            return OpreationResult.Failure(EnOpreationResults.NotFound, ["Role Not Found"]);
 
         role.AddPermission(permissionId);
 
         var result = await _context.SaveChangesAsync(cancellationToken);
 
-        return RepositoryResults.ReturnResult(result);
+        return OpreationResult.ReturnResult(result);
     }
-    public async Task<EnRepositoryResults> RemovePermissionAsync(
+    public async Task<OpreationResult> RemovePermissionAsync(
         Guid roleId, Guid permissionId, CancellationToken cancellationToken = default)
     {
         var role = await _context.roles
             .Include(r => r.RolePermissions)
             .FirstOrDefaultAsync(r => r.Id == roleId, cancellationToken);
 
-        if (role is null)
-            return EnRepositoryResults.NotFound;
+        if (role == null)
+            return OpreationResult.Failure(EnOpreationResults.NotFound, ["Role Not Found"]);
 
         role.RemovePermission(permissionId);
 
         var result = await _context.SaveChangesAsync(cancellationToken);
 
-        return RepositoryResults.ReturnResult(result);
+        return OpreationResult.ReturnResult(result);
     }
 }

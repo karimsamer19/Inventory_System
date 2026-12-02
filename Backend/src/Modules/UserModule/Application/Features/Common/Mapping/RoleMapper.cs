@@ -1,17 +1,26 @@
+using UserModule.Application.DTOs.RoleDTOs.Commands;
 using UserModule.Application.DTOs.RoleDTOs.Queries;
 using UserModule.Domain.Entities;
 
-namespace UserModule.Application.Features.Roles.Mapping;
+namespace UserModule.Application.Features.Common.Mapping;
 
 public static class RoleMapper
 {
+    public static Role ToRole(CreateRoleDto dto)
+    {
+        return new(dto.Title, dto.Description);
+    }
+    public static Role ToRole(UpdateRoleDto dto)
+    {
+        return new(dto.Title, dto.Description);
+    }
     public static GetRoleDto ToRoleDto(Role role)
     {
         return new GetRoleDto(
             role.Id,
             role.Title,
             role.Description,
-            role.IsActive
+            role.StatusString()
         );
     }
     public static GetDetailsRoleDto ToRoleDetailsDto(Role role)
@@ -20,7 +29,7 @@ public static class RoleMapper
             role.Id,
             role.Title,
             role.Description,
-            role.IsActive,
+            role.StatusString(),
             role.RolePermissions.Select(rp => rp.Permission.Title).ToList()
         );
     }

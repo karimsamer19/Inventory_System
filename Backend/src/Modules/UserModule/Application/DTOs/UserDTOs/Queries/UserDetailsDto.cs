@@ -9,7 +9,7 @@ public record UserDetailsDto(
     string FirstName,
     string LastName,
     string PhoneNumber,
-    bool IsActive,
+    string Status,
     Role Roles
 ) : UserResponseDto(
     Id,
@@ -18,5 +18,5 @@ public record UserDetailsDto(
     FirstName,
     LastName,
     PhoneNumber,
-    IsActive
+    Status
 );

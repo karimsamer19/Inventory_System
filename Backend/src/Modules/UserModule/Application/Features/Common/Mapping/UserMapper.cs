@@ -3,7 +3,7 @@ using UserModule.Application.DTOs.UserDTOs.Queries;
 using UserModule.Application.DTOs.UserDTOs.Requests;
 using UserModule.Domain.Entities;
 
-namespace UserModule.Application.Common.Mappings;
+namespace UserModule.Application.Features.Common.Mapping;
 
 public static class UserMapper
 {
@@ -16,7 +16,7 @@ public static class UserMapper
             user.FirstName,
             user.LastName,
             user.PhoneNumber!,
-            user.IsActive,
+            user.StatusString(),
             user.Role
         );
     }
@@ -36,7 +36,7 @@ public static class UserMapper
             user.FirstName,
             user.LastName,
             user.PhoneNumber!,
-            user.IsActive
+            user.StatusString()
         );
     }
 

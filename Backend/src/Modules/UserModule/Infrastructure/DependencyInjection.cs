@@ -17,13 +17,12 @@ public static class DependencyInjection
     public static IServiceCollection AddUserInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
         var connectionString = EnvironmentConfiguration.GetConnectionDbString(configuration);
-        services.AddIdentity<User, IdentityRole>(options =>
-        {
-            options.User.RequireUniqueEmail = true;
-        });
 
         services
-            .AddIdentityCore<User>()
+            .AddIdentityCore<User>(options =>
+            {
+                options.User.RequireUniqueEmail = true;
+            })
             .AddEntityFrameworkStores<UserDbContext>()
             .AddDefaultTokenProviders();
 

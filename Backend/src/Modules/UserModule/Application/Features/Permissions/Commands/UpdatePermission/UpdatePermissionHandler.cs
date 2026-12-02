@@ -1,0 +1,25 @@
+using UserModule.Application.Common.Results.Enums;
+using UserModule.Application.Common.Results.Helpers;
+using UserModule.Application.DTOs.PermissionDTOs.Commands;
+using UserModule.Application.Interfaces.Persistence.Repositories;
+using UserModule.Domain.Entities;
+
+namespace UserModule.Application.Features.Permissions.Commands.UpdatePermission;
+
+public class UpdatePermissionHandler(IPermissionRepository repository, IPermissionCommandRepository commandRepository)
+{
+    public async Task<OpreationResult> Handle(UpdatePermissionCommand command, CancellationToken cancellationToken)
+    {
+        Permission? permission = await repository.GetAsync(command.dto.Id);
+
+        if (permission == null)
+            return OpreationResult.Failure(EnOpreationResults.NotFound, ["Permission Not Found"]);
+
+        UpdatePermissionDto dto = command.dto;
+
+        permission.UpdateDescription(dto.Description);
+        permission.UpdateTitle(dto.Title);
+
+        return await commandRepository.UpdateAsync(permission, cancellationToken);
+    }
+}

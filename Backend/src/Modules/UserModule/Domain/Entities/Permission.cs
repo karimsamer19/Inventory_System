@@ -16,6 +16,7 @@ public class Permission
     public string Title { get; private set; }
     [MinLength(DescriptionMinLength), MaxLength(DescriptionMaxLength)]
     public string Description { get; private set; }
+    public DateTime CreatedAt { get; private set; } = DateTime.UtcNow;
 
     public ICollection<RolePermission> RolesPermission { get; private set; }
         = new List<RolePermission>();
@@ -40,4 +41,13 @@ public class Permission
         Description = CommonValidations.ValidateDescription(description, DescriptionMinLength, DescriptionMaxLength);
     // Business Queries
     public bool IsAssigned() => RolesPermission.Any();
+
+    // public string StatusString()
+    // {
+    //     return Status switch
+    //     {
+    //         true => "Active",
+    //         false => "Inactive",
+    //     };
+    // }
 }

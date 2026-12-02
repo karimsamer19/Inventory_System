@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using UserModule.Application.Common.Results;
+using UserModule.Application.Common.Results.Enums;
+using UserModule.Application.Common.Results.Helpers;
 using UserModule.Application.Interfaces.Identity;
 using UserModule.Domain.Entities;
 
@@ -14,44 +16,45 @@ public class IdentityService : IIdentityService
         _userManager = userManager;
     }
 
-    public async Task<IdentityOperationResult> CreateAsync(
+    public async Task<OpreationResult> CreateAsync(
         User user, string password, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
         var result = await _userManager.CreateAsync(user, password);
 
-        return MapResult(result);
+        return ReturnResult(result);
     }
 
-    public async Task<IdentityOperationResult> DeleteAsync(
-        User user,CancellationToken cancellationToken = default)
+    public async Task<OpreationResult> DeleteAsync(
+        User user, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
         var result = await _userManager.DeleteAsync(user);
 
-        return MapResult(result);
+        return ReturnResult(result);
     }
 
-    public async Task<IdentityOperationResult> UpdateAsync(
-        User user,CancellationToken cancellationToken = default)
+    public async Task<OpreationResult> UpdateAsync(
+        User user, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
         var result = await _userManager.UpdateAsync(user);
 
-        return MapResult(result);
+        return ReturnResult(result);
     }
-
-    private static IdentityOperationResult MapResult(IdentityResult result)
+    private static OpreationResult ReturnResult(IdentityResult result)
     {
         if (result.Succeeded)
-            return IdentityOperationResult.Success();
+            return OpreationResult.Success();
 
         var errors = result.Errors
-            .Select(error => error.Description);
+            .Select(error => $"{error.Code}: {error.Description}");
 
-        return IdentityOperationResult.Failure(errors);
+        return OpreationResult.Failure(
+            EnOpreationResults.Failed,
+            errors);
     }
 }

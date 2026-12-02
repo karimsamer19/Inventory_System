@@ -7,5 +7,5 @@ public record UserResponseDto(
     string FirstName,
     string LastName,
     string PhoneNumber,
-    bool IsActive
+    string Status
 );

@@ -1,5 +1,5 @@
 using UserModule.Application.DTOs.RoleDTOs.Queries;
-using UserModule.Application.Features.Roles.Mapping;
+using UserModule.Application.Features.Common.Mapping;
 using UserModule.Application.Interfaces.Persistence.Repositories;
 
 namespace UserModule.Application.Features.Roles.Queries.GetAllRoles;

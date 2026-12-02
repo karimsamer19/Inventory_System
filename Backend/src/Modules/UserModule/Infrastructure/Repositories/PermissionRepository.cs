@@ -23,4 +23,5 @@ public class PermissionRepository(UserDbContext _context) : IPermissionRepositor
     {
         return await _context.permissions.AnyAsync(permisison => permisison.Title == title);
     }
+    
 }

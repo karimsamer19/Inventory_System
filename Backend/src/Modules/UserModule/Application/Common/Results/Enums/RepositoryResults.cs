@@ -2,7 +2,7 @@ using System;
 
 namespace UserModule.Application.Common.Results.Enums;
 
-public enum EnRepositoryResults
+public enum EnOpreationResults
 {
     Success,
     Failed,

@@ -1,4 +1,3 @@
-using System.ComponentModel.DataAnnotations.Schema;
 using UserModule.Domain.Errors;
 
 namespace UserModule.Domain.Entities;

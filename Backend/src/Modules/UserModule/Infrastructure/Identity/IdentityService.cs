@@ -45,9 +45,8 @@ public class IdentityService : IIdentityService
 
         return ReturnResult(result);
     }
-    public async Task<bool> CheckPasswordAsync(User user, string password, CancellationToken cancellationToken = default)
+    public async Task<bool> CheckPasswordAsync(User user, string password )
     {
-        cancellationToken.ThrowIfCancellationRequested();
         return await _userManager.CheckPasswordAsync(user, password);
     }
 

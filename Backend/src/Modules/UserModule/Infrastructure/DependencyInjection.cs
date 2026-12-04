@@ -9,6 +9,7 @@ using UserModule.Infrastructure.Repositories;
 using UserModule.Domain.Entities;
 using Microsoft.AspNetCore.Identity;
 using UserModule.Application.Interfaces.Persistence.Repositories;
+using UserModule.Infrastructure.Configuration;
 
 namespace UserModule.Infrastructure;
 
@@ -18,6 +19,7 @@ public static class DependencyInjection
     {
         var connectionString = EnvironmentConfiguration.GetConnectionDbString(configuration);
 
+        // User Identity
         services
             .AddIdentityCore<User>(options =>
             {
@@ -26,12 +28,16 @@ public static class DependencyInjection
             .AddEntityFrameworkStores<UserDbContext>()
             .AddDefaultTokenProviders();
 
+        // Add Database
         services.AddDbContext<UserDbContext>(options =>
             options.UseNpgsql(connectionString));
 
+        // Repository
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IIdentityService, IdentityService>();
 
+        services.AddJwtOptions(configuration);
+        
         return services;
     }
 }

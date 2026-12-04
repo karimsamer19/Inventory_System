@@ -45,6 +45,13 @@ public class IdentityService : IIdentityService
 
         return ReturnResult(result);
     }
+    public async Task<bool> CheckPasswordAsync(User user, string password, CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        return await _userManager.CheckPasswordAsync(user, password);
+    }
+
+    //? ---------- Private Methods ---------- ?//
     private static OpreationResult ReturnResult(IdentityResult result)
     {
         if (result.Succeeded)
@@ -57,4 +64,6 @@ public class IdentityService : IIdentityService
             EnOpreationResults.Failed,
             errors);
     }
+
+
 }

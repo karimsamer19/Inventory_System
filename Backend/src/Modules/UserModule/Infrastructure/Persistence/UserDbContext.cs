@@ -22,6 +22,9 @@ public class UserDbContext : IdentityDbContext<User>
 
         builder.Entity<User>()
             .OwnsOne(user => user.Address);
+
+        builder.ApplyConfigurationsFromAssembly(
+            typeof(UserDbContext).Assembly);
     }
 
 }

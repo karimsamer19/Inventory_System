@@ -63,14 +63,14 @@ public class Role
     public void AddPermission(Guid permissionId)
     {
         if (permissionId == Guid.Empty)
-            throw CommonErrors.InvalidId("Permission");
+            throw PermissionErrors.InvalidId(permissionId);
 
 
         bool alreadyExists = RolePermissions
             .Any(rp => rp.PermissionId == permissionId);
 
         if (alreadyExists)
-            throw RoleErrors.PermissionAlreadyAssigned();
+            throw PermissionErrors.PermissionAlreadyAssigned();
 
         var rolePermission = new RolePermission(
             Id,
@@ -83,12 +83,12 @@ public class Role
     public void RemovePermission(Guid permissionId)
     {
         if (permissionId == Guid.Empty)
-            throw CommonErrors.InvalidId("Permission");
+            throw PermissionErrors.InvalidId(permissionId);
 
         var rolePermission = RolePermissions
             .FirstOrDefault(rp => rp.PermissionId == permissionId);
         if (rolePermission is null)
-            throw RoleErrors.PermissionNotAssigned();
+            throw PermissionErrors.PermissionNotAssigned();
 
         RolePermissions.Remove(rolePermission);
     }

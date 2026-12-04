@@ -1,0 +1,35 @@
+{
+  "name": "material-icon-theme-backend-architecture",
+  "displayName": "Material Icon Theme - Backend Architecture",
+  "description": "Material Icon Theme extended with Clean Architecture, DDD, CQRS, and testing folder icons.",
+  "version": "1.1.0",
+  "publisher": "karimsamer19",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/karimsamer19/Inventory_System.git",
+    "directory": "tools/material-icon-theme-backend"
+  },
+  "files": [
+    "LICENSE.txt",
+    "README.md",
+    "package.json",
+    "dist/**",
+    "icons/**"
+  ],
+  "engines": {
+    "vscode": "^1.60.0"
+  },
+  "categories": [
+    "Themes"
+  ],
+  "contributes": {
+    "iconThemes": [
+      {
+        "id": "material-icon-theme-backend-architecture",
+        "label": "Material Icon Theme - Backend Architecture",
+        "path": "./dist/material-icons.json"
+      }
+    ]
+  }
+}

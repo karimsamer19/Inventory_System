@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using UserModule.Infrastructure.Persistence;
 
-namespace UserModule.IntegrationTests.Fixtures;
+namespace Tests.Modules.UserModule.IntegrationTests.Fixtures;
 
 [TestClass]
 public static class AssemblyFixture

@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using UserModule.Domain.Enums;
+using UserModule.Domain.Errors;
 
 namespace UserModule.Domain.Entities;
 
@@ -24,11 +25,11 @@ public class RolePermission
     {
         if (roleId == Guid.Empty)
         {
-            throw new ArgumentException("RoleId cannot be empty.", nameof(roleId));
+            throw RoleErrors.InvalidId(roleId);
         }
         if (permissionId == Guid.Empty)
         {
-            throw new ArgumentException("PermissionId cannot be empty.", nameof(permissionId));
+            throw PermissionErrors.InvalidId(permissionId);
         }
 
         Id = Guid.NewGuid();

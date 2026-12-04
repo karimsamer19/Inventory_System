@@ -178,6 +178,40 @@ namespace UserModule.Infrastructure.Migrations
                     b.ToTable("permissions");
                 });
 
+            modelBuilder.Entity("UserModule.Domain.Entities.RefreshToken", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("ReplacedByTokenId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("RevokedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReplacedByTokenId")
+                        .IsUnique();
+
+                    b.ToTable("RefreshToken");
+                });
+
             modelBuilder.Entity("UserModule.Domain.Entities.Role", b =>
                 {
                     b.Property<Guid>("Id")
@@ -360,6 +394,16 @@ namespace UserModule.Infrastructure.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("UserModule.Domain.Entities.RefreshToken", b =>
+                {
+                    b.HasOne("UserModule.Domain.Entities.RefreshToken", "ReplacedByToken")
+                        .WithOne()
+                        .HasForeignKey("UserModule.Domain.Entities.RefreshToken", "ReplacedByTokenId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("ReplacedByToken");
                 });
 
             modelBuilder.Entity("UserModule.Domain.Entities.RolePermission", b =>

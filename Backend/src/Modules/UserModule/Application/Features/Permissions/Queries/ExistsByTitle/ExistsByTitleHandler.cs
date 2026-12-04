@@ -9,5 +9,4 @@ public class ExistsByTitleHandler(IPermissionRepository repository)
         var permission = await repository.GetByTitleAsync(query.Title);
         return permission == null;
     }
-
 }

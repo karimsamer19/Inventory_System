@@ -1,10 +1,10 @@
+using UserModule.Domain.Entities;
 using UserModule.Domain.Enums;
 using UserModule.Domain.Errors;
 
 using AddressValueObject = UserModule.Domain.Entities.Address;
-using UserEntity = UserModule.Domain.Entities.User;
 
-namespace Inventory.Tests.Modules.UserModule.Domain.Entities;
+namespace Tests.Modules.UserModule.UnitTests.Domain.Entities;
 
 [TestClass]
 public class TestUserEntity
@@ -24,11 +24,11 @@ public class TestUserEntity
     private const string ValidStreet = "Nasr City";
     private const string ValidBuildingNumber = "12";
 
-    private static UserEntity CreateValidUser(
+    private static User CreateValidUser(
         DateOnly? birthday = null,
         AddressValueObject? address = null)
     {
-        return new UserEntity(
+        return new User(
             ValidRoleId,
             ValidFirstName,
             ValidLastName,
@@ -136,8 +136,8 @@ public class TestUserEntity
     [TestMethod]
     public void Constructor_ShouldThrow_WhenRoleIdIsEmpty()
     {
-        Assert.Throws<ArgumentException>(() =>
-            new UserEntity(
+        Assert.Throws<DomainException>(() =>
+            new User(
                 Guid.Empty,
                 ValidFirstName,
                 ValidLastName,
@@ -162,7 +162,7 @@ public class TestUserEntity
     [TestMethod]
     public void Constructor_ShouldTrimFirstName_WhenValueContainsWhitespace()
     {
-        var user = new UserEntity(
+        var user = new User(
             ValidRoleId,
             "  Karim  ",
             ValidLastName,
@@ -178,7 +178,7 @@ public class TestUserEntity
     public void Constructor_ShouldThrowDomainException_WhenFirstNameIsInvalid()
     {
         Assert.Throws<DomainException>(() =>
-            new UserEntity(
+            new User(
                 ValidRoleId,
                 "K",
                 ValidLastName,
@@ -245,7 +245,7 @@ public class TestUserEntity
     [TestMethod]
     public void Constructor_ShouldTrimLastName_WhenValueContainsWhitespace()
     {
-        var user = new UserEntity(
+        var user = new User(
             ValidRoleId,
             ValidFirstName,
             "  Samer  ",
@@ -261,7 +261,7 @@ public class TestUserEntity
     public void Constructor_ShouldThrowDomainException_WhenLastNameIsInvalid()
     {
         Assert.Throws<DomainException>(() =>
-            new UserEntity(
+            new User(
                 ValidRoleId,
                 ValidFirstName,
                 "S",
@@ -328,7 +328,7 @@ public class TestUserEntity
     [TestMethod]
     public void Constructor_ShouldTrimUserName_WhenValueContainsWhitespace()
     {
-        var user = new UserEntity(
+        var user = new User(
             ValidRoleId,
             ValidFirstName,
             ValidLastName,
@@ -344,7 +344,7 @@ public class TestUserEntity
     public void Constructor_ShouldThrowDomainException_WhenUserNameIsInvalid()
     {
         Assert.Throws<DomainException>(() =>
-            new UserEntity(
+            new User(
                 ValidRoleId,
                 ValidFirstName,
                 ValidLastName,
@@ -399,7 +399,7 @@ public class TestUserEntity
     [TestMethod]
     public void Constructor_ShouldTrimEmail_WhenValueContainsWhitespace()
     {
-        var user = new UserEntity(
+        var user = new User(
             ValidRoleId,
             ValidFirstName,
             ValidLastName,
@@ -415,7 +415,7 @@ public class TestUserEntity
     public void Constructor_ShouldThrowDomainException_WhenEmailIsInvalid()
     {
         Assert.Throws<DomainException>(() =>
-            new UserEntity(
+            new User(
                 ValidRoleId,
                 ValidFirstName,
                 ValidLastName,
@@ -604,7 +604,7 @@ public class TestUserEntity
     {
         var user = CreateValidUser();
 
-        Assert.Throws<ArgumentException>(() =>
+        Assert.Throws<DomainException>(() =>
             user.UpdateRole(Guid.Empty));
     }
 
@@ -613,7 +613,7 @@ public class TestUserEntity
     {
         var user = CreateValidUser();
 
-        Assert.Throws<ArgumentException>(() =>
+        Assert.Throws<DomainException>(() =>
             user.UpdateRole(Guid.Empty));
 
         Assert.AreEqual(ValidRoleId, user.RoleId);

@@ -5,6 +5,8 @@
     <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <RootNamespace>Tests.Modules.UserModule.IntegrationTests</RootNamespace>
+    <AssemblyName>UserModule.IntegrationTests</AssemblyName>
   </PropertyGroup>
 
   <ItemGroup>

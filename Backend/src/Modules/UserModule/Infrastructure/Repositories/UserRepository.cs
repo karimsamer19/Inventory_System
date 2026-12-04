@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using UserModule.Application.Interfaces.Persistence.Repositories;
 using UserModule.Domain.Entities;
@@ -8,10 +9,12 @@ namespace UserModule.Infrastructure.Repositories;
 public class UserRepository : IUserRepository
 {
     private readonly UserDbContext _context;
+    private readonly ILookupNormalizer _normalizer;
 
-    public UserRepository(UserDbContext context)
+    public UserRepository(UserDbContext context, ILookupNormalizer normalizer)
     {
         _context = context;
+        _normalizer = normalizer;
     }
     public async Task<IReadOnlyList<User>> GetAllAsync(CancellationToken cancellationToken = default)
     {
@@ -23,14 +26,13 @@ public class UserRepository : IUserRepository
     }
     public async Task<User?> GetByEmailAsync(string email, CancellationToken cancellationToken = default)
     {
-        var normalizedEmail = email.ToUpperInvariant();
+        string? normalizedEmail = _normalizer.NormalizeEmail(email);
         return await _context.Users.AsNoTracking().FirstOrDefaultAsync(user => user.NormalizedEmail == normalizedEmail, cancellationToken);
     }
 
     public async Task<bool> ExistsByEmailAsync(string email, CancellationToken cancellationToken = default)
     {
-        var normalizedEmail = email.ToUpperInvariant();
-
+        string? normalizedEmail = _normalizer.NormalizeEmail(email);
         return await _context.Users.AnyAsync(user => user.NormalizedEmail == normalizedEmail, cancellationToken);
     }
 }

@@ -23,7 +23,7 @@ public class User : IdentityUser
         string email, string userName, DateOnly? birthday, Address? address)
     {
         if (roleId == Guid.Empty)
-            throw new ArgumentException("Invalid Role ID", nameof(roleId));
+            throw UserErrors.InvalidRoleId(roleId);
         UpdateUserName(userName);
         UpdateFirstName(firstName);
         UpdateLastName(lastName);
@@ -103,7 +103,7 @@ public class User : IdentityUser
     public void UpdateRole(Guid roleId)
     {
         if (roleId == Guid.Empty)
-            throw new ArgumentException("Invalid Role ID", nameof(roleId));
+            throw UserErrors.InvalidRoleId(roleId);
 
         RoleId = roleId;
     }

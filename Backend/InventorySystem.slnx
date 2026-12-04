@@ -30,6 +30,8 @@
     <Project Path="src/Modules/WarehouseModule/Application/WarehouseModule.Application.csproj" />
     <Project Path="src/Modules/WarehouseModule/Infrastructure/WarehouseModule.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/src/Modules/UserModule/" />
+  <Folder Name="/src/Modules/UserModule/Domain/" />
   <Folder Name="/tests/" />
   <Folder Name="/tests/BuildingBlocks/" />
   <Folder Name="/tests/Modules/" />

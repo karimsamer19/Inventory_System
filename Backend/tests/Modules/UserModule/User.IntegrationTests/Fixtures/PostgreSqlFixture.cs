@@ -1,6 +1,6 @@
 using Testcontainers.PostgreSql;
 
-namespace UserModule.IntegrationTests.Fixtures;
+namespace Tests.Modules.UserModule.IntegrationTests.Fixtures;
 
 public sealed class PostgreSqlFixture
 {

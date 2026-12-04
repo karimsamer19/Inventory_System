@@ -1,11 +1,13 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore.Storage;
+using UserModule.Domain.Entities;
 using UserModule.Infrastructure.Persistence;
 using UserModule.Infrastructure.Repositories;
-using UserModule.IntegrationTests.Fixtures;
-using UserModule.Domain.Entities;
-using UserModule.IntegrationTests.Data;
+using Tests.Modules.UserModule.IntegrationTests.Fixtures;
+using Tests.Modules.UserModule.IntegrationTests.Data;
+using UserEntity = UserModule.Domain.Entities.User;
 
-namespace UserModule.IntegrationTests.Infrastructure.Repositories;
+namespace Tests.Modules.UserModule.IntegrationTests.Infrastructure.Repositories;
 
 [TestClass]
 public class UserRepositoryTests
@@ -18,7 +20,7 @@ public class UserRepositoryTests
 
     // ---------- Test data ----------
 
-    private Task<User> AddUserAsync(string? email = null)
+    private Task<UserEntity> AddUserAsync(string? email = null)
         => UserTestData.AddUserAsync(_context, email);
 
     // ---------- Lifecycle ----------
@@ -28,7 +30,7 @@ public class UserRepositoryTests
     {
         _context = new UserDbContext(AssemblyFixture.Options);
         _transaction = await _context.Database.BeginTransactionAsync();
-        _repository = new UserRepository(_context);
+        _repository = new UserRepository(_context, new UpperInvariantLookupNormalizer());
     }
 
     [TestCleanup]
@@ -72,7 +74,7 @@ public class UserRepositoryTests
         var result = await _repository.GetAllAsync();
 
         Assert.HasCount(1, result);
-        Assert.AreEqual(0, _context.ChangeTracker.Entries<User>().Count());
+        Assert.AreEqual(0, _context.ChangeTracker.Entries<UserEntity>().Count());
     }
 
     // ---------- GetByIdAsync ----------

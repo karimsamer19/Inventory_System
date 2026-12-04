@@ -1,8 +1,7 @@
 using UserModule.Domain.Entities;
 using UserModule.Infrastructure.Persistence;
-using UserEntity = UserModule.Domain.Entities.User;
 
-namespace UserModule.IntegrationTests.Data;
+namespace Tests.Modules.UserModule.IntegrationTests.Data;
 
 public static class UserTestData
 {
@@ -29,14 +28,14 @@ public static class UserTestData
     public static string UniqueUserName() =>
         $"user_{Guid.NewGuid().ToString("N")[..12]}";
 
-    public static UserEntity CreateUser(
+    public static User CreateUser(
         Guid roleId,
         DateOnly? birthday = null,
         Address? address = null,
         string? email = null,
         string? userName = null)
     {
-        return new UserEntity(
+        return new User(
             roleId,
             ValidFirstName,
             ValidLastName,
@@ -50,7 +49,7 @@ public static class UserTestData
     /// Inserts a Role and a User into the database and saves them.
     /// Do NOT call AddAsync again on the returned user.
     /// </summary>
-    public static async Task<UserEntity> AddUserAsync(
+    public static async Task<User> AddUserAsync(
         UserDbContext context,
         string? email = null)
     {
@@ -82,7 +81,7 @@ public static class UserTestData
     /// Saves a Role and returns a new User that is NOT added to the context yet
     /// (e.g. to be created through UserManager / the repository).
     /// </summary>
-    public static async Task<UserEntity> NewUserAsync(
+    public static async Task<User> NewUserAsync(
         UserDbContext context,
         string email)
     {

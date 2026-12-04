@@ -5,9 +5,9 @@ using UserModule.Domain.Entities;
 using UserModule.Domain.Enums;
 using UserModule.Infrastructure.Persistence;
 using UserModule.Infrastructure.Repositories;
-using UserModule.IntegrationTests.Fixtures;
+using Tests.Modules.UserModule.IntegrationTests.Fixtures;
 
-namespace UserModule.IntegrationTests.Repositories;
+namespace Tests.Modules.UserModule.IntegrationTests.Infrastructure.Repositories;
 
 [TestClass]
 public class RoleCommandRepositoryTests

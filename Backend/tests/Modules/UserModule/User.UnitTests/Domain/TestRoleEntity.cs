@@ -4,7 +4,7 @@ using UserModule.Domain.Entities;
 using UserModule.Domain.Enums;
 using UserModule.Domain.Errors;
 
-namespace Inventory.Tests.Modules.UserModule.Domain.Entities;
+namespace Tests.Modules.UserModule.UnitTests.Domain.Entities;
 
 [TestClass]
 public class TestRoleEntity

@@ -5,13 +5,12 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
+using UserModule.Domain.Entities;
 using UserModule.Infrastructure.Identity;
 using UserModule.Infrastructure.Persistence;
-using UserModule.IntegrationTests.Fixtures;
-using static UserModule.IntegrationTests.Data.UserTestData;
-using UserEntity = UserModule.Domain.Entities.User;
-
-namespace UserModule.IntegrationTests.Infrastructure.Identity;
+using Tests.Modules.UserModule.IntegrationTests.Fixtures;
+using static Tests.Modules.UserModule.IntegrationTests.Data.UserTestData;
+namespace Tests.Modules.UserModule.IntegrationTests.Infrastructure.Identity;
 
 [TestClass]
 public class IdentityServiceTests
@@ -26,24 +25,24 @@ public class IdentityServiceTests
 
     // ---------- Helpers ----------
 
-    private static UserManager<UserEntity> CreateUserManager(UserDbContext context)
+    private static UserManager<User> CreateUserManager(UserDbContext context)
     {
-        var store = new UserStore<UserEntity, IdentityRole, UserDbContext, string>(context);
+        var store = new UserStore<User, IdentityRole, UserDbContext, string>(context);
 
-        return new UserManager<UserEntity>(
+        return new UserManager<User>(
             store,
             Options.Create(new IdentityOptions()),
-            new PasswordHasher<UserEntity>(),
-            [new UserValidator<UserEntity>()],
-            [new PasswordValidator<UserEntity>()],
+            new PasswordHasher<User>(),
+            [new UserValidator<User>()],
+            [new PasswordValidator<User>()],
             new UpperInvariantLookupNormalizer(),
             new IdentityErrorDescriber(),
             null!,
-            NullLogger<UserManager<UserEntity>>.Instance);
+            NullLogger<UserManager<User>>.Instance);
     }
 
     /// Creates a user through the service and detaches it from the tracker.
-    private async Task<UserEntity> SeedUserAsync(string email)
+    private async Task<User> SeedUserAsync(string email)
     {
         var user = await NewUserAsync(_context, email);
         var result = await _service.CreateAsync(user, ValidPassword);

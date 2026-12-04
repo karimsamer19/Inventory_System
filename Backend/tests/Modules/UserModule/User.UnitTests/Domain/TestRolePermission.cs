@@ -2,8 +2,9 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using UserModule.Domain.Entities;
 using UserModule.Domain.Enums;
+using UserModule.Domain.Errors;
 
-namespace UserModule.UnitTests.Domain.Entities;
+namespace Tests.Modules.UserModule.UnitTests.Domain.Entities;
 
 [TestClass]
 public class RolePermissionTests
@@ -37,29 +38,26 @@ public class RolePermissionTests
     }
 
     [TestMethod]
-    public void Constructor_ShouldThrowArgumentException_WhenRoleIdIsEmpty()
+    public void Constructor_ShouldThrowDomainException_WhenRoleIdIsEmpty()
     {
         // Act & Assert
-        var exception = Assert.ThrowsExactly<ArgumentException>(
+        var exception = Assert.ThrowsExactly<DomainException>(
             () => new RolePermission(Guid.Empty, _permissionId)
         );
 
-        Assert.AreEqual("roleId", exception.ParamName);
-        StringAssert.Contains(exception.Message, "RoleId cannot be empty.");
+        Assert.ThrowsExactly<DomainException>(() => new RolePermission(_roleId, Guid.Empty));
+
     }
 
     [TestMethod]
-    public void Constructor_ShouldThrowArgumentException_WhenPermissionIdIsEmpty()
+    public void Constructor_ShouldThrowDomainException_WhenPermissionIdIsEmpty()
     {
         // Act & Assert
-        var exception = Assert.ThrowsExactly<ArgumentException>(
+        var exception = Assert.ThrowsExactly<DomainException>(
             () => new RolePermission(_roleId, Guid.Empty)
         );
-
-        Assert.AreEqual("permissionId", exception.ParamName);
-        StringAssert.Contains(exception.Message, "PermissionId cannot be empty.");
+        Assert.ThrowsExactly<DomainException>(() => new RolePermission(_roleId, Guid.Empty));
     }
-
     // Activate Tests
 
     [TestMethod]

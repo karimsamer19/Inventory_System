@@ -31,4 +31,9 @@ public class RoleRepository : IRoleRepository
         return await _context.roles.AnyAsync(role => role.Title == title);
     }
 
+    public async Task<Role?> FindDefaultRole(CancellationToken cancellationToken = default)
+    {
+        return await _context.roles.Include(role => role.RolePermissions)
+            .FirstOrDefaultAsync(role => role.IsDefault, cancellationToken);
+    }
 }

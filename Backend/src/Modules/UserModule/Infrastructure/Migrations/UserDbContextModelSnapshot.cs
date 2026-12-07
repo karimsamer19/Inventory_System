@@ -175,7 +175,7 @@ namespace UserModule.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("permissions");
+                    b.ToTable("Permissions");
                 });
 
             modelBuilder.Entity("UserModule.Domain.Entities.RefreshToken", b =>
@@ -209,7 +209,7 @@ namespace UserModule.Infrastructure.Migrations
                     b.HasIndex("ReplacedByTokenId")
                         .IsUnique();
 
-                    b.ToTable("RefreshToken");
+                    b.ToTable("RefreshTokens");
                 });
 
             modelBuilder.Entity("UserModule.Domain.Entities.Role", b =>
@@ -256,7 +256,7 @@ namespace UserModule.Infrastructure.Migrations
 
                     b.HasIndex("RoleId");
 
-                    b.ToTable("rolesPemessions");
+                    b.ToTable("RolesPemessions");
                 });
 
             modelBuilder.Entity("UserModule.Domain.Entities.User", b =>

@@ -9,19 +9,19 @@ public class PermissionRepository(UserDbContext _context) : IPermissionRepositor
 {
     public async Task<ICollection<Permission>> GetAllAsync(CancellationToken cancellationToken = default)
     {
-        return await _context.permissions.Include(permission => permission.RolesPermission).ToListAsync(cancellationToken);
+        return await _context.Permissions.Include(permission => permission.RolesPermission).ToListAsync(cancellationToken);
     }
     public async Task<Permission?> GetAsync(Guid id)
     {
-        return await _context.permissions.Include(permission => permission.RolesPermission).FirstOrDefaultAsync(permisison => permisison.Id == id);
+        return await _context.Permissions.Include(permission => permission.RolesPermission).FirstOrDefaultAsync(permisison => permisison.Id == id);
     }
     public async Task<Permission?> GetByTitleAsync(string title)
     {
-        return await _context.permissions.Include(permission => permission.RolesPermission).FirstOrDefaultAsync(permisison => permisison.Title == title);
+        return await _context.Permissions.Include(permission => permission.RolesPermission).FirstOrDefaultAsync(permisison => permisison.Title == title);
     }
     public async Task<bool> ExistsByTitleAsync(string title)
     {
-        return await _context.permissions.AnyAsync(permisison => permisison.Title == title);
+        return await _context.Permissions.AnyAsync(permisison => permisison.Title == title);
     }
-    
+
 }

@@ -9,8 +9,7 @@ public static class UserValidations
         var minimumBirthday = today.AddYears(-60);
         var maximumBirthday = today.AddYears(-18);
 
-        return birthday > minimumBirthday &&
-               birthday <= maximumBirthday;
+        return birthday > minimumBirthday && birthday <= maximumBirthday;
     }
     public const int FirstNameMinLength = 2;
     public const int FirstNameMaxLength = 50;

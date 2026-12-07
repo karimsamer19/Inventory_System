@@ -23,11 +23,11 @@ public class Role
         = new List<RolePermission>();
 
     public RoleStatus Status { get; private set; }
-
+    public bool IsDefault { get; private set; }
 
     private Role() { }
 
-    public Role(string title, string description)
+    public Role(string title, string description, bool isDefault = false)
     {
         Id = Guid.NewGuid();
 
@@ -35,6 +35,7 @@ public class Role
         UpdateTitle(title);
 
         Status = RoleStatus.InActive;
+        IsDefault = isDefault;
     }
     public void Activate() => Status = RoleStatus.Active;
     public void Deactivate() => Status = RoleStatus.InActive;

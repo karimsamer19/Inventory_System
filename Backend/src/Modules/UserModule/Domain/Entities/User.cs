@@ -111,7 +111,6 @@ public class User : IdentityUser
     // -----------------------------------------
     // Email Methods
     // -----------------------------------------
-
     public void UpdateEmail(string email)
     {
         if (!UserValidations.IsEmailValid(email))

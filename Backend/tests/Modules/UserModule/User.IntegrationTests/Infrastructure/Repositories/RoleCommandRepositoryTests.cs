@@ -41,7 +41,7 @@ public class RoleCommandRepositoryTests
 
         var permission = BuildPermission();
 
-        context.permissions.Add(permission);
+        context.Permissions.Add(permission);
         await context.SaveChangesAsync();
 
         return permission;
@@ -56,7 +56,7 @@ public class RoleCommandRepositoryTests
 
         role.AddPermission(permission.Id);
 
-        context.permissions.Add(permission);
+        context.Permissions.Add(permission);
         context.roles.Add(role);
 
         await context.SaveChangesAsync();

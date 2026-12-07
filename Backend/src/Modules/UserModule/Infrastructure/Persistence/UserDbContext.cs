@@ -10,8 +10,9 @@ public class UserDbContext : IdentityDbContext<User>
     {
     }
     public DbSet<Role> roles => Set<Role>();
-    public DbSet<Permission> permissions => Set<Permission>();
-    public DbSet<RolePermission> rolesPemessions => Set<RolePermission>();
+    public DbSet<Permission> Permissions => Set<Permission>();
+    public DbSet<RolePermission> RolesPemessions => Set<RolePermission>();
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
     // ? فنكشن جاهة من IdentityDbContext بتخليني اتحكم في Configration
     protected override void OnModelCreating(ModelBuilder builder)

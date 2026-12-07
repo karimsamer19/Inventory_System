@@ -172,3 +172,14 @@ G:\vs code\Full Projects\InventoryMangementSystem\Backend\src\InventorySystem.AP
 G:\vs code\Full Projects\InventoryMangementSystem\Backend\src\InventorySystem.API\obj\Debug\net10.0\InventorySystem.API.pdb
 G:\vs code\Full Projects\InventoryMangementSystem\Backend\src\InventorySystem.API\obj\Debug\net10.0\InventorySystem.API.genruntimeconfig.cache
 G:\vs code\Full Projects\InventoryMangementSystem\Backend\src\InventorySystem.API\obj\Debug\net10.0\ref\InventorySystem.API.dll
+G:\vs code\Full Projects\InventoryMangementSystem\Backend\src\InventorySystem.API\bin\Debug\net10.0\Microsoft.Bcl.Cryptography.dll
+G:\vs code\Full Projects\InventoryMangementSystem\Backend\src\InventorySystem.API\bin\Debug\net10.0\Microsoft.IdentityModel.Abstractions.dll
+G:\vs code\Full Projects\InventoryMangementSystem\Backend\src\InventorySystem.API\bin\Debug\net10.0\Microsoft.IdentityModel.JsonWebTokens.dll
+G:\vs code\Full Projects\InventoryMangementSystem\Backend\src\InventorySystem.API\bin\Debug\net10.0\Microsoft.IdentityModel.Logging.dll
+G:\vs code\Full Projects\InventoryMangementSystem\Backend\src\InventorySystem.API\bin\Debug\net10.0\Microsoft.IdentityModel.Tokens.dll
+G:\vs code\Full Projects\InventoryMangementSystem\Backend\src\InventorySystem.API\bin\Debug\net10.0\System.IdentityModel.Tokens.Jwt.dll
+G:\vs code\Full Projects\InventoryMangementSystem\Backend\src\InventorySystem.API\bin\Debug\net10.0\Microsoft.AspNetCore.Authentication.JwtBearer.dll
+G:\vs code\Full Projects\InventoryMangementSystem\Backend\src\InventorySystem.API\bin\Debug\net10.0\Microsoft.IdentityModel.Protocols.dll
+G:\vs code\Full Projects\InventoryMangementSystem\Backend\src\InventorySystem.API\bin\Debug\net10.0\Microsoft.IdentityModel.Protocols.OpenIdConnect.dll
+G:\vs code\Full Projects\InventoryMangementSystem\Backend\src\InventorySystem.API\bin\Debug\net10.0\FluentValidation.dll
+G:\vs code\Full Projects\InventoryMangementSystem\Backend\src\InventorySystem.API\bin\Debug\net10.0\FluentValidation.DependencyInjectionExtensions.dll

@@ -1,5 +1,6 @@
 using BuildingBlocks.Infrastructure.Configrations;
 using DotNetEnv;
+using InventorySystem.API.Configurations;
 using ProductModule.Infrastructure;
 using PurchaseModule.Infrastructure;
 using SalesModule.Infrastructure;
@@ -27,6 +28,10 @@ builder.Services
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 builder.Services.AddAuthentication();
+
+// Jwt Berear Configurations
+builder.Services.AddCustomJwtAuth(builder.Configuration);
+
 
 var app = builder.Build();
 

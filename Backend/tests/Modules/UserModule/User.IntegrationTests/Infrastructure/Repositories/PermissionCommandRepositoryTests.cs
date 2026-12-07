@@ -24,7 +24,7 @@ public class PermissionCommandRepositoryTests
             title ?? UniqueTitle(),
             "Integration test permission");
 
-        context.permissions.Add(permission);
+        context.Permissions.Add(permission);
         await context.SaveChangesAsync();
 
         return permission;
@@ -34,7 +34,7 @@ public class PermissionCommandRepositoryTests
     {
         await using var context = NewContext();
 
-        return await context.permissions
+        return await context.Permissions
             .Include(p => p.RolesPermission)
             .FirstOrDefaultAsync(p => p.Id == id);
     }
@@ -94,7 +94,7 @@ public class PermissionCommandRepositoryTests
             var repo = new PermissionCommandRepository(context);
 
             // Get tracked entity
-            var permission = await context.permissions.FindAsync([seeded.Id]);
+            var permission = await context.Permissions.FindAsync([seeded.Id]);
 
             Assert.IsNotNull(permission);
 
@@ -125,7 +125,7 @@ public class PermissionCommandRepositoryTests
         {
             var repo = new PermissionCommandRepository(context);
 
-            var permission = await context.permissions.FindAsync([seeded.Id]);
+            var permission = await context.Permissions.FindAsync([seeded.Id]);
 
             Assert.IsNotNull(permission);
 
@@ -148,7 +148,7 @@ public class PermissionCommandRepositoryTests
         {
             var repo = new PermissionCommandRepository(context);
 
-            var permission = await context.permissions.FindAsync([target.Id]);
+            var permission = await context.Permissions.FindAsync([target.Id]);
 
             Assert.IsNotNull(permission);
 
@@ -187,7 +187,7 @@ public class PermissionCommandRepositoryTests
             var repo = new PermissionCommandRepository(context);
 
             // Get tracked entity
-            var permission = await context.permissions.FindAsync([seeded.Id]);
+            var permission = await context.Permissions.FindAsync([seeded.Id]);
 
             Assert.IsNotNull(permission);
 
@@ -211,7 +211,7 @@ public class PermissionCommandRepositoryTests
         {
             var repo = new PermissionCommandRepository(context);
 
-            var permission = await context.permissions.FindAsync([target.Id]);
+            var permission = await context.Permissions.FindAsync([target.Id]);
 
             Assert.IsNotNull(permission);
 

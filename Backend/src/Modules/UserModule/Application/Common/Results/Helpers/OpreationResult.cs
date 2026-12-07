@@ -9,7 +9,7 @@ public class OpreationResult
 
     public bool Succeeded => Status == EnOpreationResults.Success;
 
-    private OpreationResult(EnOpreationResults status, IReadOnlyList<string> errors)
+    protected OpreationResult(EnOpreationResults status, IReadOnlyList<string> errors)
     {
         Status = status;
         Errors = errors;
@@ -37,6 +37,6 @@ public class OpreationResult
             _ => throw new ArgumentOutOfRangeException(nameof(result))
         };
     }
-    
+
 
 }

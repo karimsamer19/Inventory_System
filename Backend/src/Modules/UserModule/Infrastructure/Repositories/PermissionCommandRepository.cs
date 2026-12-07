@@ -10,7 +10,7 @@ public class PermissionCommandRepository(UserDbContext context) : IPermissionCom
 
     public async Task<OpreationResult> CreateAsync(Permission permission, CancellationToken cancellationToken = default)
     {
-        await context.permissions.AddAsync(permission, cancellationToken);
+        await context.Permissions.AddAsync(permission, cancellationToken);
         var result = await context.SaveChangesAsync(cancellationToken);
 
         return OpreationResult.ReturnResult(result);
@@ -28,7 +28,7 @@ public class PermissionCommandRepository(UserDbContext context) : IPermissionCom
     {
         ArgumentNullException.ThrowIfNull(permission);
 
-        context.permissions.Remove(permission);
+        context.Permissions.Remove(permission);
 
         var result = await context.SaveChangesAsync(cancellationToken);
 

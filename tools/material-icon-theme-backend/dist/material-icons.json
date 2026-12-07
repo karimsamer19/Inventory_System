@@ -8536,7 +8536,11 @@
     "identity": "folder-secure",
     "specification": "folder-rules",
     "specifications": "folder-rules",
-    "persistence": "folder-database"
+    "persistence": "folder-database",
+    "result": "folder-flow",
+    "results": "folder-flow",
+    "unitofwork": "folder-dal",
+    "unitofworks": "folder-dal"
   },
   "folderNamesExpanded": {
     "rust": "folder-rust-open",
@@ -13245,7 +13249,11 @@
     "identity": "folder-secure-open",
     "specification": "folder-rules-open",
     "specifications": "folder-rules-open",
-    "persistence": "folder-database-open"
+    "persistence": "folder-database-open",
+    "result": "folder-flow-open",
+    "results": "folder-flow-open",
+    "unitofwork": "folder-dal-open",
+    "unitofworks": "folder-dal-open"
   },
   "rootFolderNames": {},
   "rootFolderNamesExpanded": {},

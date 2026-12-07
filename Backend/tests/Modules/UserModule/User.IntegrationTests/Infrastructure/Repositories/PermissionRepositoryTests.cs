@@ -22,7 +22,7 @@ public class PermissionRepositoryTests
         await using var context = NewContext();
 
         var permission = new Permission(title ?? UniqueTitle(), "Integration test permission");
-        context.permissions.Add(permission);
+        context.Permissions.Add(permission);
         await context.SaveChangesAsync();
         return permission;
     }

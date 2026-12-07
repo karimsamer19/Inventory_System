@@ -30,7 +30,7 @@ public class RoleRepositoryTests
         for (var i = 0; i < permissionsCount; i++)
         {
             var permission = BuildPermission();
-            context.permissions.Add(permission);
+            context.Permissions.Add(permission);
             role.AddPermission(permission.Id);
         }
 

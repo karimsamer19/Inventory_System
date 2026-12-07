@@ -29,10 +29,32 @@ public class UserRepository : IUserRepository
         string? normalizedEmail = _normalizer.NormalizeEmail(email);
         return await _context.Users.AsNoTracking().FirstOrDefaultAsync(user => user.NormalizedEmail == normalizedEmail, cancellationToken);
     }
+    public async Task<User?> FindByNameAsync(string username, CancellationToken cancellationToken = default)
+    {
+        string? normalizedUsername = _normalizer.NormalizeName(username);
+
+        return await _context.Users.AsNoTracking().FirstOrDefaultAsync(
+            user => user.NormalizedUserName == normalizedUsername, cancellationToken);
+    }
 
     public async Task<bool> ExistsByEmailAsync(string email, CancellationToken cancellationToken = default)
     {
         string? normalizedEmail = _normalizer.NormalizeEmail(email);
         return await _context.Users.AnyAsync(user => user.NormalizedEmail == normalizedEmail, cancellationToken);
+    }
+    public async Task<User?> FindByIdentifierAsync(string identifier, CancellationToken cancellationToken = default)
+    {
+        var query = _context.Users
+            .Include(user => user.Role).ThenInclude(role => role.RolePermissions)
+            .ThenInclude(rp => rp.Permission).AsSplitQuery().AsNoTracking();
+
+        if (UserValidations.IsEmailValid(identifier))
+        {
+            string normalizedEmail = _normalizer.NormalizeEmail(identifier)!;
+            return await query.FirstOrDefaultAsync(user => user.NormalizedEmail == normalizedEmail, cancellationToken);
+        }
+
+        string normalizedUsername = _normalizer.NormalizeName(identifier)!;
+        return await query.FirstOrDefaultAsync(user => user.NormalizedUserName == normalizedUsername, cancellationToken);
     }
 }

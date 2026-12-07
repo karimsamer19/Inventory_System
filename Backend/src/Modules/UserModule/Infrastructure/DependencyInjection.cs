@@ -10,6 +10,9 @@ using UserModule.Domain.Entities;
 using Microsoft.AspNetCore.Identity;
 using UserModule.Application.Interfaces.Persistence.Repositories;
 using UserModule.Infrastructure.Configuration;
+using UserModule.Application.Interfaces.Configuration;
+using UserModule.Application.Interfaces.Security;
+using UserModule.Infrastructure.Security;
 
 namespace UserModule.Infrastructure;
 
@@ -33,11 +36,25 @@ public static class DependencyInjection
             options.UseNpgsql(connectionString));
 
         // Repository
-        services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IIdentityService, IdentityService>();
-
-        services.AddJwtOptions(configuration);
+        services.AddScoped<IPermissionRepository, PermissionRepository>();
+        services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
+        services.AddScoped<IPermissionCommandRepository, PermissionCommandRepository>();
+        services.AddScoped<IRoleRepository, RoleRepository>();
+        services.AddScoped<IRoleCommandRepository, RoleCommandRepository>();
         
+        // Idenity
+        services.AddScoped<IUserRepository, UserRepository>();
+        services.AddHttpContextAccessor();
+        services.AddScoped<ICurrentUserService, CurrentUserService>();
+
+        // Security
+        services.AddScoped<ITokenService, TokenService>();
+        
+        // JWT Options
+        services.AddJwtOptions(configuration);
+        services.AddScoped<ITokenSettings, TokenSettings>();
+
         return services;
     }
 }

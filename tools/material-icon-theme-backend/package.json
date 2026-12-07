@@ -2,7 +2,7 @@
   "name": "material-icon-theme-backend-architecture",
   "displayName": "Material Icon Theme - Backend Architecture",
   "description": "Material Icon Theme extended with Clean Architecture, DDD, CQRS, and testing folder icons.",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "publisher": "karimsamer19",
   "license": "MIT",
   "repository": {

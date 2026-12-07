@@ -10,7 +10,7 @@ From this directory, package the extension with VS Code's extension packager:
 
 ```powershell
 npx --yes @vscode/vsce package
-code --install-extension .\material-icon-theme-backend-architecture-1.1.0.vsix
+code --install-extension .\material-icon-theme-backend-architecture-1.2.0.vsix
 ```
 
 Then select **Material Icon Theme - Backend Architecture** with
@@ -35,6 +35,9 @@ The additional backend associations reuse existing Material folder artwork:
 `Specification`/`Specifications` use the rules icon, and `Persistence` uses
 the database icon. `Mapping`/`Mappings` and `Contract`/`Contracts` retain their
 existing upstream Material associations.
+
+`Result`/`Results` reuse the flow icon, and `UnitOfWork`/`UnitOfWorks` reuse
+the DAL icon.
 
 ## Maintain
 

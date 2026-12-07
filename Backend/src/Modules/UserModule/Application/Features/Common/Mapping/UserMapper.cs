@@ -1,4 +1,5 @@
 
+using UserModule.Application.DTOs.Authentication;
 using UserModule.Application.DTOs.UserDTOs.Queries;
 using UserModule.Application.DTOs.UserDTOs.Requests;
 using UserModule.Domain.Entities;
@@ -50,5 +51,21 @@ public static class UserMapper
         return new User(
             createUserDto.RoleId, createUserDto.FirstName,
             createUserDto.LastName, createUserDto.Email, createUserDto.UserName, createUserDto.Birthday, createUserDto.Address);
+    }
+    public static User ToUserEntity(RegisterUserDto registerUserDto, Guid DefaultRoleId)
+    {
+        return new User(
+            DefaultRoleId, registerUserDto.FirstName,
+            registerUserDto.LastName, registerUserDto.Email, registerUserDto.UserName, registerUserDto.Birthday, registerUserDto.Address);
+    }
+    public static AccessTokenUserDto ToAccessTokenUserDto(User user)
+    {
+        var permissions = user.Role.IsActive
+            ? user.Role.RolePermissions
+                .Select(rp => rp.Permission.Title)
+                .ToList()
+            : [];
+
+        return new AccessTokenUserDto(user.Id, user.Email, user.FirstName, user.LastName, user.Role.Title, permissions);
     }
 }

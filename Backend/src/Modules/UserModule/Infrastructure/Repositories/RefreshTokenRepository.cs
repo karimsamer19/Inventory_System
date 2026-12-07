@@ -20,6 +20,4 @@ public class RefreshTokenRepository(UserDbContext userDbContext) : IRefreshToken
     {
         userDbContext.RefreshTokens.Update(token);
     }
-
-
 }

@@ -2,11 +2,12 @@ using UserModule.Application.Common.Results.Enums;
 using UserModule.Application.Common.Results.Helpers;
 using UserModule.Application.DTOs.PermissionDTOs.Commands;
 using UserModule.Application.Interfaces.Persistence.Repositories;
+using UserModule.Application.Interfaces.UnitOfWork;
 using UserModule.Domain.Entities;
 
 namespace UserModule.Application.Features.Permissions.Commands.UpdatePermission;
 
-public class UpdatePermissionHandler(IPermissionRepository repository, IPermissionCommandRepository commandRepository)
+public class UpdatePermissionHandler(IPermissionRepository repository, ICommitChanges commitChanges)
 {
     public async Task<OpreationResult> Handle(UpdatePermissionCommand command, CancellationToken cancellationToken)
     {
@@ -20,6 +21,8 @@ public class UpdatePermissionHandler(IPermissionRepository repository, IPermissi
         permission.UpdateDescription(dto.Description);
         permission.UpdateTitle(dto.Title);
 
-        return await commandRepository.UpdateAsync(permission, cancellationToken);
+        var result = await commitChanges.SaveChangesAsync(cancellationToken);
+
+        return OpreationResult.ReturnResult(result);
     }
 }

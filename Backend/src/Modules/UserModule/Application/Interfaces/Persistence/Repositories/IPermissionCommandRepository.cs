@@ -5,7 +5,6 @@ namespace UserModule.Application.Interfaces.Persistence.Repositories;
 
 public interface IPermissionCommandRepository
 {
-    public Task<OpreationResult> CreateAsync(Permission permission, CancellationToken cancellationToken = default);
-    public Task<OpreationResult> UpdateAsync(Permission permission, CancellationToken cancellationToken = default);
-    public Task<OpreationResult> DeleteAsync(Permission permission, CancellationToken cancellationToken = default);
+    void Add(Permission permission);
+    void Remove(Permission permission);
 }

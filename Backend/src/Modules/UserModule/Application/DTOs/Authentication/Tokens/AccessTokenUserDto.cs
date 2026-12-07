@@ -1,4 +1,4 @@
-namespace UserModule.Application.DTOs.Authentication;
+namespace UserModule.Application.DTOs.Authentication.Tokens;
 
 public sealed record AccessTokenUserDto(
     string UserId,

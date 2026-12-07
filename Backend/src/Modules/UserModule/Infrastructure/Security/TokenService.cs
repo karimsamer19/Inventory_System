@@ -3,7 +3,7 @@ using System.Security.Claims;
 using System.Text;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
-using UserModule.Application.DTOs.Authentication;
+using UserModule.Application.DTOs.Authentication.Tokens;
 using UserModule.Application.Interfaces.Security;
 using UserModule.Infrastructure.Configuration;
 using System.Security.Cryptography;

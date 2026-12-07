@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Identity;
-using UserModule.Application.Common.Results;
 using UserModule.Application.Common.Results.Enums;
 using UserModule.Application.Common.Results.Helpers;
 using UserModule.Application.Interfaces.Identity;

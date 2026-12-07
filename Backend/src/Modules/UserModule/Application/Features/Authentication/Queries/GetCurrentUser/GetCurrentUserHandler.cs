@@ -1,6 +1,6 @@
 using UserModule.Application.Common.Results.Enums;
 using UserModule.Application.Common.Results.Helpers;
-using UserModule.Application.DTOs.Authentication;
+using UserModule.Application.DTOs.Authentication.Queries.GetCurrentUser;
 using UserModule.Application.Interfaces.Identity;
 using UserModule.Application.Interfaces.Persistence.Repositories;
 

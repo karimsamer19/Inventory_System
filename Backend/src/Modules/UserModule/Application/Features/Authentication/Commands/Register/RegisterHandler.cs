@@ -2,6 +2,7 @@ using FluentValidation;
 using UserModule.Application.Common.Errors;
 using UserModule.Application.Common.Results.Enums;
 using UserModule.Application.Common.Results.Helpers;
+using UserModule.Application.DTOs.Authentication.Commands.Register;
 using UserModule.Application.Features.Common.Mapping;
 using UserModule.Application.Interfaces.Identity;
 using UserModule.Application.Interfaces.Persistence.Repositories;

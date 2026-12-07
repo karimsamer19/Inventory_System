@@ -1,6 +1,6 @@
 using System;
 
-namespace UserModule.Application.DTOs.Authentication;
+namespace UserModule.Application.DTOs.Authentication.Queries.GetCurrentUser;
 
 
 public record GetCurrentUserResponseDto(

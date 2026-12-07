@@ -1,5 +1,5 @@
 using System;
-using UserModule.Application.DTOs.Authentication;
+using UserModule.Application.DTOs.Authentication.Commands.Logout;
 
 namespace UserModule.Application.Features.Authentication.Commands.Logout;
 

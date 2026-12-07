@@ -1,6 +1,6 @@
 using UserModule.Domain.Entities;
 
-namespace UserModule.Application.DTOs.Authentication;
+namespace UserModule.Application.DTOs.Authentication.Commands.Register;
 
 public record RegisterUserDto(
     string FirstName,

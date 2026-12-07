@@ -10,6 +10,7 @@ public class GetUserbyEmailHandler(IUserRepository Repository)
         GetUserByEmailQuery query, CancellationToken cancellationToken)
     {
         var user = await Repository.GetByEmailAsync(query.Email, cancellationToken);
+        
         if (user == null)
             return null;
         

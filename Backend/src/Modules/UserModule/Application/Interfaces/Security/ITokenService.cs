@@ -1,4 +1,4 @@
-using UserModule.Application.DTOs.Authentication;
+using UserModule.Application.DTOs.Authentication.Tokens;
 
 namespace UserModule.Application.Interfaces.Security;
 

@@ -1,5 +1,4 @@
 using BuildingBlocks.Infrastructure.Configrations;
-using DotNetEnv;
 using api.Configurations;
 using ProductModule.Infrastructure;
 using PurchaseModule.Infrastructure;
@@ -7,8 +6,8 @@ using SalesModule.Infrastructure;
 using StockModule.Infrastructure;
 using TransferModule.Infrastructure;
 using UserModule.Infrastructure;
-using UserModule.Infrastructure.Persistence;
 using WarehouseModule.Infrastructure;
+using UserModule.Application;
 
 // Load environment variables from the .env file
 EnvironmentConfiguration.LoadEnvVariables();
@@ -16,6 +15,8 @@ EnvironmentConfiguration.LoadEnvVariables();
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
+builder.Services.AddUserApplication();
+
 builder.Services
     .AddProductInfrastructure(builder.Configuration)
     .AddPurchaseInfrastructure(builder.Configuration)

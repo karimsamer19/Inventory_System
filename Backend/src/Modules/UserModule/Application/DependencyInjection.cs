@@ -1,9 +1,6 @@
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
-using UserModule.Application.Features.Authentication.Commands.Login;
-using UserModule.Application.Features.Authentication.Commands.Logout;
 using UserModule.Application.Features.Authentication.Commands.Register;
-using UserModule.Application.Features.Roles.Commands.AddPermissionToRole;
 
 namespace UserModule.Application;
 
@@ -12,15 +9,14 @@ public static class DependencyInjection
     public static IServiceCollection AddUserApplication(
         this IServiceCollection services)
     {
+        var assembly = typeof(DependencyInjection).Assembly;
         // Validators
-        services.AddValidatorsFromAssemblyContaining<RegisterValidator>();
-
+        services.AddValidatorsFromAssembly(assembly);
         // Handlers
-        services.AddScoped<LoginHandler>();
-        services.AddScoped<LogoutHandler>();
-        services.AddScoped<RegisterHandler>();
-        services.AddScoped<AddPermissionToRoleHandler>();
-        // services.AddScoped<RefreshTokenHandler>();
+        // Handlers
+        services.Scan(scan => scan
+            .FromAssemblies(assembly).AddClasses(classes => classes
+                .Where(type => type.Name.EndsWith("Handler"))).AsSelf().WithScopedLifetime());
 
         return services;
     }

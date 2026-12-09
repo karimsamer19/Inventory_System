@@ -35,7 +35,8 @@ public static class PermissionMapper
                 rp.Role.Id,
                 rp.Role.Title,
                 rp.Role.Description,
-                rp.Role.StatusString()
+                rp.Role.StatusString(),
+                rp.Role.IsDefault
             )).ToList()
         );
     }
@@ -47,5 +48,5 @@ public static class PermissionMapper
             permission.Description
         );
     }
-    
+
 }

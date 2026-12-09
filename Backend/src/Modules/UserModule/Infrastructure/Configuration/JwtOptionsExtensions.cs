@@ -5,10 +5,13 @@ namespace UserModule.Infrastructure.Configuration;
 
 public static class JwtOptionsExtensions
 {
-    public static IServiceCollection AddJwtOptions(this IServiceCollection services,IConfiguration configuration)
+    public static IServiceCollection AddJwtOptions(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddOptions<JwtOptions>()
             .Bind(configuration.GetSection(JwtOptions.SectionName))
+            .Validate(
+                options => !string.IsNullOrWhiteSpace(options.SecretKey),
+                "JWT SecretKey is required.")
             .Validate(
                 options => !string.IsNullOrWhiteSpace(options.SecretKey),
                 "JWT SecretKey is required.")

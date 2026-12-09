@@ -8,7 +8,7 @@ public static class RoleMapper
 {
     public static Role ToRole(CreateRoleDto dto)
     {
-        return new(dto.Title, dto.Description);
+        return new(dto.Title, dto.Description, dto.IsDefault);
     }
     public static Role ToRole(UpdateRoleDto dto)
     {
@@ -20,7 +20,8 @@ public static class RoleMapper
             role.Id,
             role.Title,
             role.Description,
-            role.StatusString()
+            role.StatusString(),
+            role.IsDefault
         );
     }
     public static GetDetailsRoleDto ToRoleDetailsDto(Role role)
@@ -30,6 +31,7 @@ public static class RoleMapper
             role.Title,
             role.Description,
             role.StatusString(),
+            role.IsDefault,
             role.RolePermissions.Select(rp => rp.Permission.Title).ToList()
         );
     }

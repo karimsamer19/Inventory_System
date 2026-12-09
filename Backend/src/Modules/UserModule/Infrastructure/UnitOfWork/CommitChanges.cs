@@ -1,4 +1,3 @@
-using System;
 using UserModule.Application.Interfaces.UnitOfWork;
 using UserModule.Infrastructure.Persistence;
 

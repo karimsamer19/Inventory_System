@@ -10,7 +10,7 @@ public class CreateRoleHandler(IRoleCommandRepository repository, ICommitChanges
 {
     public async Task<OpreationResult> Handle(CreateRoleCommand command, CancellationToken cancellationToken)
     {
-        Role role = RoleMapper.ToRole(command.dto);
+        Role role = RoleMapper.ToRole(command.Dto);
 
         repository.Add(role);
 

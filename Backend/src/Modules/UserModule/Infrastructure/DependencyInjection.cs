@@ -13,6 +13,8 @@ using UserModule.Infrastructure.Configuration;
 using UserModule.Application.Interfaces.Configuration;
 using UserModule.Application.Interfaces.Security;
 using UserModule.Infrastructure.Security;
+using UserModule.Application.Interfaces.UnitOfWork;
+using UserModule.Infrastructure.UnitOfWork;
 
 namespace UserModule.Infrastructure;
 
@@ -42,7 +44,7 @@ public static class DependencyInjection
         services.AddScoped<IPermissionCommandRepository, PermissionCommandRepository>();
         services.AddScoped<IRoleRepository, RoleRepository>();
         services.AddScoped<IRoleCommandRepository, RoleCommandRepository>();
-        
+
         // Idenity
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddHttpContextAccessor();
@@ -51,6 +53,9 @@ public static class DependencyInjection
         // Security
         services.AddScoped<ITokenService, TokenService>();
         
+        // Unit Of Work
+        services.AddScoped<ICommitChanges, CommitChanges>();
+
         // JWT Options
         services.AddJwtOptions(configuration);
         services.AddScoped<ITokenSettings, TokenSettings>();

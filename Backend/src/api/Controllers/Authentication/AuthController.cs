@@ -12,19 +12,12 @@ namespace api.Controllers.Authentication
     {
 
         [HttpPost("register")]
-        public async Task<ActionResult> Register([FromBody] RegisterUserDto dto, CancellationToken cancellationToken)
+        public async Task<IActionResult> Register([FromBody] RegisterUserDto dto, CancellationToken cancellationToken)
         {
             RegisterCommand request = new(dto);
             OpreationResult result = await registerHandler.Handle(request, cancellationToken);
 
-            return result.Status switch
-            {
-                EnOpreationResults.Success => Created(),
-                EnOpreationResults.Failed => BadRequest(result),
-                EnOpreationResults.NotFound => NotFound(result),
-                EnOpreationResults.Conflict => Conflict(result),
-                _ => StatusCode(StatusCodes.Status500InternalServerError)
-            };
+            return this.ToActionResult(result);
         }
     }
 }

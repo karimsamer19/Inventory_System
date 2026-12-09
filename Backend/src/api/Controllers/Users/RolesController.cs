@@ -14,12 +14,12 @@ namespace api.Controllers.Users
         CreateRoleHandler _createHandler, GetAllRolesHandler allRolesHandler, DeleteRoleHandler _deleteHandler) : ControllerBase
     {
         [HttpGet]
-        public async Task<ActionResult> GetRoles(CancellationToken cancellationToken)
+        public async Task<IActionResult> GetRoles(CancellationToken cancellationToken)
         {
             return Ok(await allRolesHandler.Handle(cancellationToken));
         }
         [HttpPost]
-        public async Task<ActionResult> CreateRole([FromBody] CreateRoleDto dto, CancellationToken cancellationToken)
+        public async Task<IActionResult> CreateRole([FromBody] CreateRoleDto dto, CancellationToken cancellationToken)
         {
             CreateRoleCommand request = new(dto);
             OpreationResult result = await _createHandler.Handle(request, cancellationToken);
@@ -34,7 +34,7 @@ namespace api.Controllers.Users
             };
         }
         [HttpDelete("{id:guid}")]
-        public async Task<ActionResult> DeleteRole([FromRoute] Guid id, CancellationToken cancellationToken)
+        public async Task<IActionResult> DeleteRole([FromRoute] Guid id, CancellationToken cancellationToken)
         {
 
             DeleteRoleCommand command = new(id);

@@ -9,14 +9,14 @@ namespace UserModule.Application.Features.Users.Commands.ChangeUserStatus;
 
 public class ChangeUserStatusHandler(IUserRepository userRepository, ICommitChanges commitChanges)
 {
-    public async Task<OpreationResult> Handle(
+    public async Task<OpreationResult> Handle(string userId,
         ChangeUserStatusCommand command, CancellationToken cancellationToken = default)
     {
         //   Todo_IsCurrentUser_HasPermission_ToChangeTheRole soon......
 
         ChangeUserStatusDto dto = command.Dto;
         // Find The User
-        User? user = await userRepository.GetByIdAsync(dto.UserId, cancellationToken);
+        User? user = await userRepository.GetByIdAsync(userId, cancellationToken);
 
         // Check the user
         if (user == null)
@@ -25,7 +25,7 @@ public class ChangeUserStatusHandler(IUserRepository userRepository, ICommitChan
         // Check Status
         if (!Enum.IsDefined(dto.Status))
             return OpreationResult.Failure(EnOpreationResults.Failed, ["Invalid User Status"]);
-        
+
         if (user.Status == dto.Status)
             return OpreationResult.Success();
 

@@ -29,7 +29,7 @@ public class CreateUserHandlerTests
         using var cts = new CancellationTokenSource();
 
         var result = await handler.Handle(
-            new CreateUserCommand(dto, "command-password"),
+            new CreateUserCommand(dto),
             cts.Token);
 
         Assert.AreSame(identityService.CreateResult, result);
@@ -39,7 +39,7 @@ public class CreateUserHandlerTests
         Assert.AreEqual("New", identityService.CreatedUser.FirstName);
         Assert.AreEqual("User", identityService.CreatedUser.LastName);
         Assert.AreEqual("new_user", identityService.CreatedUser.UserName);
-        Assert.AreEqual("command-password", identityService.Password);
+        Assert.AreEqual("dto-password", identityService.Password);
         Assert.AreEqual(cts.Token, identityService.LastCancellationToken);
     }
 }

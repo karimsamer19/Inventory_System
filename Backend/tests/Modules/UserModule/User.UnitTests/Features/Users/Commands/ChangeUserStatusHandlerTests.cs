@@ -19,7 +19,8 @@ public class ChangeUserStatusHandlerTests
         using var cts = new CancellationTokenSource();
 
         var result = await handler.Handle(
-            new ChangeUserStatusCommand(new ChangeUserStatusDto(user.Id, UserStatus.Active)),
+            user.Id,
+            new ChangeUserStatusCommand(new ChangeUserStatusDto(UserStatus.Active)),
             cts.Token);
 
         Assert.AreEqual(EnOpreationResults.Success, result.Status);
@@ -38,7 +39,8 @@ public class ChangeUserStatusHandlerTests
         var handler = new ChangeUserStatusHandler(userRepository, commitChanges);
 
         var result = await handler.Handle(
-            new ChangeUserStatusCommand(new ChangeUserStatusDto("missing-user", UserStatus.Active)),
+            "missing-user",
+            new ChangeUserStatusCommand(new ChangeUserStatusDto(UserStatus.Active)),
             CancellationToken.None);
 
         Assert.AreEqual(EnOpreationResults.NotFound, result.Status);
@@ -54,7 +56,8 @@ public class ChangeUserStatusHandlerTests
         var handler = new ChangeUserStatusHandler(userRepository, commitChanges);
 
         var result = await handler.Handle(
-            new ChangeUserStatusCommand(new ChangeUserStatusDto(user.Id, (UserStatus)int.MaxValue)),
+            user.Id,
+            new ChangeUserStatusCommand(new ChangeUserStatusDto((UserStatus)int.MaxValue)),
             CancellationToken.None);
 
         Assert.AreEqual(EnOpreationResults.Failed, result.Status);
@@ -71,7 +74,8 @@ public class ChangeUserStatusHandlerTests
         var handler = new ChangeUserStatusHandler(userRepository, commitChanges);
 
         var result = await handler.Handle(
-            new ChangeUserStatusCommand(new ChangeUserStatusDto(user.Id, UserStatus.Suspended)),
+            user.Id,
+            new ChangeUserStatusCommand(new ChangeUserStatusDto(UserStatus.Suspended)),
             CancellationToken.None);
 
         Assert.AreEqual(EnOpreationResults.Success, result.Status);

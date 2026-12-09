@@ -9,7 +9,7 @@ namespace UserModule.Application.Features.Users.Commands.ChangeUserRole;
 
 public class ChangeUserRoleHandler(IUserRepository userRepository, IRoleRepository roleRepository, ICommitChanges commitChanges)
 {
-    public async Task<OpreationResult> Handle(
+    public async Task<OpreationResult> Handle(string userId,
         ChangeUserRoleCommand command, CancellationToken cancellationToken = default)
     {
         //  Todo_IsCurrentUser_HasPermission_ToChangeTheRole
@@ -18,7 +18,7 @@ public class ChangeUserRoleHandler(IUserRepository userRepository, IRoleReposito
 
         ChangeUserRoleDto dto = command.Dto;
         // Find The User
-        User? user = await userRepository.GetByIdAsync(dto.UserId, cancellationToken);
+        User? user = await userRepository.GetByIdAsync(userId, cancellationToken);
 
         // Check the user
         if (user == null)

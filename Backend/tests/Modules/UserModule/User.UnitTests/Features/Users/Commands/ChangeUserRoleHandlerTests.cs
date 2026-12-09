@@ -20,7 +20,8 @@ public class ChangeUserRoleHandlerTests
         using var cts = new CancellationTokenSource();
 
         var result = await handler.Handle(
-            new ChangeUserRoleCommand(new ChangeUserRoleDto(user.Id, role.Id)),
+            user.Id,
+            new ChangeUserRoleCommand(new ChangeUserRoleDto(role.Id)),
             cts.Token);
 
         Assert.AreEqual(EnOpreationResults.Success, result.Status);
@@ -42,7 +43,8 @@ public class ChangeUserRoleHandlerTests
         var handler = new ChangeUserRoleHandler(userRepository, roleRepository, commitChanges);
 
         var result = await handler.Handle(
-            new ChangeUserRoleCommand(new ChangeUserRoleDto("missing-user", Guid.NewGuid())),
+            "missing-user",
+            new ChangeUserRoleCommand(new ChangeUserRoleDto(Guid.NewGuid())),
             CancellationToken.None);
 
         Assert.AreEqual(EnOpreationResults.NotFound, result.Status);
@@ -61,7 +63,8 @@ public class ChangeUserRoleHandlerTests
         var handler = new ChangeUserRoleHandler(userRepository, roleRepository, commitChanges);
 
         var result = await handler.Handle(
-            new ChangeUserRoleCommand(new ChangeUserRoleDto(user.Id, Guid.NewGuid())),
+            user.Id,
+            new ChangeUserRoleCommand(new ChangeUserRoleDto(Guid.NewGuid())),
             CancellationToken.None);
 
         Assert.AreEqual(EnOpreationResults.NotFound, result.Status);
@@ -80,7 +83,8 @@ public class ChangeUserRoleHandlerTests
         var handler = new ChangeUserRoleHandler(userRepository, roleRepository, commitChanges);
 
         var result = await handler.Handle(
-            new ChangeUserRoleCommand(new ChangeUserRoleDto(user.Id, Guid.NewGuid())),
+            user.Id,
+            new ChangeUserRoleCommand(new ChangeUserRoleDto(Guid.NewGuid())),
             CancellationToken.None);
 
         Assert.AreEqual(EnOpreationResults.Failed, result.Status);
@@ -100,7 +104,8 @@ public class ChangeUserRoleHandlerTests
         var handler = new ChangeUserRoleHandler(userRepository, roleRepository, commitChanges);
 
         var result = await handler.Handle(
-            new ChangeUserRoleCommand(new ChangeUserRoleDto(user.Id, role.Id)),
+            user.Id,
+            new ChangeUserRoleCommand(new ChangeUserRoleDto(role.Id)),
             CancellationToken.None);
 
         Assert.AreEqual(EnOpreationResults.Failed, result.Status);
@@ -119,7 +124,8 @@ public class ChangeUserRoleHandlerTests
         var handler = new ChangeUserRoleHandler(userRepository, roleRepository, commitChanges);
 
         var result = await handler.Handle(
-            new ChangeUserRoleCommand(new ChangeUserRoleDto(user.Id, role.Id)),
+            user.Id,
+            new ChangeUserRoleCommand(new ChangeUserRoleDto(role.Id)),
             CancellationToken.None);
 
         Assert.AreEqual(EnOpreationResults.Success, result.Status);

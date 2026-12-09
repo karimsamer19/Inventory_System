@@ -44,7 +44,7 @@ public class IdentityService : IIdentityService
 
         return ReturnResult(result);
     }
-    public async Task<bool> CheckPasswordAsync(User user, string password )
+    public async Task<bool> CheckPasswordAsync(User user, string password)
     {
         return await _userManager.CheckPasswordAsync(user, password);
     }

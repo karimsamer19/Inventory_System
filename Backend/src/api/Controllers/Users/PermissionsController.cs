@@ -5,7 +5,7 @@ namespace api.Controllers.Users
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class PermissionController : ControllerBase
+    public class PermissionsController : ControllerBase
     {
     }
 }

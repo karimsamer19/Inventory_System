@@ -1,4 +1,3 @@
-using UserModule.Application.Common.Results;
 using UserModule.Application.Common.Results.Helpers;
 using UserModule.Application.Features.Common.Mapping;
 using UserModule.Application.Interfaces.Identity;
@@ -12,7 +11,8 @@ public class CreateUserHandler(IIdentityService identityService)
         CreateUserCommand command,
         CancellationToken cancellationToken = default)
     {
+        var dto = command.CreateUserRequestDto.Password;
         User User = UserMapper.ToUserEntity(command.CreateUserRequestDto);
-        return await identityService.CreateAsync(User,command.Password,cancellationToken);
+        return await identityService.CreateAsync(User, dto, cancellationToken);
     }
 }

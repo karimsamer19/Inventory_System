@@ -1,4 +1,5 @@
 
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Identity;
 using UserModule.Domain.Enums;
 using UserModule.Domain.Errors;
@@ -128,6 +129,8 @@ public class User : IdentityUser
     public bool IsActive => Status == UserStatus.Active;
 
     public void Suspend() => Status = UserStatus.Suspended;
+
+    public void UpdateStatus(UserStatus status) => Status = status;
     public string StatusString()
     {
         return Status switch

@@ -1,4 +1,4 @@
-using UserModule.Application.DTOs.UserDTOs.Requests;
+using UserModule.Application.DTOs.UserDTOs.Commands;
 
 namespace UserModule.Application.Features.Users.Commands.UpdateUser;
 

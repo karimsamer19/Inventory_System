@@ -1,6 +1,6 @@
 using UserModule.Application.Common.Results.Enums;
 using UserModule.Application.Common.Results.Helpers;
-using UserModule.Application.DTOs.UserDTOs.Requests;
+using UserModule.Application.DTOs.UserDTOs.Commands;
 using UserModule.Application.Features.Users.Commands.CreateUser;
 
 namespace Tests.Modules.UserModule.UnitTests.Features.Users.Commands;

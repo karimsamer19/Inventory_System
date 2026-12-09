@@ -43,7 +43,7 @@ public class RefreshTokenHandler
         var validationResult = await _validator.ValidateAsync(command, cancellationToken);
 
         if (!validationResult.IsValid)
-            ShowErrors.Show<RefreshTokenResponseDto>(validationResult);
+            return ShowErrors.Show<RefreshTokenResponseDto>(validationResult);
 
         RefreshTokenDto refreshTokenDto = command.refreshTokenDto;
 

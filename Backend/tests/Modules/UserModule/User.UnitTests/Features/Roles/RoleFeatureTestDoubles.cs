@@ -14,9 +14,10 @@ internal sealed class FakeRoleRepository : IRoleRepository
     public string? RequestedTitle { get; private set; }
     public CancellationToken LastCancellationToken { get; private set; }
 
-    public Task<Role?> GetAsync(Guid id)
+    public Task<Role?> GetAsync(Guid id, CancellationToken cancellationToken = default)
     {
         RequestedId = id;
+        LastCancellationToken = cancellationToken;
         return Task.FromResult(RoleById);
     }
 

@@ -6,7 +6,6 @@ namespace UserModule.Infrastructure.Repositories;
 
 public class PermissionCommandRepository(UserDbContext context) : IPermissionCommandRepository
 {
-
     public void Add(Permission permission)
     {
         ArgumentNullException.ThrowIfNull(permission);

@@ -1,6 +1,6 @@
 using UserModule.Domain.Entities;
 
-namespace UserModule.Application.DTOs.UserDTOs.Requests;
+namespace UserModule.Application.DTOs.UserDTOs.Commands;
 
 public record CreateUserDto(
     string Email,

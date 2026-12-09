@@ -2,7 +2,7 @@
 using UserModule.Application.DTOs.Authentication.Commands.Register;
 using UserModule.Application.DTOs.Authentication.Tokens;
 using UserModule.Application.DTOs.UserDTOs.Queries;
-using UserModule.Application.DTOs.UserDTOs.Requests;
+using UserModule.Application.DTOs.UserDTOs.Commands;
 using UserModule.Domain.Entities;
 
 namespace UserModule.Application.Features.Common.Mapping;

@@ -86,7 +86,11 @@ internal sealed class FakeAuthenticationRoleRepository : IRoleRepository
     public int FindDefaultRoleCallCount { get; private set; }
     public CancellationToken LastCancellationToken { get; private set; }
 
-    public Task<Role?> GetAsync(Guid id) => Task.FromResult<Role?>(null);
+    public Task<Role?> GetAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        LastCancellationToken = cancellationToken;
+        return Task.FromResult<Role?>(null);
+    }
 
     public Task<Role?> GetByTitleAsync(string title) => Task.FromResult<Role?>(null);
 

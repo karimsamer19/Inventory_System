@@ -22,6 +22,26 @@ public class RefreshTokenHandlerTests
             new FakeAuthenticationCurrentUserService());
 
     [TestMethod]
+    public async Task Handle_WhenValidationFails_ReturnsFailureWithoutLookingUpToken()
+    {
+        var refreshRepository = new FakeAuthenticationRefreshTokenRepository();
+        var commitChanges = new FakeAuthenticationCommitChanges();
+        var handler = CreateHandler(
+            new FakeAuthenticationUserRepository(),
+            new FakeAuthenticationTokenService(),
+            refreshRepository,
+            commitChanges);
+
+        var result = await handler.Handle(
+            new RefreshTokenCommand(null!));
+
+        Assert.AreEqual(EnOpreationResults.Failed, result.Status);
+        Assert.IsNotEmpty(result.Errors);
+        Assert.AreEqual(0, refreshRepository.FindCallCount);
+        Assert.AreEqual(0, commitChanges.CallCount);
+    }
+
+    [TestMethod]
     public async Task Handle_WhenTokenIsNotFound_ReturnsNotFound()
     {
         var refreshRepository = new FakeAuthenticationRefreshTokenRepository();

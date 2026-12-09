@@ -10,6 +10,7 @@ internal sealed class FakePermissionRepository : IPermissionRepository
     public Permission? PermissionByTitle { get; set; }
     public ICollection<Permission> Permissions { get; set; } = new List<Permission>();
     public bool TitleExists { get; set; }
+    public bool PermissionExists { get; set; }
     public Guid? RequestedId { get; private set; }
     public string? RequestedTitle { get; private set; }
     public CancellationToken LastCancellationToken { get; private set; }
@@ -18,6 +19,13 @@ internal sealed class FakePermissionRepository : IPermissionRepository
     {
         RequestedId = id;
         return Task.FromResult(PermissionById);
+    }
+
+    public Task<bool> ExistsByIdAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        RequestedId = id;
+        LastCancellationToken = cancellationToken;
+        return Task.FromResult(PermissionExists);
     }
 
     public Task<Permission?> GetByTitleAsync(string title)

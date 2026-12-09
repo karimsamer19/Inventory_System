@@ -18,9 +18,10 @@ public class RoleRepository : IRoleRepository
     {
         return await _context.roles.Include(role => role.RolePermissions).ToListAsync(cancellationToken);
     }
-    public async Task<Role?> GetAsync(Guid id)
+    public async Task<Role?> GetAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        return await _context.roles.Include(role => role.RolePermissions).FirstOrDefaultAsync(role => role.Id == id);
+        return await _context.roles.Include(role => role.RolePermissions)
+            .FirstOrDefaultAsync(role => role.Id == id, cancellationToken);
     }
     public async Task<Role?> GetByTitleAsync(string title)
     {

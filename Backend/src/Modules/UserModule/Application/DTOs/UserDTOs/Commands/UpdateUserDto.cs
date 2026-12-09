@@ -1,4 +1,4 @@
-namespace UserModule.Application.DTOs.UserDTOs.Requests;
+namespace UserModule.Application.DTOs.UserDTOs.Commands;
 
 using UserModule.Domain.Entities;
 

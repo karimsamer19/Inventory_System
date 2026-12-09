@@ -6,16 +6,16 @@ WORKDIR /src
 
 # Copy solution and API project
 COPY InventorySystem.slnx ./
-COPY src/InventorySystem.API/InventorySystem.API.csproj src/InventorySystem.API/
+COPY src/api/api.csproj src/api/
 
 # Restore dependencies
-RUN dotnet restore src/InventorySystem.API/InventorySystem.API.csproj
+RUN dotnet restore src/api/api.csproj
 
 # Copy source code
 COPY src/ ./src/
 
 # Publish application
-RUN dotnet publish src/InventorySystem.API/InventorySystem.API.csproj \
+RUN dotnet publish src/api/api.csproj \
     -c Release \
     -o /app/publish \
     --no-restore
@@ -32,4 +32,4 @@ EXPOSE 8080
 
 ENV ASPNETCORE_HTTP_PORTS=8080
 
-ENTRYPOINT ["dotnet", "InventorySystem.API.dll"]
+ENTRYPOINT ["dotnet", "api.dll"]

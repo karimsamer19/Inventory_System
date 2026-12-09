@@ -1,6 +1,6 @@
 <Solution>
   <Folder Name="/src/">
-    <Project Path="src/InventorySystem.API/InventorySystem.API.csproj" />
+    <Project Path="src/api/api.csproj" />
   </Folder>
   <Folder Name="/src/BuildingBlocks/">
     <Project Path="src/BuildingBlocks/Domain/BuildingBlocks.Domain.csproj" />

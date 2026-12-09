@@ -1,6 +1,6 @@
 using BuildingBlocks.Infrastructure.Configrations;
 using DotNetEnv;
-using InventorySystem.API.Configurations;
+using api.Configurations;
 using ProductModule.Infrastructure;
 using PurchaseModule.Infrastructure;
 using SalesModule.Infrastructure;

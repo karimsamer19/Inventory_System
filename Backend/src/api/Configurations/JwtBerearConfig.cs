@@ -2,7 +2,7 @@ using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 
-namespace InventorySystem.API.Configurations;
+namespace api.Configurations;
 
 public static class JwtBerearConfig
 {

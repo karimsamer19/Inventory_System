@@ -3,7 +3,7 @@ using UserModule.Application.Features.Permissions.Queries.GetAllPermissions;
 namespace Tests.Modules.UserModule.UnitTests.Features.Permissions.Queries;
 
 [TestClass]
-public class GetAllPermissionHandlerTests
+public class GetAllPermissionsHandlerTests
 {
     [TestMethod]
     public async Task Handle_ReturnsMappedPermissions()
@@ -11,9 +11,9 @@ public class GetAllPermissionHandlerTests
         var first = PermissionFeatureTestData.CreatePermission("Read Inventory", "View inventory records");
         var second = PermissionFeatureTestData.CreatePermission("Edit Inventory", "Change inventory records");
         var repository = new FakePermissionRepository { Permissions = [first, second] };
-        var handler = new GetAllPermissionHandler(repository);
+        var handler = new GetAllPermissionsHandler(repository);
 
-        var result = await handler.Handle(CancellationToken.None);
+        var result = await handler.Handle(new GetAllPermissionsQuery(), CancellationToken.None);
 
         Assert.HasCount(2, result);
         Assert.AreEqual(first.Id, result[0].Id);

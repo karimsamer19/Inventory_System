@@ -9,25 +9,24 @@ public class PermissionRepository(UserDbContext _context) : IPermissionRepositor
 {
     public async Task<ICollection<Permission>> GetAllAsync(CancellationToken cancellationToken = default)
     {
-        return await _context.Permissions.AsNoTracking().Include(permission => permission.RolesPermission).ToListAsync(cancellationToken);
+        return await _context.Permissions.Include(permission => permission.RolesPermission).ToListAsync(cancellationToken);
     }
-    public async Task<Permission?> GetAsync(Guid id)
+    public async Task<Permission?> GetAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        return await _context.Permissions.AsNoTracking().Include(permission => permission.RolesPermission).FirstOrDefaultAsync(permisison => permisison.Id == id);
+        return await _context.Permissions.Include(permission => permission.RolesPermission).FirstOrDefaultAsync(permisison => permisison.Id == id, cancellationToken);
     }
-
     public Task<bool> ExistsByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        return _context.Permissions.AsNoTracking().AnyAsync(permission => permission.Id == id, cancellationToken);
+        return _context.Permissions.AnyAsync(permission => permission.Id == id, cancellationToken);
     }
 
-    public async Task<Permission?> GetByTitleAsync(string title)
+    public async Task<Permission?> GetByTitleAsync(string title, CancellationToken cancellationToken = default)
     {
-        return await _context.Permissions.AsNoTracking().Include(permission => permission.RolesPermission).FirstOrDefaultAsync(permisison => permisison.Title == title);
+        return await _context.Permissions.Include(permission => permission.RolesPermission).FirstOrDefaultAsync(permisison => permisison.Title == title, cancellationToken);
     }
     public async Task<bool> ExistsByTitleAsync(string title)
     {
-        return await _context.Permissions.AsNoTracking().AnyAsync(permisison => permisison.Title == title);
+        return await _context.Permissions.AnyAsync(permisison => permisison.Title == title);
     }
 
 }

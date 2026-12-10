@@ -9,10 +9,10 @@ namespace UserModule.Application.Features.Roles.Commands.UpdateRole;
 
 public class UpdateRoleHandler(IRoleRepository roleRepository, ICommitChanges commitChanges)
 {
-    public async Task<OpreationResult> Handle(UpdateRoleCommand command, CancellationToken cancellationToken)
+    public async Task<OpreationResult> Handle(Guid roleId, UpdateRoleCommand command, CancellationToken cancellationToken)
     {
         UpdateRoleDto dto = command.dto;
-        Role? role = await roleRepository.GetAsync(dto.Id);
+        Role? role = await roleRepository.GetAsync(roleId);
 
         if (role == null)
             return OpreationResult.Failure(EnOpreationResults.NotFound, ["Role is Not Found"]);

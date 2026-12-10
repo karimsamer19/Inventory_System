@@ -20,12 +20,12 @@ public class RoleRepository : IRoleRepository
     }
     public async Task<Role?> GetAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        return await _context.roles.Include(role => role.RolePermissions)
+        return await _context.roles.Include(role => role.RolePermissions).ThenInclude(rp => rp.Permission)
             .FirstOrDefaultAsync(role => role.Id == id, cancellationToken);
     }
     public async Task<Role?> GetByTitleAsync(string title)
     {
-        return await _context.roles.Include(role => role.RolePermissions).FirstOrDefaultAsync(role => role.Title == title);
+        return await _context.roles.Include(role => role.RolePermissions).ThenInclude(rp => rp.Permission).FirstOrDefaultAsync(role => role.Title == title);
     }
     public async Task<bool> ExistsByTitleAsync(string title)
     {
@@ -34,7 +34,7 @@ public class RoleRepository : IRoleRepository
 
     public async Task<Role?> FindDefaultRole(CancellationToken cancellationToken = default)
     {
-        return await _context.roles.Include(role => role.RolePermissions)
+        return await _context.roles.Include(role => role.RolePermissions).ThenInclude(rp => rp.Permission)
             .FirstOrDefaultAsync(role => role.IsDefault, cancellationToken);
     }
 }

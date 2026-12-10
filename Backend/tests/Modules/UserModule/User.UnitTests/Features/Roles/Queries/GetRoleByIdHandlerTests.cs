@@ -16,7 +16,7 @@ public class GetRoleByIdHandlerTests
 
         Assert.IsNotNull(result);
         Assert.AreEqual(role.Id, result.Id);
-        Assert.AreEqual(role.Title, result.Name);
+        Assert.AreEqual(role.Title, result.Title);
         Assert.AreEqual(role.Description, result.Description);
         Assert.AreEqual("Inactive", result.Status);
         Assert.AreEqual(role.Id, repository.RequestedId);

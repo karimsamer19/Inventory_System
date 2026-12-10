@@ -17,8 +17,8 @@ public class UpdatePermissionHandlerTests
         var handler = new UpdatePermissionHandler(repository, commitChanges);
 
         var result = await handler.Handle(
-            new UpdatePermissionCommand(
-                new UpdatePermissionDto(permission.Id, "Read Stock", "View stock records")),
+            permission.Id,
+            new UpdatePermissionCommand(new("Read Stock", "View stock records")),
             cts.Token);
 
         Assert.AreEqual(EnOpreationResults.Success, result.Status);
@@ -36,9 +36,9 @@ public class UpdatePermissionHandlerTests
         var commitChanges = new FakePermissionCommitChanges();
         var handler = new UpdatePermissionHandler(repository, commitChanges);
 
-        var result = await handler.Handle(
+        var result = await handler.Handle(Guid.NewGuid(),
             new UpdatePermissionCommand(
-                new UpdatePermissionDto(Guid.NewGuid(), "Read Stock", "View stock records")),
+                new UpdatePermissionDto("Read Stock", "View stock records")),
             CancellationToken.None);
 
         Assert.AreEqual(EnOpreationResults.NotFound, result.Status);

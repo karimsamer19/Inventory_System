@@ -16,9 +16,9 @@ public class UpdateRoleHandlerTests
         var commitChanges = new FakeCommitChanges();
         var handler = new UpdateRoleHandler(repository, commitChanges);
         var command = new UpdateRoleCommand(
-            new UpdateRoleDto(role.Id, "Inventory Manager", "Manage inventory"));
+            new UpdateRoleDto("Inventory Manager", "Manage inventory"));
 
-        var result = await handler.Handle(command, cts.Token);
+        var result = await handler.Handle(Guid.NewGuid(), command, cts.Token);
 
         Assert.AreEqual(EnOpreationResults.Success, result.Status);
         Assert.AreEqual("Inventory Manager", role.Title);
@@ -35,8 +35,8 @@ public class UpdateRoleHandlerTests
         var commitChanges = new FakeCommitChanges();
         var handler = new UpdateRoleHandler(repository, commitChanges);
 
-        var result = await handler.Handle(
-            new UpdateRoleCommand(new UpdateRoleDto(Guid.NewGuid(), "Inventory Manager", "Manage inventory")),
+        var result = await handler.Handle(Guid.NewGuid(),
+            new UpdateRoleCommand(new UpdateRoleDto("Inventory Manager", "Manage inventory")),
             CancellationToken.None);
 
         Assert.AreEqual(EnOpreationResults.NotFound, result.Status);

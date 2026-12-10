@@ -1,8 +1,8 @@
 using UserModule.Application.Interfaces.Persistence.Repositories;
 
-namespace UserModule.Application.Features.Permissions.Queries.ExistsByTitle;
+namespace UserModule.Application.Features.Permissions.Queries.ExistsPermissionByTitle;
 
-public class ExistsByTitleHandler(IPermissionRepository repository)
+public class ExistsPermissionByTitleHandler(IPermissionRepository repository)
 {
     public async Task<bool> Handle(ExistsPermissionByTitleQuery query)
     {

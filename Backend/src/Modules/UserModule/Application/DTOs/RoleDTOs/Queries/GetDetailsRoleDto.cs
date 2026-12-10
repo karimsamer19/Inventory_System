@@ -1,5 +1,13 @@
 namespace UserModule.Application.DTOs.RoleDTOs.Queries;
 
-public record class GetDetailsRoleDto(
-    Guid Id, string Name, string Description,
-    string Status, bool IsDefault, IReadOnlyList<string> Permissions) : GetRoleDto(Id, Name, Description, Status, IsDefault);
+public record class GetDetailsRoleDto : GetRoleDto
+{
+    public IReadOnlyList<string> Permissions { get; init; }
+
+    public GetDetailsRoleDto(
+        Guid id, string name, string description, string status, bool isDefault, IReadOnlyList<string> permissions
+    ) : base(id, name, description, status, isDefault)
+    {
+        Permissions = permissions;
+    }
+}

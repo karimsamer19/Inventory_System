@@ -15,14 +15,14 @@ public class GetAllRolesHandlerTests
         using var cts = new CancellationTokenSource();
         var handler = new GetAllRolesHandler(repository);
 
-        var result = (await handler.Handle(cts.Token)).ToArray();
+        var result = (await handler.Handle(new GetAllRolesQuery(), cts.Token)).ToArray();
 
         Assert.HasCount(2, result);
         Assert.AreEqual(first.Id, result[0].Id);
-        Assert.AreEqual("Administrator", result[0].Name);
+        Assert.AreEqual("Administrator", result[0].Title);
         Assert.AreEqual("Inactive", result[0].Status);
         Assert.AreEqual(second.Id, result[1].Id);
-        Assert.AreEqual("Inventory Manager", result[1].Name);
+        Assert.AreEqual("Inventory Manager", result[1].Title);
         Assert.AreEqual("Active", result[1].Status);
         Assert.AreEqual(cts.Token, repository.LastCancellationToken);
     }

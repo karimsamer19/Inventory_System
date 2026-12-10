@@ -15,7 +15,7 @@ internal sealed class FakePermissionRepository : IPermissionRepository
     public string? RequestedTitle { get; private set; }
     public CancellationToken LastCancellationToken { get; private set; }
 
-    public Task<Permission?> GetAsync(Guid id)
+    public Task<Permission?> GetAsync(Guid id, CancellationToken cancellationToken = default)
     {
         RequestedId = id;
         return Task.FromResult(PermissionById);
@@ -28,7 +28,7 @@ internal sealed class FakePermissionRepository : IPermissionRepository
         return Task.FromResult(PermissionExists);
     }
 
-    public Task<Permission?> GetByTitleAsync(string title)
+    public Task<Permission?> GetByTitleAsync(string title, CancellationToken cancellationToken = default)
     {
         RequestedTitle = title;
         return Task.FromResult(PermissionByTitle);

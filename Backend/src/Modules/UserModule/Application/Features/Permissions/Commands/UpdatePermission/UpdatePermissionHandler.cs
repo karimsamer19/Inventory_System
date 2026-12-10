@@ -9,9 +9,9 @@ namespace UserModule.Application.Features.Permissions.Commands.UpdatePermission;
 
 public class UpdatePermissionHandler(IPermissionRepository repository, ICommitChanges commitChanges)
 {
-    public async Task<OpreationResult> Handle(UpdatePermissionCommand command, CancellationToken cancellationToken)
+    public async Task<OpreationResult> Handle(Guid roleId, UpdatePermissionCommand command, CancellationToken cancellationToken)
     {
-        Permission? permission = await repository.GetAsync(command.dto.Id);
+        Permission? permission = await repository.GetAsync(roleId);
 
         if (permission == null)
             return OpreationResult.Failure(EnOpreationResults.NotFound, ["Permission Not Found"]);

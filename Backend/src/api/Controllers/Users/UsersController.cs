@@ -1,4 +1,6 @@
 using api.Controllers.Authentication;
+using api.Extensions;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using UserModule.Application.Common.Results.Helpers;
 using UserModule.Application.DTOs.UserDTOs.Commands;
@@ -17,6 +19,7 @@ namespace api.Controllers.Users
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize]
     public class UsersController(
         CheckUserEmailExistsHandler checkUserEmailHandler, GetAllUsersHandler usersHandler,
         GetUserbyEmailHandler getUserByEmailHandler, GetUserByIdHandler getUserByIdHandler,
@@ -35,7 +38,7 @@ namespace api.Controllers.Users
             bool exists = await checkUserEmailHandler.Handle(query, cancellationToken);
             return exists ? Ok(true) : NotFound(false);
         }
-        [HttpGet]
+        [HttpGet("email")]
         public async Task<IActionResult> GetUserByEmail(
             [FromQuery] string email, CancellationToken cancellationToken)
         {
@@ -45,8 +48,8 @@ namespace api.Controllers.Users
             return user != null ? Ok(user) : NotFound("User Not Found");
         }
 
-        [HttpGet("{id:string}")]
-        public async Task<IActionResult> GetUser(
+        [HttpGet("{id}")]
+        public async Task<IActionResult> GetUserById(
             [FromRoute] string id, CancellationToken cancellationToken)
         {
             GetUserByIdQuery query = new(id);
@@ -62,10 +65,10 @@ namespace api.Controllers.Users
         {
             CreateUserCommand command = new(dto);
             var result = await createUserHandler.Handle(command, cancellationToken);
-            return this.ToActionResult(result);
+            return this.ToCreatedActionResult(result);
         }
 
-        [HttpPatch("{id:string}")]
+        [HttpPatch("{id}")]
         public async Task<IActionResult> UpdateUserInfo(
             [FromRoute] string id, [FromBody] UpdateUserDto dto, CancellationToken cancellationToken)
         {
@@ -74,21 +77,21 @@ namespace api.Controllers.Users
             return this.ToActionResult(result);
         }
 
-        [HttpPut("{id:string}/role")]
+        [HttpPut("{id}/role")]
         public async Task<IActionResult> ChangeUserRole([FromRoute] string id, [FromBody] ChangeUserRoleDto dto, CancellationToken cancellationToken)
         {
             ChangeUserRoleCommand command = new(dto);
             var result = await changeUserRoleHandler.Handle(id, command, cancellationToken);
             return this.ToActionResult(result);
         }
-        [HttpPut("{id:string}/status")]
+        [HttpPut("{id}/status")]
         public async Task<IActionResult> ChangeUserStatus([FromRoute] string id, [FromBody] ChangeUserStatusDto dto, CancellationToken cancellationToken)
         {
             ChangeUserStatusCommand command = new(dto);
             var result = await changeUserStatusHandler.Handle(id, command, cancellationToken);
             return this.ToActionResult(result);
         }
-        [HttpDelete("{id:string}")]
+        [HttpDelete("{id}")]
         public async Task<IActionResult> ChangeUserStatus([FromRoute] string id, CancellationToken cancellationToken)
         {
             DeleteUserCommand command = new(id);

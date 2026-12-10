@@ -17,7 +17,7 @@ public class GetRoleByTitleHandlerTests
 
         Assert.IsNotNull(result);
         Assert.AreEqual(role.Id, result.Id);
-        Assert.AreEqual(title, result.Name);
+        Assert.AreEqual(title, result.Title);
         Assert.AreEqual(role.Description, result.Description);
         Assert.AreEqual(title, repository.RequestedTitle);
     }

@@ -1,16 +1,16 @@
-using UserModule.Application.Features.Permissions.Queries.ExistsByTitle;
+using UserModule.Application.Features.Permissions.Queries.ExistsPermissionByTitle;
 
 namespace Tests.Modules.UserModule.UnitTests.Features.Permissions.Queries;
 
 [TestClass]
-public class ExistsByTitleHandlerTests
+public class ExistsPermissionByTitleHandlerTests
 {
     [TestMethod]
     public async Task Handle_WhenTitleIsNotFound_ReturnsTrue()
     {
         const string title = "Read Inventory";
         var repository = new FakePermissionRepository();
-        var handler = new ExistsByTitleHandler(repository);
+        var handler = new ExistsPermissionByTitleHandler(repository);
 
         var result = await handler.Handle(new ExistsPermissionByTitleQuery(title));
 
@@ -26,7 +26,7 @@ public class ExistsByTitleHandlerTests
         {
             PermissionByTitle = PermissionFeatureTestData.CreatePermission(title)
         };
-        var handler = new ExistsByTitleHandler(repository);
+        var handler = new ExistsPermissionByTitleHandler(repository);
 
         var result = await handler.Handle(new ExistsPermissionByTitleQuery(title));
 

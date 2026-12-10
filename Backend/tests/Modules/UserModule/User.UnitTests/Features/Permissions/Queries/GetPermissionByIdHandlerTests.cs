@@ -1,9 +1,9 @@
-using UserModule.Application.Features.Permissions.Queries.GetById;
+using UserModule.Application.Features.Permissions.Queries.GetPermissionById;
 
 namespace Tests.Modules.UserModule.UnitTests.Features.Permissions.Queries;
 
 [TestClass]
-public class GetByIdHandlerTests
+public class GetPermissionByIdHandlerTests
 {
     [TestMethod]
     public async Task Handle_WhenPermissionExists_ReturnsMappedDetails()

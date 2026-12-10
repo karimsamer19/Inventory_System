@@ -4,9 +4,11 @@ using UserModule.Application.Interfaces.Persistence.Repositories;
 
 namespace UserModule.Application.Features.Permissions.Queries.GetAllPermissions;
 
-public class GetAllPermissionHandler(IPermissionRepository Repository)
+public class GetAllPermissionsHandler(IPermissionRepository Repository)
 {
-    public async Task<List<GetPermissionDto>> Handle(CancellationToken cancellationToken)
+    public async Task<List<GetPermissionDto>> Handle(
+        GetAllPermissionsQuery query,
+        CancellationToken cancellationToken = default)
     {
         // Implement the logic to retrieve all permissions from the repository
         // For example:

@@ -1,9 +1,9 @@
-using UserModule.Application.Features.Permissions.Queries.GetByTitle;
+using UserModule.Application.Features.Permissions.Queries.GetPermissionByTitle;
 
 namespace Tests.Modules.UserModule.UnitTests.Features.Permissions.Queries;
 
 [TestClass]
-public class GetByTitleHandlerTests
+public class GetPermissionByTitleHandlerTests
 {
     [TestMethod]
     public async Task Handle_WhenPermissionExists_ReturnsMappedDetails()
@@ -11,9 +11,9 @@ public class GetByTitleHandlerTests
         const string title = "Read Inventory";
         var permission = PermissionFeatureTestData.CreatePermission(title);
         var repository = new FakePermissionRepository { PermissionByTitle = permission };
-        var handler = new GetByTitleHandler(repository);
+        var handler = new GetPermissionByTitleHandler(repository);
 
-        var result = await handler.Handle(new GetTitleQuery(title));
+        var result = await handler.Handle(new GetPermissionByTitleQuery(title));
 
         Assert.IsNotNull(result);
         Assert.AreEqual(permission.Id, result.Id);
@@ -27,9 +27,9 @@ public class GetByTitleHandlerTests
     [TestMethod]
     public async Task Handle_WhenPermissionDoesNotExist_ReturnsNull()
     {
-        var handler = new GetByTitleHandler(new FakePermissionRepository());
+        var handler = new GetPermissionByTitleHandler(new FakePermissionRepository());
 
-        var result = await handler.Handle(new GetTitleQuery("Missing Permission"));
+        var result = await handler.Handle(new GetPermissionByTitleQuery("Missing Permission"));
 
         Assert.IsNull(result);
     }

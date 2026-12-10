@@ -8,6 +8,7 @@ using TransferModule.Infrastructure;
 using UserModule.Infrastructure;
 using WarehouseModule.Infrastructure;
 using UserModule.Application;
+using api.Extensions;
 
 // Load environment variables from the .env file
 EnvironmentConfiguration.LoadEnvVariables();
@@ -32,6 +33,9 @@ builder.Services.AddAuthentication();
 
 // Jwt Berear Configurations
 builder.Services.AddCustomJwtAuth(builder.Configuration);
+
+// Add Custom Authroization Service
+builder.Services.AddCustomAuthorization();
 
 
 var app = builder.Build();

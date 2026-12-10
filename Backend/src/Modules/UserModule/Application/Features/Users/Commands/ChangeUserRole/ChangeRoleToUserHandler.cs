@@ -24,7 +24,7 @@ public class ChangeUserRoleHandler(IUserRepository userRepository, IRoleReposito
         if (user == null)
             return OpreationResult.Failure(EnOpreationResults.NotFound, ["User Not Found"]);
 
-        if (user.IsActive)
+        if (!user.IsActive)
             return OpreationResult.Failure(EnOpreationResults.Failed, ["User Not Active", "Please contact the admin"]);
         // Find The Role
         Role? role = await roleRepository.GetAsync(dto.RoleId, cancellationToken);

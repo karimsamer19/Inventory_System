@@ -4,6 +4,7 @@ using UserModule.Application.Common.Results.Enums;
 using UserModule.Application.Common.Results.Helpers;
 using UserModule.Application.DTOs.RoleDTOs.Commands;
 using UserModule.Application.DTOs.RoleDTOs.Queries;
+using UserModule.Application.Features.Roles.Commands.AddPermissionsToRole;
 using UserModule.Application.Features.Roles.Commands.AddPermissionToRole;
 using UserModule.Application.Features.Roles.Commands.CreateRole;
 using UserModule.Application.Features.Roles.Commands.DeleteRole;
@@ -23,7 +24,7 @@ namespace api.Controllers.Users
         ExistsRoleByTitleHandler existsRoleByTitleHandler, GetRoleByTitleHandler getRoleByTitleHandler,
         GetAllRolesHandler allRolesHandler, GetRoleByIdHandler getRoleByIdHandler,
         CreateRoleHandler _createHandler, UpdateRoleHandler updateRoleHandler, DeleteRoleHandler _deleteHandler,
-        AddPermissionToRoleHandler addPermissionToRoleHandler, RemovePermissionToRoleHandler removePermissionToRoleHandler
+        AddPermissionToRoleHandler addPermissionToRoleHandler, AddPermissionsToRoleHandler addPermissionsToRoleHandler, RemovePermissionToRoleHandler removePermissionToRoleHandler
         ) : ControllerBase
     {
         [HttpGet]
@@ -89,6 +90,15 @@ namespace api.Controllers.Users
             AddPermissionToRoleDto dto = new(roleId, permissionId);
             AddPermissionToRoleCommand command = new(dto);
             var result = await addPermissionToRoleHandler.Handle(command, cancellationToken);
+            return this.ToActionResult(result);
+        }
+
+        [HttpPost("{roleId:guid}/permissions")]
+        public async Task<IActionResult> AddPermissionsToRole([FromRoute] Guid roleId,
+            [FromBody] ICollection<Guid> permissionsId, CancellationToken cancellationToken)
+        {
+            var command = new AddPermissionsToRoleCommand(roleId, permissionsId);
+            var result = await addPermissionsToRoleHandler.Handle(command, cancellationToken);
             return this.ToActionResult(result);
         }
         [HttpDelete("{roleId:guid}/permissions/{permissionId:guid}")]

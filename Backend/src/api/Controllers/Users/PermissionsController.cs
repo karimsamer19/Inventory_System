@@ -2,6 +2,7 @@ using api.Extensions;
 using Microsoft.AspNetCore.Mvc;
 using UserModule.Application.DTOs.PermissionDTOs.Commands;
 using UserModule.Application.Features.Permissions.Commands.CreatePermission;
+using UserModule.Application.Features.Permissions.Commands.CreatePermissions;
 using UserModule.Application.Features.Permissions.Commands.DeletePermission;
 using UserModule.Application.Features.Permissions.Commands.UpdatePermission;
 using UserModule.Application.Features.Permissions.Queries.ExistsPermissionByTitle;
@@ -16,7 +17,8 @@ namespace api.Controllers.Users
     public class PermissionsController(
         ExistsPermissionByTitleHandler existsPermissionByTitleHandler, GetAllPermissionsHandler getAllPermissionsHandler,
         GetPermissionByIdHandler getPermissionByIdHandler, GetPermissionByTitleHandler getPermissionByTitleHandler,
-        CreatePermissionHandler createPermissionHandler, DeletePermissionHandler deletePermissionHandler, UpdatePermissionHandler updatePermissionHandler
+        CreatePermissionHandler createPermissionHandler, DeletePermissionHandler deletePermissionHandler, UpdatePermissionHandler updatePermissionHandler,
+        CreatePermissionsHandler createPermissionsHandler
         ) : ControllerBase
     {
         [HttpGet("exists")]
@@ -51,6 +53,13 @@ namespace api.Controllers.Users
         {
             CreatePermissionCommand command = new(dto);
             var result = await createPermissionHandler.Handle(command, cancellationToken);
+            return this.ToCreatedActionResult(result);
+        }
+        [HttpPost("bulk")]
+        public async Task<IActionResult> CreatePermissions([FromBody] ICollection<CreatePermissionDto> dtos, CancellationToken cancellationToken)
+        {
+            CreatePermissionsCommand command = new(dtos);
+            var result = await createPermissionsHandler.Handle(command, cancellationToken);
             return this.ToCreatedActionResult(result);
         }
         [HttpPut("{roleId}")]

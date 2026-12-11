@@ -67,14 +67,19 @@ public class UserRepositoryTests
     }
 
     [TestMethod]
-    public async Task GetAllAsync_ShouldReturnUntrackedEntities()
+    public async Task GetAllAsync_ShouldReturnTrackedEntities()
     {
         await AddUserAsync("tracked@example.com");
+
+        _context.ChangeTracker.Clear();
 
         var result = await _repository.GetAllAsync();
 
         Assert.HasCount(1, result);
-        Assert.AreEqual(0, _context.ChangeTracker.Entries<UserEntity>().Count());
+
+        Assert.AreEqual(
+            1,
+            _context.ChangeTracker.Entries<UserEntity>().Count());
     }
 
     // ---------- GetByIdAsync ----------

@@ -22,7 +22,10 @@ public class UserRepository : IUserRepository
     }
     public async Task<User?> GetByIdAsync(string id, CancellationToken cancellationToken = default)
     {
-        return await _context.Users.FirstOrDefaultAsync(user => user.Id == id, cancellationToken);
+        return await _context.Users
+            .Include(user => user.Role).ThenInclude(role => role.RolePermissions)
+            .ThenInclude(rp => rp.Permission).AsSplitQuery()
+            .FirstOrDefaultAsync(user => user.Id == id, cancellationToken);
     }
     public async Task<User?> GetByEmailAsync(string email, CancellationToken cancellationToken = default)
     {

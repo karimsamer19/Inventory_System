@@ -28,7 +28,7 @@ public class TestRoleEntity
         Assert.AreEqual(ValidDescription, role.Description);
         Assert.IsFalse(role.IsActive);
         Assert.IsNotNull(role.RolePermissions);
-        Assert.AreEqual(0, role.RolePermissions.Count);
+        Assert.IsEmpty(role.RolePermissions);
     }
 
     [TestMethod]
@@ -393,7 +393,7 @@ public class TestRoleEntity
         role.AddPermission(permissionId);
 
         // Assert
-        Assert.AreEqual(1, role.RolePermissions.Count);
+        Assert.HasCount(1, role.RolePermissions);
 
         var rolePermission = role.RolePermissions.First();
 
@@ -412,7 +412,7 @@ public class TestRoleEntity
             () => role.AddPermission(Guid.Empty)
         );
 
-        Assert.AreEqual(0, role.RolePermissions.Count);
+        Assert.IsEmpty(role.RolePermissions);
     }
 
     [TestMethod]
@@ -429,7 +429,7 @@ public class TestRoleEntity
             () => role.AddPermission(permissionId)
         );
 
-        Assert.AreEqual(1, role.RolePermissions.Count);
+        Assert.HasCount(1, role.RolePermissions);
     }
 
     [TestMethod]
@@ -445,7 +445,7 @@ public class TestRoleEntity
         role.AddPermission(secondPermissionId);
 
         // Assert
-        Assert.AreEqual(2, role.RolePermissions.Count);
+        Assert.HasCount(2, role.RolePermissions);
 
         Assert.IsTrue(
             role.RolePermissions.Any(rp =>
@@ -475,7 +475,7 @@ public class TestRoleEntity
         role.RemovePermission(permissionId);
 
         // Assert
-        Assert.AreEqual(0, role.RolePermissions.Count);
+        Assert.IsEmpty(role.RolePermissions);
 
         Assert.IsFalse(
             role.RolePermissions.Any(rp =>
@@ -506,7 +506,7 @@ public class TestRoleEntity
             () => role.RemovePermission(Guid.NewGuid())
         );
 
-        Assert.AreEqual(0, role.RolePermissions.Count);
+        Assert.IsEmpty(role.RolePermissions);
     }
 
     [TestMethod]
@@ -525,7 +525,7 @@ public class TestRoleEntity
         role.RemovePermission(firstPermissionId);
 
         // Assert
-        Assert.AreEqual(1, role.RolePermissions.Count);
+        Assert.HasCount(1, role.RolePermissions);
 
         Assert.IsFalse(
             role.RolePermissions.Any(rp =>

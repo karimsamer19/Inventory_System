@@ -15,10 +15,11 @@ public class UpdateRoleHandlerTests
         using var cts = new CancellationTokenSource();
         var commitChanges = new FakeCommitChanges();
         var handler = new UpdateRoleHandler(repository, commitChanges);
+
         var command = new UpdateRoleCommand(
             new UpdateRoleDto("Inventory Manager", "Manage inventory"));
 
-        var result = await handler.Handle(Guid.NewGuid(), command, cts.Token);
+        var result = await handler.Handle(role.Id, command, cts.Token);
 
         Assert.AreEqual(EnOpreationResults.Success, result.Status);
         Assert.AreEqual("Inventory Manager", role.Title);

@@ -32,7 +32,7 @@ public class ChangeUserRoleHandler(IUserRepository userRepository, IRoleReposito
         if (role == null)
             return OpreationResult.Failure(EnOpreationResults.NotFound, ["Role Not Found"]);
 
-        if (role.IsActive)
+        if (!role.IsActive)
             return OpreationResult.Failure(EnOpreationResults.Failed, ["Role Not Active", "Please contact the admin"]);
 
         if (user.RoleId == role.Id)

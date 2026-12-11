@@ -9,14 +9,23 @@ namespace Tests.Modules.UserModule.UnitTests.Features.Users.Commands;
 public class ChangeUserRoleHandlerTests
 {
     [TestMethod]
-    public async Task Handle_WhenUserAndInactiveRoleExist_ChangesRoleAndCommits()
+    public async Task Handle_WhenActiveUserAndActiveRoleExist_ChangesRoleAndCommits()
     {
         var user = UserFeatureTestData.CreateUser();
+        user.Activate();
+
         var role = RoleFeatureTestData.CreateRole("New Role");
+        role.Activate();
+
         var userRepository = new FakeUserRepository { UserById = user };
         var roleRepository = new FakeRoleRepository { RoleById = role };
         var commitChanges = new FakeCommitChanges();
-        var handler = new ChangeUserRoleHandler(userRepository, roleRepository, commitChanges);
+
+        var handler = new ChangeUserRoleHandler(
+            userRepository,
+            roleRepository,
+            commitChanges);
+
         using var cts = new CancellationTokenSource();
 
         var result = await handler.Handle(
@@ -40,7 +49,11 @@ public class ChangeUserRoleHandlerTests
         var userRepository = new FakeUserRepository();
         var roleRepository = new FakeRoleRepository();
         var commitChanges = new FakeCommitChanges();
-        var handler = new ChangeUserRoleHandler(userRepository, roleRepository, commitChanges);
+
+        var handler = new ChangeUserRoleHandler(
+            userRepository,
+            roleRepository,
+            commitChanges);
 
         var result = await handler.Handle(
             "missing-user",
@@ -56,11 +69,18 @@ public class ChangeUserRoleHandlerTests
     public async Task Handle_WhenRoleDoesNotExist_ReturnsNotFoundWithoutSaving()
     {
         var user = UserFeatureTestData.CreateUser();
+        user.Activate();
+
         var originalRoleId = user.RoleId;
+
         var userRepository = new FakeUserRepository { UserById = user };
         var roleRepository = new FakeRoleRepository();
         var commitChanges = new FakeCommitChanges();
-        var handler = new ChangeUserRoleHandler(userRepository, roleRepository, commitChanges);
+
+        var handler = new ChangeUserRoleHandler(
+            userRepository,
+            roleRepository,
+            commitChanges);
 
         var result = await handler.Handle(
             user.Id,
@@ -69,18 +89,23 @@ public class ChangeUserRoleHandlerTests
 
         Assert.AreEqual(EnOpreationResults.NotFound, result.Status);
         Assert.AreEqual(originalRoleId, user.RoleId);
+        Assert.IsNotNull(roleRepository.RequestedId);
         Assert.AreEqual(0, commitChanges.CallCount);
     }
 
     [TestMethod]
-    public async Task Handle_WhenUserIsActive_ReturnsFailureWithoutLookingUpRoleOrSaving()
+    public async Task Handle_WhenUserIsInactive_ReturnsFailureWithoutLookingUpRoleOrSaving()
     {
         var user = UserFeatureTestData.CreateUser();
-        user.Activate();
+
         var userRepository = new FakeUserRepository { UserById = user };
         var roleRepository = new FakeRoleRepository();
         var commitChanges = new FakeCommitChanges();
-        var handler = new ChangeUserRoleHandler(userRepository, roleRepository, commitChanges);
+
+        var handler = new ChangeUserRoleHandler(
+            userRepository,
+            roleRepository,
+            commitChanges);
 
         var result = await handler.Handle(
             user.Id,
@@ -93,15 +118,21 @@ public class ChangeUserRoleHandlerTests
     }
 
     [TestMethod]
-    public async Task Handle_WhenRoleIsActive_ReturnsFailureWithoutSaving()
+    public async Task Handle_WhenRoleIsInactive_ReturnsFailureWithoutSaving()
     {
         var user = UserFeatureTestData.CreateUser();
-        var role = RoleFeatureTestData.CreateRole("Active Role");
-        role.Activate();
+        user.Activate();
+
+        var role = RoleFeatureTestData.CreateRole("Inactive Role");
+
         var userRepository = new FakeUserRepository { UserById = user };
         var roleRepository = new FakeRoleRepository { RoleById = role };
         var commitChanges = new FakeCommitChanges();
-        var handler = new ChangeUserRoleHandler(userRepository, roleRepository, commitChanges);
+
+        var handler = new ChangeUserRoleHandler(
+            userRepository,
+            roleRepository,
+            commitChanges);
 
         var result = await handler.Handle(
             user.Id,
@@ -109,6 +140,8 @@ public class ChangeUserRoleHandlerTests
             CancellationToken.None);
 
         Assert.AreEqual(EnOpreationResults.Failed, result.Status);
+        Assert.AreEqual(user.Id, userRepository.RequestedId);
+        Assert.AreEqual(role.Id, roleRepository.RequestedId);
         Assert.AreEqual(0, commitChanges.CallCount);
     }
 
@@ -116,12 +149,21 @@ public class ChangeUserRoleHandlerTests
     public async Task Handle_WhenUserAlreadyHasRole_ReturnsSuccessWithoutSaving()
     {
         var user = UserFeatureTestData.CreateUser();
+        user.Activate();
+
         var role = RoleFeatureTestData.CreateRole();
+        role.Activate();
+
         user.UpdateRole(role.Id);
+
         var userRepository = new FakeUserRepository { UserById = user };
         var roleRepository = new FakeRoleRepository { RoleById = role };
         var commitChanges = new FakeCommitChanges();
-        var handler = new ChangeUserRoleHandler(userRepository, roleRepository, commitChanges);
+
+        var handler = new ChangeUserRoleHandler(
+            userRepository,
+            roleRepository,
+            commitChanges);
 
         var result = await handler.Handle(
             user.Id,

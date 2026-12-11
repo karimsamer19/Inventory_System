@@ -19,7 +19,7 @@ public class UpdateUserHandler(IIdentityService IdentityService, IUserRepository
         var dto = command.UpdateUserDto;
 
         if (dto.FirstName is not null)
-            user.UpdateLastName(dto.FirstName);
+            user.UpdateFirstName(dto.FirstName);
 
         if (dto.LastName is not null)
             user.UpdateLastName(dto.LastName);

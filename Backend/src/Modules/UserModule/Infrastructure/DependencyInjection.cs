@@ -13,7 +13,8 @@ using UserModule.Infrastructure.Configuration;
 using UserModule.Application.Interfaces.Configuration;
 using UserModule.Application.Interfaces.Security;
 using UserModule.Infrastructure.Security;
-using UserModule.Application.Interfaces.UnitOfWork;
+using UserModule.Application.Interfaces.Persistence.UnitOfWork;
+
 using UserModule.Infrastructure.UnitOfWork;
 
 namespace UserModule.Infrastructure;
@@ -52,7 +53,7 @@ public static class DependencyInjection
 
         // Security
         services.AddScoped<ITokenService, TokenService>();
-        
+
         // Unit Of Work
         services.AddScoped<ICommitChanges, CommitChanges>();
 

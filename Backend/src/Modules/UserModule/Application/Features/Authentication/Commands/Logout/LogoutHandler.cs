@@ -5,7 +5,8 @@ using UserModule.Application.Common.Results.Helpers;
 using UserModule.Application.Interfaces.Identity;
 using UserModule.Application.Interfaces.Persistence.Repositories;
 using UserModule.Application.Interfaces.Security;
-using UserModule.Application.Interfaces.UnitOfWork;
+using UserModule.Application.Interfaces.Persistence.UnitOfWork;
+
 using UserModule.Domain.Entities;
 
 namespace UserModule.Application.Features.Authentication.Commands.Logout;

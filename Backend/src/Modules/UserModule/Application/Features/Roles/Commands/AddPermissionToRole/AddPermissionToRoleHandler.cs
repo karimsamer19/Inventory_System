@@ -2,7 +2,7 @@ using UserModule.Application.Common.Results.Enums;
 using UserModule.Application.Common.Results.Helpers;
 using UserModule.Application.DTOs.RoleDTOs.Commands;
 using UserModule.Application.Interfaces.Persistence.Repositories;
-using UserModule.Application.Interfaces.UnitOfWork;
+using UserModule.Application.Interfaces.Persistence.UnitOfWork;
 
 namespace UserModule.Application.Features.Roles.Commands.AddPermissionToRole;
 

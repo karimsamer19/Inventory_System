@@ -1,0 +1,97 @@
+using ProductModule.Domain.Enums;
+using ProductModule.Domain.Errors;
+using ProductModule.Domain.Validations;
+
+namespace ProductModule.Domain.Entities;
+
+public class UnitOfMeasurement
+{
+    public Guid Id { get; private set; }
+    public string Name { get; private set; } = null!;
+    public string Symbol { get; private set; } = null!;
+    public string? Description { get; private set; }
+
+    // Navigation Property
+    public ICollection<Product> Products { get; private set; } = [];
+    // Status
+    public UnitOfMeasurementStatus Status { get; private set; }
+
+    // Audit Properties
+    public DateTime CreatedAt { get; private set; }
+    public DateTime? UpdatedAt { get; private set; }
+    public Guid CreatedById { get; private set; }
+    public Guid? UpdatedById { get; private set; }
+
+    protected UnitOfMeasurement() { }
+
+    public UnitOfMeasurement(string name, string symbol, string? description, Guid createdById)
+    {
+        if (!UnitOfMeasurementValidator.IsNameValid(name))
+            throw UnitOfMeasurementErrors.InvalidName();
+
+        if (!UnitOfMeasurementValidator.IsSymbolValid(symbol))
+            throw UnitOfMeasurementErrors.InvalidSymbol();
+
+        if (!UnitOfMeasurementValidator.IsDescriptionValid(description))
+            throw UnitOfMeasurementErrors.InvalidDescription();
+
+        if (!UnitOfMeasurementValidator.IsCreatedByValid(createdById))
+            throw UnitOfMeasurementErrors.InvalidCreatedBy();
+
+        Id = Guid.NewGuid();
+
+        Name = name.Trim();
+        Symbol = symbol.Trim();
+        Description = description?.Trim();
+
+        CreatedById = createdById;
+        CreatedAt = DateTime.UtcNow;
+
+        Status = UnitOfMeasurementStatus.Inactive;
+    }
+    public void UpdateDetails(string name, string symbol, string? description, Guid updatedById)
+    {
+        EnsureValidUpdater(updatedById);
+
+        if (!UnitOfMeasurementValidator.IsNameValid(name)) throw UnitOfMeasurementErrors.InvalidName();
+        if (!UnitOfMeasurementValidator.IsSymbolValid(symbol)) throw UnitOfMeasurementErrors.InvalidSymbol();
+        if (!UnitOfMeasurementValidator.IsDescriptionValid(description))
+            throw UnitOfMeasurementErrors.InvalidDescription();
+
+        Name = name.Trim();
+        Symbol = symbol.Trim();
+        Description = description?.Trim();
+        Touch(updatedById);
+    }
+
+    public void Activate(Guid updatedById)
+    {
+        EnsureValidUpdater(updatedById);
+        if (Status == UnitOfMeasurementStatus.Active)
+            throw UnitOfMeasurementErrors.InvalidStatusTransition();
+
+        Status = UnitOfMeasurementStatus.Active;
+        Touch(updatedById);
+    }
+
+    public void Deactivate(Guid updatedById)
+    {
+        EnsureValidUpdater(updatedById);
+        if (Status == UnitOfMeasurementStatus.Inactive)
+            throw UnitOfMeasurementErrors.InvalidStatusTransition();
+
+        Status = UnitOfMeasurementStatus.Inactive;
+        Touch(updatedById);
+    }
+
+    private static void EnsureValidUpdater(Guid updatedById)
+    {
+        if (updatedById == Guid.Empty) throw UnitOfMeasurementErrors.InvalidUpdatedBy();
+    }
+
+    private void Touch(Guid updatedById)
+    {
+        UpdatedById = updatedById;
+        UpdatedAt = DateTime.UtcNow;
+    }
+}

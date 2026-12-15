@@ -1,4 +1,5 @@
-using UserModule.Application.Interfaces.UnitOfWork;
+using UserModule.Application.Interfaces.Persistence.UnitOfWork;
+
 using UserModule.Infrastructure.Persistence;
 
 namespace UserModule.Infrastructure.UnitOfWork;

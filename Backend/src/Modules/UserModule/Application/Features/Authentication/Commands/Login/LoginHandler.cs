@@ -9,7 +9,8 @@ using UserModule.Application.Interfaces.Configuration;
 using UserModule.Application.Interfaces.Identity;
 using UserModule.Application.Interfaces.Persistence.Repositories;
 using UserModule.Application.Interfaces.Security;
-using UserModule.Application.Interfaces.UnitOfWork;
+using UserModule.Application.Interfaces.Persistence.UnitOfWork;
+
 using UserModule.Domain.Entities;
 using UserModule.Domain.Enums;
 

@@ -1,7 +1,8 @@
 using UserModule.Application.Common.Results.Helpers;
 using UserModule.Application.Features.Common.Mapping;
 using UserModule.Application.Interfaces.Persistence.Repositories;
-using UserModule.Application.Interfaces.UnitOfWork;
+using UserModule.Application.Interfaces.Persistence.UnitOfWork;
+
 using UserModule.Domain.Entities;
 
 namespace UserModule.Application.Features.Permissions.Commands.CreatePermission;

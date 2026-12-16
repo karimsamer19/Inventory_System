@@ -4,8 +4,12 @@ namespace ProductModule.Application.Interfaces.Persistence.Repositories.UnitOfMe
 
 public interface IUnitOfMeasurementRepository
 {
-    Task<UnitOfMeasurement?> FindUnitOfMeasurementByIdAsync(Guid id, CancellationToken cancellationToken);
-    Task<UnitOfMeasurement?> FindUnitOfMeasurementByNameAsync(string name, CancellationToken cancellationToken);
-    Task<UnitOfMeasurement?> FindUnitOfMeasurementBySymbolAsync(string symbol, CancellationToken cancellationToken);
-    Task<ICollection<UnitOfMeasurement>> UnitsOfMeasurement(CancellationToken cancellationToken);
+    Task<bool> ExistsByIdAsync(Guid id, CancellationToken cancellationToken = default);
+    Task<bool> ExistsBySymbolAsync(string symbol, CancellationToken cancellationToken = default);
+    Task<bool> ExistsByNameAsync(string name, CancellationToken cancellationToken = default);
+
+    Task<UnitOfMeasurement?> FindByIdAsync(Guid id, CancellationToken cancellationToken = default);
+    Task<UnitOfMeasurement?> FindByNameAsync(string name, CancellationToken cancellationToken = default);
+    Task<UnitOfMeasurement?> FindBySymbolAsync(string symbol, CancellationToken cancellationToken = default);
+    Task<ICollection<UnitOfMeasurement>> UnitsOfMeasurement(CancellationToken cancellationToken = default);
 }

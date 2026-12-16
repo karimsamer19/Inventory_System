@@ -4,7 +4,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using ProductModule.Infrastructure.Persistence;
 
-namespace ProductModule.Infrastructure;
+namespace ProductModule.Infrastructure.Configuration;
 
 public static class DependencyInjection
 {

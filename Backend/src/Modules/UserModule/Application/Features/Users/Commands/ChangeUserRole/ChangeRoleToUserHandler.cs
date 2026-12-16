@@ -13,9 +13,6 @@ public class ChangeUserRoleHandler(IUserRepository userRepository, IRoleReposito
     public async Task<OpreationResult> Handle(string userId,
         ChangeUserRoleCommand command, CancellationToken cancellationToken = default)
     {
-        //  Todo_IsCurrentUser_HasPermission_ToChangeTheRole
-
-        // Todo
 
         ChangeUserRoleDto dto = command.Dto;
         // Find The User

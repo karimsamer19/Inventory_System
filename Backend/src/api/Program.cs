@@ -1,6 +1,6 @@
 using BuildingBlocks.Infrastructure.Configrations;
 using api.Configurations;
-using ProductModule.Infrastructure;
+using ProductModule.Infrastructure.Configuration;
 using PurchaseModule.Infrastructure;
 using SalesModule.Infrastructure;
 using StockModule.Infrastructure;
@@ -9,23 +9,35 @@ using UserModule.Infrastructure;
 using WarehouseModule.Infrastructure;
 using UserModule.Application;
 using api.Extensions;
+using ProductModule.Application.Configuration;
 
 // Load environment variables from the .env file
 EnvironmentConfiguration.LoadEnvVariables();
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// Add User Module services to the container.
 builder.Services.AddUserApplication();
+builder.Services.AddUserInfrastructure(builder.Configuration);
 
-builder.Services
-    .AddProductInfrastructure(builder.Configuration)
-    .AddPurchaseInfrastructure(builder.Configuration)
-    .AddSalesInfrastructure(builder.Configuration)
-    .AddStockInfrastructure(builder.Configuration)
-    .AddTransferInfrastructure(builder.Configuration)
-    .AddUserInfrastructure(builder.Configuration)
-    .AddWarehouseInfrastructure(builder.Configuration);
+// Add Product Module services to the container.
+builder.Services.AddProductApplication();
+builder.Services.AddProductInfrastructure(builder.Configuration);
+
+// Add Warehouse Module Services to the container
+builder.Services.AddWarehouseInfrastructure(builder.Configuration);
+
+// Add Stock Module Services to the container
+builder.Services.AddStockInfrastructure(builder.Configuration);
+
+// Add Purchase Module Services to the container
+builder.Services.AddPurchaseInfrastructure(builder.Configuration);
+
+// Add Sales Module Services to the container
+builder.Services.AddSalesInfrastructure(builder.Configuration);
+
+// Add Transfer Module Services to the container
+builder.Services.AddTransferInfrastructure(builder.Configuration);
 
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();

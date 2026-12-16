@@ -6,7 +6,7 @@ namespace ProductModule.Infrastructure.Repositories.UnitOfMeasurementRepository;
 
 public class UnitOfMeasurementCommandRepository(ProductDbContext context) : IUnitOfMeasurementCommandRepository
 {
-    public async Task AddAsync(UnitOfMeasurement unitOfMeasurement, CancellationToken cancellationToken)
+    public async Task AddAsync(UnitOfMeasurement unitOfMeasurement, CancellationToken cancellationToken = default)
     {
         await context.UnitsOfMeasurement.AddAsync(unitOfMeasurement, cancellationToken);
     }

@@ -4,6 +4,6 @@ namespace ProductModule.Application.Interfaces.Persistence.Repositories.UnitOfMe
 
 public interface IUnitOfMeasurementCommandRepository
 {
-    Task AddAsync(UnitOfMeasurement unitOfMeasurement, CancellationToken cancellationToken);
+    Task AddAsync(UnitOfMeasurement unitOfMeasurement, CancellationToken cancellationToken = default);
     void Remove(UnitOfMeasurement unitOfMeasurement);
 }

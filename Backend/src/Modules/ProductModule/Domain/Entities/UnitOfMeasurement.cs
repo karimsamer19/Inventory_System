@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using ProductModule.Domain.Enums;
 using ProductModule.Domain.Errors;
 using ProductModule.Domain.Validations;
@@ -6,6 +7,7 @@ namespace ProductModule.Domain.Entities;
 
 public class UnitOfMeasurement
 {
+    [Key]
     public Guid Id { get; private set; }
     public string Name { get; private set; } = null!;
     public string Symbol { get; private set; } = null!;
@@ -26,13 +28,13 @@ public class UnitOfMeasurement
 
     public UnitOfMeasurement(string name, string symbol, string? description, Guid createdById)
     {
-        if (!UnitOfMeasurementValidator.IsNameValid(name))
+        if (string.IsNullOrWhiteSpace(name) || !UnitOfMeasurementValidator.IsNameValid(name))
             throw UnitOfMeasurementErrors.InvalidName();
 
-        if (!UnitOfMeasurementValidator.IsSymbolValid(symbol))
+        if (string.IsNullOrWhiteSpace(name) || !UnitOfMeasurementValidator.IsSymbolValid(symbol))
             throw UnitOfMeasurementErrors.InvalidSymbol();
 
-        if (!UnitOfMeasurementValidator.IsDescriptionValid(description))
+        if (!string.IsNullOrEmpty(description) && !UnitOfMeasurementValidator.IsDescriptionValid(description))
             throw UnitOfMeasurementErrors.InvalidDescription();
 
         if (!UnitOfMeasurementValidator.IsCreatedByValid(createdById))
@@ -49,18 +51,36 @@ public class UnitOfMeasurement
 
         Status = UnitOfMeasurementStatus.Inactive;
     }
-    public void UpdateDetails(string name, string symbol, string? description, Guid updatedById)
+    public void UpdateDetails(string? name, string? symbol, string? description, Guid updatedById)
     {
         EnsureValidUpdater(updatedById);
+        if (
+            string.IsNullOrWhiteSpace(name) &&
+            string.IsNullOrWhiteSpace(symbol) &&
+            string.IsNullOrWhiteSpace(description))
+        {
+            return;
+        }
 
-        if (!UnitOfMeasurementValidator.IsNameValid(name)) throw UnitOfMeasurementErrors.InvalidName();
-        if (!UnitOfMeasurementValidator.IsSymbolValid(symbol)) throw UnitOfMeasurementErrors.InvalidSymbol();
-        if (!UnitOfMeasurementValidator.IsDescriptionValid(description))
-            throw UnitOfMeasurementErrors.InvalidDescription();
+        if (!string.IsNullOrWhiteSpace(name))
+        {
+            if (!UnitOfMeasurementValidator.IsNameValid(name))
+                throw UnitOfMeasurementErrors.InvalidName();
+            Name = name.Trim();
+        }
 
-        Name = name.Trim();
-        Symbol = symbol.Trim();
-        Description = description?.Trim();
+        if (!string.IsNullOrWhiteSpace(symbol))
+        {
+            if (!UnitOfMeasurementValidator.IsSymbolValid(symbol))
+                throw UnitOfMeasurementErrors.InvalidSymbol();
+            Symbol = symbol.Trim();
+        }
+        if (!string.IsNullOrWhiteSpace(description))
+        {
+            if (!UnitOfMeasurementValidator.IsDescriptionValid(description))
+                throw UnitOfMeasurementErrors.InvalidDescription();
+            Description = description.Trim();
+        }
         Touch(updatedById);
     }
 
@@ -82,6 +102,16 @@ public class UnitOfMeasurement
 
         Status = UnitOfMeasurementStatus.Inactive;
         Touch(updatedById);
+    }
+    public string ToStatusString()
+    {
+        return Status switch
+        {
+            UnitOfMeasurementStatus.Active => "Active",
+            UnitOfMeasurementStatus.Inactive => "Inactive",
+
+            _ => throw UnitOfMeasurementErrors.InvalidStatusNotFound(),
+        };
     }
 
     private static void EnsureValidUpdater(Guid updatedById)

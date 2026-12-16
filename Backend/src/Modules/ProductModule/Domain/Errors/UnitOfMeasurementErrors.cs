@@ -19,4 +19,6 @@ public static class UnitOfMeasurementErrors
 
     public static DomainException InvalidStatusTransition()
         => new("The unit of measurement is already in the requested status.");
+    public static DomainException InvalidStatusNotFound()
+        => new("The Unit of Measurement not Found.");
 }

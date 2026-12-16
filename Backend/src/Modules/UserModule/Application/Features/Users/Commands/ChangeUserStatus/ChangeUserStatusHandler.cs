@@ -13,7 +13,6 @@ public class ChangeUserStatusHandler(IUserRepository userRepository, ICommitChan
     public async Task<OpreationResult> Handle(string userId,
         ChangeUserStatusCommand command, CancellationToken cancellationToken = default)
     {
-        //   Todo_IsCurrentUser_HasPermission_ToChangeTheRole soon......
 
         ChangeUserStatusDto dto = command.Dto;
         // Find The User

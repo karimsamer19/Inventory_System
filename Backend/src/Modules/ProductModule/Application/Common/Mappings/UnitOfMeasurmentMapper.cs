@@ -17,7 +17,7 @@ public static class UnitOfMeasurementMapper
             unitOfMeasurement.Name,
             unitOfMeasurement.Symbol,
             unitOfMeasurement.Description,
-            unitOfMeasurement.ToStatusString());
+            unitOfMeasurement.Status.ToString());
     }
     public static UnitOfMeasurementDetailsResponse ToUnitOfMeasurmentDetailsResponse(UnitOfMeasurement unitOfMeasurement)
     {
@@ -26,7 +26,7 @@ public static class UnitOfMeasurementMapper
             unitOfMeasurement.Name,
             unitOfMeasurement.Symbol,
             unitOfMeasurement.Description,
-            unitOfMeasurement.ToStatusString(),
+            unitOfMeasurement.Status.ToString(),
             ProductMapper.ToProductsSummaryResponse(unitOfMeasurement.Products),
             unitOfMeasurement.CreatedAt,
             unitOfMeasurement.CreatedById,

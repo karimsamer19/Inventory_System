@@ -13,7 +13,7 @@ public static class BrandMapper
     }
     public static BrandResponse ToBrandResponse(Brand brand)
     {
-        return new(brand.Id, brand.Name, brand.Description, brand.ToStatusString());
+        return new(brand.Id, brand.Name, brand.Description, brand.Status.ToString());
     }
     public static BrandDetailsResponse ToBrandDetailsResponse(Brand brand)
     {
@@ -27,7 +27,7 @@ public static class BrandMapper
             brand.CreatedBy,
             brand.CreatedAt,
             brand.CreatedBy,
-            brand.ToStatusString()
+            brand.Status.ToString()
         );
     }
 

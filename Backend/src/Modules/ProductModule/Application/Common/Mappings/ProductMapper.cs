@@ -11,7 +11,7 @@ public static class ProductMapper
             product.Id,
             product.Name,
             product.SKU,
-            product.ToStatusString()
+            product.Status.ToString()
         );
     }
     public static ICollection<ProductSummaryResponse> ToProductsSummaryResponse(ICollection<Product> products)

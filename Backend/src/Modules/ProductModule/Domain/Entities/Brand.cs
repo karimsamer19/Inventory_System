@@ -80,17 +80,6 @@ public class Brand
         Touch(updatedById);
     }
 
-    public string ToStatusString()
-    {
-        return Status switch
-        {
-            BrandStatus.Active => "Active",
-            BrandStatus.Inactive => "Inactive",
-
-            _ => throw BrandErrors.InvalidStatusNotFound(),
-        };
-    }
-
     public bool IsActive() => Status == BrandStatus.Active;
     public bool IsInactive() => Status == BrandStatus.Inactive;
     private static void EnsureValidUpdater(Guid updatedById)

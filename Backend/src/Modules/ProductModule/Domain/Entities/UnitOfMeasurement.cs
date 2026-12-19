@@ -103,16 +103,6 @@ public class UnitOfMeasurement
         Status = UnitOfMeasurementStatus.Inactive;
         Touch(updatedById);
     }
-    public string ToStatusString()
-    {
-        return Status switch
-        {
-            UnitOfMeasurementStatus.Active => "Active",
-            UnitOfMeasurementStatus.Inactive => "Inactive",
-
-            _ => throw UnitOfMeasurementErrors.InvalidStatusNotFound(),
-        };
-    }
 
     private static void EnsureValidUpdater(Guid updatedById)
     {

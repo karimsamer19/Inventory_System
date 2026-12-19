@@ -14,11 +14,16 @@ public class GetCategoryByTitleHandler(ICategoryRepository categoryRepository)
         GetCategoryByTitleQuery request,
         CancellationToken cancellationToken)
     {
+        // Find Category
         Category? category = await categoryRepository.FindCategoryByTitle(request.Title, cancellationToken);
 
         if (category == null)
             return Result.NotFound($"Category with Title: {request.Title} is not found.");
 
-        return Result.Success(CategoryMapper.ToCategoryDetailsResponse(category));
+        // Map To Details Dto
+        CategoryDetailsResponse dto = CategoryMapper.ToCategoryDetailsResponse(category);
+
+        // Return Result
+        return Result.Success(dto);
     }
 }

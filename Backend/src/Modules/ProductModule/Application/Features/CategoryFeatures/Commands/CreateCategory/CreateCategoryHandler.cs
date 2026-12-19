@@ -17,11 +17,19 @@ public class CreateCategoryHandler(
         CreateCategoryCommand request,
         CancellationToken cancellationToken)
     {
+        // Create Category
         Category category = CategoryMapper.ToCategory(request.CreatedById, request.Dto);
 
+        // Add To Database
         await categoryCommandRepository.AddAsync(category, cancellationToken);
+
+        // Save Changes
         await commitChanges.SaveChangesAsync(cancellationToken);
 
-        return Result.Success(CategoryMapper.ToCategoryResponse(category));
+        // Create Response Dto
+        CategoryResponse response = CategoryMapper.ToCategoryResponse(category);
+
+        // Return Result
+        return Result.Success(response);
     }
 }

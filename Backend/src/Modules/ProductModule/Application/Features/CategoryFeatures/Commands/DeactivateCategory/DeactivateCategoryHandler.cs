@@ -16,16 +16,20 @@ public class DeactivateCategoryHandler(
         DeactivateCategoryCommand request,
         CancellationToken cancellationToken)
     {
+        // Find Category
         Category? category = await categoryRepository.FindCategoryById(request.CategoryId, cancellationToken);
 
         if (category == null)
             return Result.NotFound($"Category with id {request.CategoryId} is not found");
 
+        // Check if Category is Inactive
         if (category.Status == CategoryStatus.Inactive)
             return Result.Success();
 
+        // Deactivate Category
         category.Deactivate(request.UpdatedById);
 
+        // Save Changes
         await commitChanges.SaveChangesAsync(cancellationToken);
         return Result.Success();
     }

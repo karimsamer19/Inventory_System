@@ -17,16 +17,20 @@ public class RemoveCategoryHandler(
         RemoveCategoryCommand request,
         CancellationToken cancellationToken)
     {
+        // Find Category
         Category? category = await categoryRepository.FindCategoryById(request.CategoryId, cancellationToken);
 
         if (category == null)
             return Result.NotFound($"Category with id {request.CategoryId} is not found");
 
+        // Check if Category is Active
         if (category.Status == CategoryStatus.Active)
             return Result.Conflict("Category is Active", "You cannot remove active category");
 
+        // Remove From Database
         categoryCommandRepository.Remove(category);
 
+        // Save Changes
         await commitChanges.SaveChangesAsync(cancellationToken);
 
         return Result.Success();

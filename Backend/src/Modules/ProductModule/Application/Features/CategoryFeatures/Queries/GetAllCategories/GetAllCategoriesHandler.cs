@@ -14,8 +14,13 @@ public class GetAllCategoriesHandler(ICategoryRepository categoryRepository)
         GetAllCategoriesQuery request,
         CancellationToken cancellationToken)
     {
+        // Fetch All Categories
         ICollection<Category> categories = await categoryRepository.CategoriesAsync(cancellationToken);
+
+        // Map To Response Dtos
         ICollection<CategoryResponse> dtos = CategoryMapper.ToCategoriesResponse(categories);
+
+        // Return Result
         return Result.Success(dtos);
     }
 }

@@ -102,10 +102,9 @@ public class Product
     {
         EnsureCanModify(updatedById);
 
-        sku = sku?.Trim()!;
         if (!ProductValidator.IsSkuValid(sku)) throw ProductErrors.InvalidSku();
 
-        SKU = sku;
+        SKU = sku.Trim();
         Touch(updatedById);
     }
 
@@ -113,10 +112,9 @@ public class Product
     {
         EnsureCanModify(updatedById);
 
-        barcode = barcode?.Trim();
         if (!ProductValidator.IsBarcodeValid(barcode)) throw ProductErrors.InvalidBarcode();
 
-        Barcode = barcode;
+        Barcode = barcode?.Trim();
         Touch(updatedById);
     }
 

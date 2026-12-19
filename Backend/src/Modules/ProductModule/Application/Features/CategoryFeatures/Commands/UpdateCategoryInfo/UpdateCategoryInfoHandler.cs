@@ -20,15 +20,22 @@ public class UpdateCategoryInfoHandler(
     {
         UpdateCategoryInfoRequest dto = request.Dto;
 
+        // Find Category
         Category? category = await categoryRepository.FindCategoryById(request.CategoryId, cancellationToken);
 
         if (category == null)
             return Result.NotFound($"Category with Id: {request.CategoryId} is not found");
 
+        // Update Info
         category.UpdateDetails(dto.Title, dto.Description, request.UpdatedById);
 
+        // Save Changes
         await commitChanges.SaveChangesAsync(cancellationToken);
 
-        return Result.Success(CategoryMapper.ToCategoryResponse(category));
+        // Generate Response Dto
+        CategoryResponse responseDto = CategoryMapper.ToCategoryResponse(category);
+
+        // Return Result
+        return Result.Success(responseDto);
     }
 }

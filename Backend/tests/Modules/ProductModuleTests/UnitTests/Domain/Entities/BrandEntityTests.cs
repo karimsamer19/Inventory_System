@@ -21,7 +21,7 @@ public class BrandEntityTests
         Assert.AreEqual(ValidName, brand.Name);
         Assert.AreEqual(ValidDescription, brand.Description);
         Assert.AreEqual(ValidLogoUrl, brand.LogoUrl);
-        Assert.AreEqual(ValidCreatorId, brand.CreatedById);
+        Assert.AreEqual(ValidCreatorId, brand.CreatedBy);
         Assert.AreEqual(BrandStatus.Inactive, brand.Status);
         Assert.IsNull(brand.UpdatedAt);
         Assert.IsNull(brand.UpdatedById);

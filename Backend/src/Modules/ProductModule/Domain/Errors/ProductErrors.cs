@@ -44,4 +44,6 @@ public static class ProductErrors
 
     public static DomainException ProductArchived() =>
         new("Archived products cannot be modified.");
+    public static DomainException InvalidStatusNotFound() =>
+        new("The status is not Found.");
 }

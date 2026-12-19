@@ -11,9 +11,9 @@ namespace ProductModule.Application.Features.UnitOfMeasurementFeatures.Commands.
 public class CreateUnitOfMeasurementHandler(
     IUnitOfMeasurementCommandRepository unitOfMeasurementCommandRepository, IUnitOfMeasurementRepository unitOfMeasurementRepository,
     ICommitChanges commitChanges) :
-    IRequestHandler<CreateUnitOfMeasurementCommand, Result<UnitOfMeasurementResponseDTO>>
+    IRequestHandler<CreateUnitOfMeasurementCommand, Result<UnitOfMeasurementResponse>>
 {
-    public async ValueTask<Result<UnitOfMeasurementResponseDTO>> Handle(
+    public async ValueTask<Result<UnitOfMeasurementResponse>> Handle(
         CreateUnitOfMeasurementCommand request, CancellationToken cancellationToken)
     {
         var dto = request.Dto;
@@ -31,7 +31,7 @@ public class CreateUnitOfMeasurementHandler(
 
         // Save Changes & Return Changes
         await commitChanges.SaveChangesAsync(cancellationToken);
-        var responseDto = UnitOfMeasurementMapper.ToUnitOfMeasurmentResponseDTOs(unit);
+        var responseDto = UnitOfMeasurementMapper.ToUnitOfMeasurmentResponse(unit);
         return Result.Created(responseDto);
     }
 }

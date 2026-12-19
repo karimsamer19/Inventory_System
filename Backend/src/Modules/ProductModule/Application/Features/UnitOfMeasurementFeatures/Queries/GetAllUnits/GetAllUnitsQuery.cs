@@ -4,4 +4,4 @@ using ProductModule.Application.DTOs.UnitOfMeasurementDTOs.Responses;
 namespace ProductModule.Application.Features.UnitOfMeasurementFeatures.Queries.GetAllUnits;
 
 public sealed record GetAllUnitsQuery
-    : IRequest<IReadOnlyCollection<UnitOfMeasurementResponseDTO>>;
+    : IRequest<IReadOnlyCollection<UnitOfMeasurementResponse>>;

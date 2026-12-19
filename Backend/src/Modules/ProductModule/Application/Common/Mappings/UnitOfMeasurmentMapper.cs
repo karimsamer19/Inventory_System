@@ -6,11 +6,11 @@ namespace ProductModule.Application.Common.Mappings;
 
 public static class UnitOfMeasurementMapper
 {
-    public static UnitOfMeasurement ToUnitOfMeasurement(Guid CreatedById, CreateUnitOfMeasurementRequestDTO dto)
+    public static UnitOfMeasurement ToUnitOfMeasurement(Guid CreatedById, CreateUnitOfMeasurementRequest dto)
     {
         return new(dto.Name, dto.Symbol, dto.Description, CreatedById);
     }
-    public static UnitOfMeasurementResponseDTO ToUnitOfMeasurmentResponseDTOs(UnitOfMeasurement unitOfMeasurement)
+    public static UnitOfMeasurementResponse ToUnitOfMeasurmentResponse(UnitOfMeasurement unitOfMeasurement)
     {
         return new(
             unitOfMeasurement.Id,
@@ -19,7 +19,7 @@ public static class UnitOfMeasurementMapper
             unitOfMeasurement.Description,
             unitOfMeasurement.ToStatusString());
     }
-    public static UnitOfMeasurementDetailsResponseDTO ToUnitOfMeasurmentDetailsResponseDTOs(UnitOfMeasurement unitOfMeasurement)
+    public static UnitOfMeasurementDetailsResponse ToUnitOfMeasurmentDetailsResponse(UnitOfMeasurement unitOfMeasurement)
     {
         return new(
             unitOfMeasurement.Id,
@@ -27,23 +27,23 @@ public static class UnitOfMeasurementMapper
             unitOfMeasurement.Symbol,
             unitOfMeasurement.Description,
             unitOfMeasurement.ToStatusString(),
-            unitOfMeasurement.Products,
+            ProductMapper.ToProductsSummaryResponse(unitOfMeasurement.Products),
             unitOfMeasurement.CreatedAt,
             unitOfMeasurement.CreatedById,
             unitOfMeasurement.UpdatedAt,
             unitOfMeasurement.UpdatedById
             );
     }
-    public static IReadOnlyCollection<UnitOfMeasurementResponseDTO> ToUnitOfMeasurmentResponseDTOs(
+    public static IReadOnlyCollection<UnitOfMeasurementResponse> ToUnitOfMeasurmentResponseDTOs(
         ICollection<UnitOfMeasurement> unitsOfMeasurement)
     {
-        ICollection<UnitOfMeasurementResponseDTO> result = [];
+        ICollection<UnitOfMeasurementResponse> result = [];
         foreach (UnitOfMeasurement unitOfMeasurement in unitsOfMeasurement)
         {
-            UnitOfMeasurementResponseDTO dto = ToUnitOfMeasurmentResponseDTOs(unitOfMeasurement);
+            UnitOfMeasurementResponse dto = ToUnitOfMeasurmentResponse(unitOfMeasurement);
             result.Add(dto);
         }
 
-        return result.ToList();
+        return [.. result];
     }
 }

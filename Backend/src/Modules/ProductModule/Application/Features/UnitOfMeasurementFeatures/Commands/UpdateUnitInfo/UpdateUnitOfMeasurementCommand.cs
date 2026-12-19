@@ -5,5 +5,5 @@ using ProductModule.Application.DTOs.UnitOfMeasurementDTOs.Responses;
 
 namespace ProductModule.Application.Features.UnitOfMeasurementFeatures.Commands.UpdateUnitInfo;
 
-public record UpdateUnitOfMeasurementCommand(Guid UpdatedById, Guid UnitId, UpdateUnitOfMeasurementRequestDTO DTO) :
-    IRequest<Result<UnitOfMeasurementResponseDTO>>;
+public record UpdateUnitOfMeasurementCommand(Guid UpdatedById, Guid UnitId, UpdateUnitOfMeasurementRequest DTO) :
+    IRequest<Result<UnitOfMeasurementResponse>>;

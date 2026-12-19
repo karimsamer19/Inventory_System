@@ -20,4 +20,6 @@ public static class BrandErrors
 
     public static DomainException InvalidStatusTransition()
         => new("The brand is already in the requested status.");
+    public static DomainException InvalidStatusNotFound()
+        => new("The status is not Found.");
 }

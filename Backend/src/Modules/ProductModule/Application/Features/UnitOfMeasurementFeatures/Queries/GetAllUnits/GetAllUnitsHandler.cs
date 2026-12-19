@@ -7,9 +7,9 @@ using ProductModule.Domain.Entities;
 namespace ProductModule.Application.Features.UnitOfMeasurementFeatures.Queries.GetAllUnits;
 
 public sealed class GetAllUnitsHandler(IUnitOfMeasurementRepository unitOfMeasurementRepository) :
-    IRequestHandler<GetAllUnitsQuery, IReadOnlyCollection<UnitOfMeasurementResponseDTO>>
+    IRequestHandler<GetAllUnitsQuery, IReadOnlyCollection<UnitOfMeasurementResponse>>
 {
-    public async ValueTask<IReadOnlyCollection<UnitOfMeasurementResponseDTO>> Handle
+    public async ValueTask<IReadOnlyCollection<UnitOfMeasurementResponse>> Handle
         (GetAllUnitsQuery request, CancellationToken cancellationToken = default)
     {
         ICollection<UnitOfMeasurement> units = await unitOfMeasurementRepository.UnitsOfMeasurement(cancellationToken);

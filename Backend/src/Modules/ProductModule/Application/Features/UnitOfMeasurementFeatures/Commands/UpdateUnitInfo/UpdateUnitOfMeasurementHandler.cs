@@ -11,9 +11,9 @@ namespace ProductModule.Application.Features.UnitOfMeasurementFeatures.Commands.
 public class UpdateUnitOfMeasurementHandler(
     IUnitOfMeasurementRepository unitOfMeasurementRepository,
     ICommitChanges commitChanges) :
-    IRequestHandler<UpdateUnitOfMeasurementCommand, Result<UnitOfMeasurementResponseDTO>>
+    IRequestHandler<UpdateUnitOfMeasurementCommand, Result<UnitOfMeasurementResponse>>
 {
-    public async ValueTask<Result<UnitOfMeasurementResponseDTO>> Handle(UpdateUnitOfMeasurementCommand request, CancellationToken cancellationToken = default)
+    public async ValueTask<Result<UnitOfMeasurementResponse>> Handle(UpdateUnitOfMeasurementCommand request, CancellationToken cancellationToken = default)
     {
         // Find User
         UnitOfMeasurement? unit = await unitOfMeasurementRepository.FindByIdAsync(request.UnitId, cancellationToken);
@@ -28,7 +28,7 @@ public class UpdateUnitOfMeasurementHandler(
         // Save Changes 
         await commitChanges.SaveChangesAsync(cancellationToken);
 
-        UnitOfMeasurementResponseDTO responseDto = UnitOfMeasurementMapper.ToUnitOfMeasurmentResponseDTOs(unit);
+        UnitOfMeasurementResponse responseDto = UnitOfMeasurementMapper.ToUnitOfMeasurmentResponse(unit);
         return Result.Success(responseDto);
     }
 }

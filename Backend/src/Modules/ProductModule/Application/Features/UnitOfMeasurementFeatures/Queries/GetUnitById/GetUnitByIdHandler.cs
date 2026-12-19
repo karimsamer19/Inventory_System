@@ -8,16 +8,16 @@ using ProductModule.Domain.Entities;
 namespace ProductModule.Application.Features.UnitOfMeasurementFeatures.Queries.GetUnitById;
 
 public class GetUnitByIdHandler(IUnitOfMeasurementRepository unitOfMeasurementRepository) : IRequestHandler<
-    GetUnitByIdQuery, Result<UnitOfMeasurementDetailsResponseDTO>>
+    GetUnitByIdQuery, Result<UnitOfMeasurementDetailsResponse>>
 {
-    public async ValueTask<Result<UnitOfMeasurementDetailsResponseDTO>> Handle(
+    public async ValueTask<Result<UnitOfMeasurementDetailsResponse>> Handle(
         GetUnitByIdQuery query, CancellationToken cancellationToken = default)
     {
         UnitOfMeasurement? unit = await unitOfMeasurementRepository.FindByIdAsync(query.Id, cancellationToken);
 
         if (unit == null) return Result.NotFound("Unit Not Found");
 
-        UnitOfMeasurementDetailsResponseDTO dto = UnitOfMeasurementMapper.ToUnitOfMeasurmentDetailsResponseDTOs(unit);
+        UnitOfMeasurementDetailsResponse dto = UnitOfMeasurementMapper.ToUnitOfMeasurmentDetailsResponse(unit);
         return Result.Success(dto);
     }
 }

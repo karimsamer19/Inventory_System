@@ -183,6 +183,19 @@ public class Product
         Touch(updatedById);
     }
 
+    public string ToStatusString()
+    {
+        return Status switch
+        {
+            ProductStatus.Draft => "Draft",
+            ProductStatus.Active => "Active",
+            ProductStatus.Inactive => "Inactive",
+            ProductStatus.Archived => "Archived",
+
+            _ => throw ProductErrors.InvalidStatusNotFound(),
+        };
+    }
+
     private void EnsureCanModify(Guid updatedById)
     {
         if (updatedById == Guid.Empty) throw ProductErrors.InvalidUpdatedBy();

@@ -22,4 +22,12 @@ public static class BrandErrors
         => new("The brand is already in the requested status.");
     public static DomainException InvalidStatusNotFound()
         => new("The status is not Found.");
+
+    public static DomainException InvalidProduct() =>
+        new("The product is invalid.");
+    public static DomainException ProductAlreadyExists() =>
+        new("The product already exists.");
+
+    public static DomainException ProductNotFound() =>
+    new("The product was not found.");
 }

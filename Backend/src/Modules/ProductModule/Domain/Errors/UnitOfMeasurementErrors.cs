@@ -21,4 +21,12 @@ public static class UnitOfMeasurementErrors
         => new("The unit of measurement is already in the requested status.");
     public static DomainException InvalidStatusNotFound()
         => new("The Unit of Measurement not Found.");
+
+    public static DomainException InvalidProduct() =>
+        new("The product is invalid.");
+    public static DomainException ProductAlreadyExists() =>
+        new("The product already exists.");
+
+    public static DomainException ProductNotFound() =>
+    new("The product was not found.");
 }

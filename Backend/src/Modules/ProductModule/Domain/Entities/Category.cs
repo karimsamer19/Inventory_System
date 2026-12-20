@@ -48,6 +48,8 @@ public class Category
 
         Status = CategoryStatus.Inactive;
     }
+    
+    // Category Data Methods
     public void UpdateDetails(string title, string? description, Guid updatedById)
     {
         EnsureValidUpdater(updatedById);
@@ -60,6 +62,7 @@ public class Category
         Touch(updatedById);
     }
 
+    // Status Methods
     public void Activate(Guid updatedById)
     {
         EnsureValidUpdater(updatedById);
@@ -68,21 +71,48 @@ public class Category
         Status = CategoryStatus.Active;
         Touch(updatedById);
     }
-
     public void Deactivate(Guid updatedById)
     {
         EnsureValidUpdater(updatedById);
-        if (Status == CategoryStatus.Inactive) throw CategoryErrors.InvalidStatusTransition();
+        if (Status == CategoryStatus.Inactive)
+            throw CategoryErrors.InvalidStatusTransition();
 
         Status = CategoryStatus.Inactive;
         Touch(updatedById);
     }
 
+    // Product Methods
+    public void AddProduct(Product product, Guid updateBy)
+    {
+        EnsureValidUpdater(updateBy);
+
+        if (!CategoryValidator.IsProductValid(product))
+            throw CategoryErrors.InvalidProduct();
+
+        if (CategoryValidator.IsProductExists(Products, product.Id))
+            throw CategoryErrors.ProductAlreadyExists();
+
+        Products.Add(product);
+        Touch(updateBy);
+    }
+    public void RemoveProduct(Product product, Guid updateBy)
+    {
+        EnsureValidUpdater(updateBy);
+        if (!CategoryValidator.IsProductValid(product))
+            throw CategoryErrors.InvalidProduct();
+
+        if (!CategoryValidator.IsProductExists(Products, product.Id))
+            throw CategoryErrors.ProductNotFound();
+
+        Products.Add(product);
+        Touch(updateBy);
+    }
+
+    // Private Methods
     private static void EnsureValidUpdater(Guid updatedById)
     {
         if (updatedById == Guid.Empty) throw CategoryErrors.InvalidUpdatedBy();
     }
-
     private void Touch(Guid updatedById)
     {
         UpdatedById = updatedById;

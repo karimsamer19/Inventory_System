@@ -48,6 +48,8 @@ public class Brand
 
         Status = BrandStatus.Inactive;
     }
+
+    // Info Methods
     public void UpdateDetails(string name, string? description, string? logoUrl, Guid updatedBy)
     {
         EnsureValidUpdater(updatedBy);
@@ -61,7 +63,7 @@ public class Brand
         LogoUrl = string.IsNullOrWhiteSpace(logoUrl) ? null : logoUrl.Trim();
         Touch(updatedBy);
     }
-
+    // Status Methods
     public void Activate(Guid updatedById)
     {
         EnsureValidUpdater(updatedById);
@@ -82,6 +84,33 @@ public class Brand
 
     public bool IsActive() => Status == BrandStatus.Active;
     public bool IsInactive() => Status == BrandStatus.Inactive;
+
+    // Product Methods
+    public void AddProduct(Product product, Guid updateBy)
+    {
+        EnsureValidUpdater(updateBy);
+
+        if (!CategoryValidator.IsProductValid(product))
+            throw CategoryErrors.InvalidProduct();
+
+        if (CategoryValidator.IsProductExists(Products, product.Id))
+            throw CategoryErrors.ProductAlreadyExists();
+
+        Products.Add(product);
+        Touch(updateBy);
+    }
+    public void RemoveProduct(Product product, Guid updateBy)
+    {
+        EnsureValidUpdater(updateBy);
+        if (!CategoryValidator.IsProductValid(product))
+            throw CategoryErrors.InvalidProduct();
+
+        if (!CategoryValidator.IsProductExists(Products, product.Id))
+            throw CategoryErrors.ProductNotFound();
+
+        Products.Add(product);
+        Touch(updateBy);
+    }
     private static void EnsureValidUpdater(Guid updatedById)
     {
         if (updatedById == Guid.Empty) throw BrandErrors.InvalidUpdatedBy();

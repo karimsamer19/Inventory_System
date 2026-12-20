@@ -181,17 +181,15 @@ public class Product
         Touch(updatedById);
     }
 
+    // Private Methods
     private void EnsureCanModify(Guid updatedById)
     {
         if (updatedById == Guid.Empty) throw ProductErrors.InvalidUpdatedBy();
         if (Status == ProductStatus.Archived) throw ProductErrors.ProductArchived();
     }
-
     private void Touch(Guid updatedById)
     {
         UpdatedById = updatedById;
         UpdatedAt = DateTime.UtcNow;
     }
-
-
 }

@@ -21,4 +21,11 @@ public static class CategoryErrors
 
     public static DomainException InvalidStatusTransition() =>
         new("The category is already in the requested status.");
+    public static DomainException InvalidProduct() =>
+        new("The product is invalid.");
+    public static DomainException ProductAlreadyExists() =>
+        new("The product already exists.");
+
+    public static DomainException ProductNotFound() =>
+    new("The product was not found.");
 }

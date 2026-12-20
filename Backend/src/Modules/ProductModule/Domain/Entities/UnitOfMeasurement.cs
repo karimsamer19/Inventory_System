@@ -51,6 +51,8 @@ public class UnitOfMeasurement
 
         Status = UnitOfMeasurementStatus.Inactive;
     }
+
+    // Info Methods
     public void UpdateDetails(string? name, string? symbol, string? description, Guid updatedById)
     {
         EnsureValidUpdater(updatedById);
@@ -83,7 +85,8 @@ public class UnitOfMeasurement
         }
         Touch(updatedById);
     }
-
+    
+    // Status Methods
     public void Activate(Guid updatedById)
     {
         EnsureValidUpdater(updatedById);
@@ -93,7 +96,6 @@ public class UnitOfMeasurement
         Status = UnitOfMeasurementStatus.Active;
         Touch(updatedById);
     }
-
     public void Deactivate(Guid updatedById)
     {
         EnsureValidUpdater(updatedById);
@@ -104,11 +106,38 @@ public class UnitOfMeasurement
         Touch(updatedById);
     }
 
+    // Product Methods
+    public void AddProduct(Product product, Guid updateBy)
+    {
+        EnsureValidUpdater(updateBy);
+
+        if (!CategoryValidator.IsProductValid(product))
+            throw CategoryErrors.InvalidProduct();
+
+        if (CategoryValidator.IsProductExists(Products, product.Id))
+            throw CategoryErrors.ProductAlreadyExists();
+
+        Products.Add(product);
+        Touch(updateBy);
+    }
+    public void RemoveProduct(Product product, Guid updateBy)
+    {
+        EnsureValidUpdater(updateBy);
+        if (!CategoryValidator.IsProductValid(product))
+            throw CategoryErrors.InvalidProduct();
+
+        if (!CategoryValidator.IsProductExists(Products, product.Id))
+            throw CategoryErrors.ProductNotFound();
+
+        Products.Add(product);
+        Touch(updateBy);
+    }
+
+    // Private Methods
     private static void EnsureValidUpdater(Guid updatedById)
     {
         if (updatedById == Guid.Empty) throw UnitOfMeasurementErrors.InvalidUpdatedBy();
     }
-
     private void Touch(Guid updatedById)
     {
         UpdatedById = updatedById;

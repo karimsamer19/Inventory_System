@@ -1,4 +1,3 @@
-using System;
 using ProductModule.Domain.Entities;
 
 namespace ProductModule.Application.Interfaces.Persistence.Repositories.CategoryRepositories;

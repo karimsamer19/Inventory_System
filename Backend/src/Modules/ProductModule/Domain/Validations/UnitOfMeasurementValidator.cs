@@ -1,3 +1,5 @@
+using ProductModule.Domain.Entities;
+
 namespace ProductModule.Domain.Validations;
 
 public static class UnitOfMeasurementValidator
@@ -30,5 +32,13 @@ public static class UnitOfMeasurementValidator
     public static bool IsCreatedByValid(Guid createdById)
     {
         return createdById != Guid.Empty;
+    }
+    public static bool IsProductValid(Product product)
+    {
+        return product is not null && product.Id > 0 && product.CategoryId > 0;
+    }
+    public static bool IsProductExists(ICollection<Product> products, int productId)
+    {
+        return products.Any(product => product.Id == productId);
     }
 }

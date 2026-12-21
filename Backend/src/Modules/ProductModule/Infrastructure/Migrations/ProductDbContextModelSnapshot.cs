@@ -31,8 +31,9 @@ namespace ProductModule.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid>("CreatedById")
-                        .HasColumnType("uuid");
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.Property<string>("Description")
                         .HasColumnType("text");
@@ -50,8 +51,8 @@ namespace ProductModule.Infrastructure.Migrations
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid?>("UpdatedById")
-                        .HasColumnType("uuid");
+                    b.Property<string>("UpdatedById")
+                        .HasColumnType("text");
 
                     b.HasKey("Id");
 
@@ -69,8 +70,9 @@ namespace ProductModule.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid>("CreatedById")
-                        .HasColumnType("uuid");
+                    b.Property<string>("CreatedById")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.Property<string>("Description")
                         .HasMaxLength(500)
@@ -87,8 +89,8 @@ namespace ProductModule.Infrastructure.Migrations
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid?>("UpdatedById")
-                        .HasColumnType("uuid");
+                    b.Property<string>("UpdatedById")
+                        .HasColumnType("text");
 
                     b.HasKey("Id");
 
@@ -116,8 +118,9 @@ namespace ProductModule.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid>("CreatedById")
-                        .HasColumnType("uuid");
+                    b.Property<string>("CreatedById")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.Property<string>("Description")
                         .HasMaxLength(500)
@@ -142,8 +145,8 @@ namespace ProductModule.Infrastructure.Migrations
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid?>("UpdatedById")
-                        .HasColumnType("uuid");
+                    b.Property<string>("UpdatedById")
+                        .HasColumnType("text");
 
                     b.HasKey("Id");
 
@@ -165,8 +168,9 @@ namespace ProductModule.Infrastructure.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid>("CreatedById")
-                        .HasColumnType("uuid");
+                    b.Property<string>("CreatedById")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.Property<string>("Description")
                         .HasColumnType("text");
@@ -185,8 +189,8 @@ namespace ProductModule.Infrastructure.Migrations
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid?>("UpdatedById")
-                        .HasColumnType("uuid");
+                    b.Property<string>("UpdatedById")
+                        .HasColumnType("text");
 
                     b.HasKey("Id");
 

@@ -1,3 +1,6 @@
+using System.Reflection;
+using api.Authorization;
+
 namespace api.Extensions;
 
 public static class AuthorizationExtensions
@@ -7,17 +10,18 @@ public static class AuthorizationExtensions
     {
         services.AddAuthorization(options =>
         {
-            options.AddPolicy("Users.View", policy =>
-                policy.RequireClaim("permission", "Users.View"));
+            var permissions = typeof(PermissionNames)
+                .GetNestedTypes(BindingFlags.Public)
+                .SelectMany(type => type.GetFields(BindingFlags.Public | BindingFlags.Static))
+                .Where(field => field.IsLiteral && !field.IsInitOnly)
+                .Select(field => field.GetRawConstantValue()?.ToString())
+                .Where(permission => !string.IsNullOrWhiteSpace(permission));
 
-            options.AddPolicy("Users.Create", policy =>
-                policy.RequireClaim("permission", "Users.Create"));
-
-            options.AddPolicy("Users.Update", policy =>
-                policy.RequireClaim("permission", "Users.Update"));
-
-            options.AddPolicy("Users.Delete", policy =>
-                policy.RequireClaim("permission", "Users.Delete"));
+            foreach (var permission in permissions)
+            {
+                options.AddPolicy(permission!, policy =>
+                    policy.RequireClaim("permission", permission!));
+            }
         });
 
         return services;

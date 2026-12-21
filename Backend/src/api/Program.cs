@@ -10,6 +10,7 @@ using WarehouseModule.Infrastructure;
 using UserModule.Application;
 using api.Extensions;
 using ProductModule.Application.Configuration;
+using UserModule.Application.Interfaces.Identity;
 
 // Load environment variables from the .env file
 EnvironmentConfiguration.LoadEnvVariables();
@@ -49,6 +50,10 @@ builder.Services.AddCustomJwtAuth(builder.Configuration);
 // Add Custom Authroization Service
 builder.Services.AddCustomAuthorization();
 
+
+// Add API Services 
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 
 var app = builder.Build();
 

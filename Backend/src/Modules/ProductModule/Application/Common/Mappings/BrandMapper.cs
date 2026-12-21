@@ -7,7 +7,7 @@ namespace ProductModule.Application.Common.Mappings;
 
 public static class BrandMapper
 {
-    public static Brand ToBrand(Guid createdBy, CreateBrandRequest dto)
+    public static Brand ToBrand(string createdBy, CreateBrandRequest dto)
     {
         return new(dto.Name, dto.Description, dto.LogoUrl, createdBy);
     }

@@ -6,6 +6,6 @@ using ProductModule.Application.DTOs.BrandDTOs.Responses;
 namespace ProductModule.Application.Features.BrandFeatures.Commands.UpdateBrandInfo;
 
 public record UpdateBrandInfoCommand(
-    Guid UpdatedBy,
+    string UpdatedBy,
     Guid BrandId,
     UpdateBrandInfoRequest Dto) : IRequest<Result<BrandResponse>>;

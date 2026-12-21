@@ -7,5 +7,5 @@ namespace ProductModule.Application.Features.ProductFeatures.Commands.ChangeProd
 public record ChangeProductBarcodeCommand(
     int ProductId,
     string? Barcode,
-    Guid UpdatedById
+    string UpdatedById
 ) : IRequest<Result<ProductResponse>>;

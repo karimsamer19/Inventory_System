@@ -8,8 +8,8 @@ public record CategoryDetailsResponse(
     string? Description,
     ICollection<ProductSummaryResponse> Products,
     DateTime CreatedAt,
-    Guid CreatedById,
+    string CreatedById,
     DateTime? UpdatedAt,
-    Guid? UpdatedById,
+    string? UpdatedById,
     string Status
 );

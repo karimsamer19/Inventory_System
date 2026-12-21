@@ -7,6 +7,6 @@ namespace ProductModule.Application.Features.ProductFeatures.Commands.UpdateProd
 
 public record UpdateProductInfoCommand(
     int ProductId,
-    Guid UpdatedById,
+    string UpdatedById,
     UpdateProductInfoRequest Dto
 ) : IRequest<Result<ProductResponse>>;

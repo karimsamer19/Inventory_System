@@ -95,7 +95,7 @@ public class UnitOfMeasurementEntityTests
     [TestMethod]
     public void Constructor_ShouldThrow_WhenCreatorIdIsEmpty()
     {
-        Assert.Throws<DomainException>(() => CreateUnit(createdById: Guid.Empty));
+        Assert.Throws<DomainException>(() => CreateUnit(createdById: string.Empty));
     }
 
     // -----------------------------------------
@@ -136,7 +136,7 @@ public class UnitOfMeasurementEntityTests
         var unit = CreateUnit();
 
         Assert.Throws<DomainException>(() =>
-            unit.UpdateDetails("Gram", "g", null, Guid.Empty));
+            unit.UpdateDetails("Gram", "g", null, string.Empty));
     }
 
     // -----------------------------------------

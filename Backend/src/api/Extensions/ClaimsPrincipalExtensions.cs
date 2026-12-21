@@ -4,13 +4,8 @@ namespace api.Extensions;
 
 public static class ClaimsPrincipalExtensions
 {
-    public static Guid GetCurrentUserId(this ClaimsPrincipal user)
+    public static string? GetCurrentUserId(this ClaimsPrincipal user)
     {
-        string? claimValue = user.FindFirstValue(ClaimTypes.NameIdentifier);
-
-        if (!Guid.TryParse(claimValue, out Guid userId))
-            return Guid.Empty;
-
-        return userId;
+        return user.FindFirstValue(ClaimTypes.NameIdentifier);
     }
 }

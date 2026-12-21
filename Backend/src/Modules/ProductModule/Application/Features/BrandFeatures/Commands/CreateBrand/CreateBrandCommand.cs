@@ -5,4 +5,4 @@ using ProductModule.Application.DTOs.BrandDTOs.Responses;
 
 namespace ProductModule.Application.Features.BrandFeatures.Commands.CreateBrand;
 
-public record CreateBrandCommand(Guid CreatedBy, CreateBrandRequest Dto) : IRequest<Result<BrandResponse>>;
+public record CreateBrandCommand(string CreatedBy, CreateBrandRequest Dto) : IRequest<Result<BrandResponse>>;

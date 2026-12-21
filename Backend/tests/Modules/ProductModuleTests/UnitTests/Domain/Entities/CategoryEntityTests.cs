@@ -85,7 +85,7 @@ public class CategoryEntityTests
     [TestMethod]
     public void Constructor_ShouldThrow_WhenCreatorIdIsEmpty()
     {
-        Assert.Throws<DomainException>(() => CreateCategory(createdById: Guid.Empty));
+        Assert.Throws<DomainException>(() => CreateCategory(createdById: string.Empty));
     }
 
     // -----------------------------------------
@@ -124,7 +124,7 @@ public class CategoryEntityTests
         var category = CreateCategory();
 
         Assert.Throws<DomainException>(() =>
-            category.UpdateDetails("Laptops", null, Guid.Empty));
+            category.UpdateDetails("Laptops", null, string.Empty));
     }
 
     // -----------------------------------------
@@ -172,7 +172,7 @@ public class CategoryEntityTests
     {
         var category = CreateCategory();
 
-        Assert.Throws<DomainException>(() => category.Activate(Guid.Empty));
+        Assert.Throws<DomainException>(() => category.Activate(string.Empty));
         Assert.AreEqual(CategoryStatus.Inactive, category.Status);
     }
 }

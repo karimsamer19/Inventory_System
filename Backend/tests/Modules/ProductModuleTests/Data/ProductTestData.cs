@@ -4,8 +4,8 @@ namespace ProductModuleTests.Data;
 
 public static class ProductTestData
 {
-    public static readonly Guid ValidCreatorId = Guid.NewGuid();
-    public static readonly Guid ValidUpdaterId = Guid.NewGuid();
+    public static readonly string ValidCreatorId = Guid.NewGuid().ToString();
+    public static readonly string ValidUpdaterId = Guid.NewGuid().ToString();
     public static readonly Guid ValidBrandId = Guid.NewGuid();
     public static readonly Guid ValidUnitId = Guid.NewGuid();
 
@@ -22,7 +22,7 @@ public static class ProductTestData
         string? barcode = ValidBarcode,
         Guid? brandId = null,
         int categoryId = ValidCategoryId,
-        Guid? createdById = null,
+        string? createdById = null,
         Guid? unitId = null)
     {
         return new Product(

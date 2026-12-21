@@ -5,4 +5,4 @@ using ProductModule.Application.DTOs.CategoryDTOs.Responses;
 
 namespace ProductModule.Application.Features.CategoryFeatures.Commands.CreateCategory;
 
-public record CreateCategoryCommand(Guid CreatedById, CreateCategoryRequest Dto) : IRequest<Result<CategoryResponse>>;
+public record CreateCategoryCommand(string CreatedById, CreateCategoryRequest Dto) : IRequest<Result<CategoryResponse>>;

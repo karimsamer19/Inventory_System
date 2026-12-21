@@ -9,8 +9,8 @@ public record BrandDetailsResponse(
     string? LogoUrl,
     ICollection<ProductSummaryResponse> Products,
     DateTime CreatedAt,
-    Guid CreatedBy,
+    string CreatedBy,
     DateTime? UpdatedAt,
-    Guid? UpdatedBy,
+    string? UpdatedBy,
     string Status
 );

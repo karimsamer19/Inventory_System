@@ -17,13 +17,13 @@ public class Brand
     // Audit Properties
     public DateTime CreatedAt { get; private set; }
     public DateTime? UpdatedAt { get; private set; }
-    public Guid CreatedBy { get; private set; }
-    public Guid? UpdatedById { get; private set; }
+    public string CreatedBy { get; private set; } = null!;
+    public string? UpdatedById { get; private set; }
     public BrandStatus Status { get; private set; }
 
     protected Brand() { }
 
-    public Brand(string name, string? description, string? logoUrl, Guid createdBy)
+    public Brand(string name, string? description, string? logoUrl, string createdBy)
     {
         if (!BrandValidator.IsNameValid(name))
             throw BrandErrors.InvalidName();
@@ -50,7 +50,7 @@ public class Brand
     }
 
     // Info Methods
-    public void UpdateDetails(string name, string? description, string? logoUrl, Guid updatedBy)
+    public void UpdateDetails(string name, string? description, string? logoUrl, string updatedBy)
     {
         EnsureValidUpdater(updatedBy);
 
@@ -64,7 +64,7 @@ public class Brand
         Touch(updatedBy);
     }
     // Status Methods
-    public void Activate(Guid updatedById)
+    public void Activate(string updatedById)
     {
         EnsureValidUpdater(updatedById);
         if (Status == BrandStatus.Active) throw BrandErrors.InvalidStatusTransition();
@@ -73,7 +73,7 @@ public class Brand
         Touch(updatedById);
     }
 
-    public void Deactivate(Guid updatedById)
+    public void Deactivate(string updatedById)
     {
         EnsureValidUpdater(updatedById);
         if (Status == BrandStatus.Inactive) throw BrandErrors.InvalidStatusTransition();
@@ -86,7 +86,7 @@ public class Brand
     public bool IsInactive() => Status == BrandStatus.Inactive;
 
     // Product Methods
-    public void AddProduct(Product product, Guid updateBy)
+    public void AddProduct(Product product, string updateBy)
     {
         EnsureValidUpdater(updateBy);
 
@@ -99,7 +99,7 @@ public class Brand
         Products.Add(product);
         Touch(updateBy);
     }
-    public void RemoveProduct(Product product, Guid updateBy)
+    public void RemoveProduct(Product product, string updateBy)
     {
         EnsureValidUpdater(updateBy);
         if (!CategoryValidator.IsProductValid(product))
@@ -111,12 +111,12 @@ public class Brand
         Products.Add(product);
         Touch(updateBy);
     }
-    private static void EnsureValidUpdater(Guid updatedById)
+    private static void EnsureValidUpdater(string updatedById)
     {
-        if (updatedById == Guid.Empty) throw BrandErrors.InvalidUpdatedBy();
+        if (string.IsNullOrWhiteSpace(updatedById)) throw BrandErrors.InvalidUpdatedBy();
     }
 
-    private void Touch(Guid updatedById)
+    private void Touch(string updatedById)
     {
         UpdatedById = updatedById;
         UpdatedAt = DateTime.UtcNow;

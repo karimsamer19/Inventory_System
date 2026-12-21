@@ -4,8 +4,8 @@ namespace ProductModuleTests.Data;
 
 public static class UnitOfMeasurementTestData
 {
-    public static readonly Guid ValidCreatorId = Guid.NewGuid();
-    public static readonly Guid ValidUpdaterId = Guid.NewGuid();
+    public static readonly string ValidCreatorId = Guid.NewGuid().ToString();
+    public static readonly string ValidUpdaterId = Guid.NewGuid().ToString();
 
     public const string ValidName = "Kilogram";
     public const string ValidSymbol = "kg";
@@ -15,7 +15,7 @@ public static class UnitOfMeasurementTestData
         string name = ValidName,
         string symbol = ValidSymbol,
         string? description = ValidDescription,
-        Guid? createdById = null)
+        string? createdById = null)
     {
         return new UnitOfMeasurement(name, symbol, description, createdById ?? ValidCreatorId);
     }

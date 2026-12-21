@@ -21,12 +21,12 @@ public class UnitOfMeasurement
     // Audit Properties
     public DateTime CreatedAt { get; private set; }
     public DateTime? UpdatedAt { get; private set; }
-    public Guid CreatedById { get; private set; }
-    public Guid? UpdatedById { get; private set; }
+    public string CreatedById { get; private set; } = null!;
+    public string? UpdatedById { get; private set; }
 
     protected UnitOfMeasurement() { }
 
-    public UnitOfMeasurement(string name, string symbol, string? description, Guid createdById)
+    public UnitOfMeasurement(string name, string symbol, string? description, string createdById)
     {
         if (string.IsNullOrWhiteSpace(name) || !UnitOfMeasurementValidator.IsNameValid(name))
             throw UnitOfMeasurementErrors.InvalidName();
@@ -53,7 +53,7 @@ public class UnitOfMeasurement
     }
 
     // Info Methods
-    public void UpdateDetails(string? name, string? symbol, string? description, Guid updatedById)
+    public void UpdateDetails(string? name, string? symbol, string? description, string updatedById)
     {
         EnsureValidUpdater(updatedById);
         if (
@@ -87,7 +87,7 @@ public class UnitOfMeasurement
     }
     
     // Status Methods
-    public void Activate(Guid updatedById)
+    public void Activate(string updatedById)
     {
         EnsureValidUpdater(updatedById);
         if (Status == UnitOfMeasurementStatus.Active)
@@ -96,7 +96,7 @@ public class UnitOfMeasurement
         Status = UnitOfMeasurementStatus.Active;
         Touch(updatedById);
     }
-    public void Deactivate(Guid updatedById)
+    public void Deactivate(string updatedById)
     {
         EnsureValidUpdater(updatedById);
         if (Status == UnitOfMeasurementStatus.Inactive)
@@ -107,7 +107,7 @@ public class UnitOfMeasurement
     }
 
     // Product Methods
-    public void AddProduct(Product product, Guid updateBy)
+    public void AddProduct(Product product, string updateBy)
     {
         EnsureValidUpdater(updateBy);
 
@@ -120,7 +120,7 @@ public class UnitOfMeasurement
         Products.Add(product);
         Touch(updateBy);
     }
-    public void RemoveProduct(Product product, Guid updateBy)
+    public void RemoveProduct(Product product, string updateBy)
     {
         EnsureValidUpdater(updateBy);
         if (!CategoryValidator.IsProductValid(product))
@@ -134,11 +134,11 @@ public class UnitOfMeasurement
     }
 
     // Private Methods
-    private static void EnsureValidUpdater(Guid updatedById)
+    private static void EnsureValidUpdater(string updatedById)
     {
-        if (updatedById == Guid.Empty) throw UnitOfMeasurementErrors.InvalidUpdatedBy();
+        if (string.IsNullOrWhiteSpace(updatedById)) throw UnitOfMeasurementErrors.InvalidUpdatedBy();
     }
-    private void Touch(Guid updatedById)
+    private void Touch(string updatedById)
     {
         UpdatedById = updatedById;
         UpdatedAt = DateTime.UtcNow;

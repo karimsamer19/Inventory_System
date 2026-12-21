@@ -6,7 +6,7 @@ namespace ProductModule.Application.Common.Mappings;
 
 public static class CategoryMapper
 {
-    public static Category ToCategory(Guid createdById, CreateCategoryRequest dto)
+    public static Category ToCategory(string createdById, CreateCategoryRequest dto)
     {
         return new(dto.Title, dto.Description, createdById);
     }

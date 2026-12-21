@@ -139,7 +139,7 @@ public class TestProductEntity
     [TestMethod]
     public void Constructor_ShouldThrow_WhenCreatorIdIsEmpty()
     {
-        Assert.Throws<DomainException>(() => CreateProduct(createdById: Guid.Empty));
+        Assert.Throws<DomainException>(() => CreateProduct(createdById: string.Empty));
     }
 
     // -----------------------------------------
@@ -178,7 +178,7 @@ public class TestProductEntity
         var product = CreateProduct();
 
         Assert.Throws<DomainException>(() =>
-            product.UpdateDetails("Phone", null, Guid.Empty));
+            product.UpdateDetails("Phone", null, string.Empty));
     }
 
     [TestMethod]

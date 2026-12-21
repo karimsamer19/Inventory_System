@@ -6,5 +6,5 @@ namespace ProductModule.Application.Features.ProductFeatures.Commands.ChangeProd
 public record ChangeProductUnitOfMeasurementCommand(
     int ProductId,
     Guid UnitOfMeasurementId,
-    Guid UpdatedById
+    string UpdatedById
 ) : IRequest<Result>;

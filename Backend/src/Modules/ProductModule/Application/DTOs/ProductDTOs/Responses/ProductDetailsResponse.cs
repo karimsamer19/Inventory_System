@@ -15,8 +15,8 @@ public record ProductDetailsResponse(
     string Status,
     DateTime CreatedAt,
     DateTime? UpdatedAt,
-    Guid CreatedById,
+    string CreatedById,
     string CreatedByName,
-    Guid? UpdatedById,
+    string? UpdatedById,
     string? UpdatedByName
 );

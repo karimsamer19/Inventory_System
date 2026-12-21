@@ -3,4 +3,4 @@ using Mediator;
 
 namespace ProductModule.Application.Features.CategoryFeatures.Commands.ActivateCategory;
 
-public record ActivateCategoryCommand(int CategoryId, Guid UpdatedById) : IRequest<Result>;
+public record ActivateCategoryCommand(int CategoryId, string UpdatedById) : IRequest<Result>;

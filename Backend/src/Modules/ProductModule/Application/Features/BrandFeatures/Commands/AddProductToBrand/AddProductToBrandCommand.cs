@@ -7,5 +7,5 @@ namespace ProductModule.Application.Features.BrandFeatures.Commands.AddProductTo
 public record AddProductToBrandCommand(
     int ProductId,
     Guid BrandId,
-    Guid UpdatedBy
+    string UpdatedBy
 ) : IRequest<Result>;

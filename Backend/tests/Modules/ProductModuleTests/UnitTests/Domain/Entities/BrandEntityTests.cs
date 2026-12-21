@@ -97,7 +97,7 @@ public class BrandEntityTests
     [TestMethod]
     public void Constructor_ShouldThrow_WhenCreatorIdIsEmpty()
     {
-        Assert.Throws<DomainException>(() => CreateBrand(createdById: Guid.Empty));
+        Assert.Throws<DomainException>(() => CreateBrand(createdById: string.Empty));
     }
 
     // -----------------------------------------
@@ -138,7 +138,7 @@ public class BrandEntityTests
         var brand = CreateBrand();
 
         Assert.Throws<DomainException>(() =>
-            brand.UpdateDetails("HP", null, null, Guid.Empty));
+            brand.UpdateDetails("HP", null, null, string.Empty));
     }
 
     // -----------------------------------------

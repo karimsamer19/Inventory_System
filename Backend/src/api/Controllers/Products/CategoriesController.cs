@@ -54,9 +54,9 @@ public class CategoriesController(ISender sender) : ControllerBase
         [FromBody] CreateCategoryRequest request,
         CancellationToken cancellationToken)
     {
-        Guid userId = User.GetCurrentUserId();
+        string? userId = User.GetCurrentUserId();
 
-        if (userId == Guid.Empty)
+        if (string.IsNullOrWhiteSpace(userId))
             return Unauthorized();
 
         var result = await sender.Send(new CreateCategoryCommand(userId, request), cancellationToken);
@@ -70,9 +70,9 @@ public class CategoriesController(ISender sender) : ControllerBase
         [FromBody] UpdateCategoryInfoRequest request,
         CancellationToken cancellationToken)
     {
-        Guid userId = User.GetCurrentUserId();
+        string? userId = User.GetCurrentUserId();
 
-        if (userId == Guid.Empty)
+        if (string.IsNullOrWhiteSpace(userId))
             return Unauthorized();
 
         var result = await sender.Send(new UpdateCategoryInfoCommand(id, userId, request), cancellationToken);
@@ -83,9 +83,9 @@ public class CategoriesController(ISender sender) : ControllerBase
     [Authorize(Policy = PermissionNames.Categories.Update)]
     public async Task<IActionResult> ActivateCategory([FromRoute] int id, CancellationToken cancellationToken)
     {
-        Guid userId = User.GetCurrentUserId();
+        string? userId = User.GetCurrentUserId();
 
-        if (userId == Guid.Empty)
+        if (string.IsNullOrWhiteSpace(userId))
             return Unauthorized();
 
         var result = await sender.Send(new ActivateCategoryCommand(id, userId), cancellationToken);
@@ -96,9 +96,9 @@ public class CategoriesController(ISender sender) : ControllerBase
     [Authorize(Policy = PermissionNames.Categories.Update)]
     public async Task<IActionResult> DeactivateCategory([FromRoute] int id, CancellationToken cancellationToken)
     {
-        Guid userId = User.GetCurrentUserId();
+        string? userId = User.GetCurrentUserId();
 
-        if (userId == Guid.Empty)
+        if (string.IsNullOrWhiteSpace(userId))
             return Unauthorized();
 
         var result = await sender.Send(new DeactivateCategoryCommand(id, userId), cancellationToken);
@@ -120,9 +120,9 @@ public class CategoriesController(ISender sender) : ControllerBase
         [FromRoute] int productId,
         CancellationToken cancellationToken)
     {
-        Guid userId = User.GetCurrentUserId();
+        string? userId = User.GetCurrentUserId();
 
-        if (userId == Guid.Empty)
+        if (string.IsNullOrWhiteSpace(userId))
             return Unauthorized();
 
         var result = await sender.Send(new AddProductToCategoryCommand(productId, categoryId, userId), cancellationToken);
@@ -136,9 +136,9 @@ public class CategoriesController(ISender sender) : ControllerBase
         [FromRoute] int productId,
         CancellationToken cancellationToken)
     {
-        Guid userId = User.GetCurrentUserId();
+        string? userId = User.GetCurrentUserId();
 
-        if (userId == Guid.Empty)
+        if (string.IsNullOrWhiteSpace(userId))
             return Unauthorized();
 
         var result = await sender.Send(new RemoveProductToCategoryCommand(productId, categoryId, userId), cancellationToken);

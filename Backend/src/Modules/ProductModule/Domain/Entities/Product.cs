@@ -38,14 +38,14 @@ public class Product
 
     public DateTime CreatedAt { get; private set; }
     public DateTime? UpdatedAt { get; private set; }
-    public Guid CreatedById { get; private set; }
-    public Guid? UpdatedById { get; private set; }
+    public string CreatedById { get; private set; } = null!;
+    public string? UpdatedById { get; private set; }
     public ProductStatus Status { get; private set; }
 
     protected Product() { }
     public Product(
         string name, string? description, string sku, string? barcode, Guid? brandId,
-        int categoryId, Guid createdById, Guid unitOfMeasurementId
+        int categoryId, string createdById, Guid unitOfMeasurementId
         )
     {
         if (!ProductValidator.IsNameValid(name)) throw ProductErrors.InvalidName();
@@ -81,7 +81,7 @@ public class Product
     }
 
 
-    public void UpdateDetails(string name, string? description, Guid updatedById)
+    public void UpdateDetails(string name, string? description, string updatedById)
     {
         EnsureCanModify(updatedById);
 
@@ -98,7 +98,7 @@ public class Product
 
 
 
-    public void ChangeSku(string sku, Guid updatedById)
+    public void ChangeSku(string sku, string updatedById)
     {
         EnsureCanModify(updatedById);
 
@@ -108,7 +108,7 @@ public class Product
         Touch(updatedById);
     }
 
-    public void ChangeBarcode(string? barcode, Guid updatedById)
+    public void ChangeBarcode(string? barcode, string updatedById)
     {
         EnsureCanModify(updatedById);
 
@@ -118,7 +118,7 @@ public class Product
         Touch(updatedById);
     }
 
-    public void ChangeCategory(int categoryId, Guid updatedById)
+    public void ChangeCategory(int categoryId, string updatedById)
     {
         EnsureCanModify(updatedById);
         if (!ProductValidator.IsCategoryIdValid(categoryId)) throw ProductErrors.InvalidCategoryId();
@@ -127,7 +127,7 @@ public class Product
         Touch(updatedById);
     }
 
-    public void ChangeBrand(Guid? brandId, Guid updatedById)
+    public void ChangeBrand(Guid? brandId, string updatedById)
     {
         EnsureCanModify(updatedById);
         if (!ProductValidator.IsBrandIdValid(brandId)) throw ProductErrors.InvalidBrandId();
@@ -136,7 +136,7 @@ public class Product
         Touch(updatedById);
     }
 
-    public void ChangeUnitOfMeasurement(Guid unitId, Guid updatedById)
+    public void ChangeUnitOfMeasurement(Guid unitId, string updatedById)
     {
         EnsureCanModify(updatedById);
         if (!ProductValidator.IsUnitOfMeasurementIdValid(unitId))
@@ -146,7 +146,7 @@ public class Product
         Touch(updatedById);
     }
 
-    public void Activate(Guid updatedById)
+    public void Activate(string updatedById)
     {
         EnsureCanModify(updatedById);
         if (Status is not (ProductStatus.Draft or ProductStatus.Inactive))
@@ -156,7 +156,7 @@ public class Product
         Touch(updatedById);
     }
 
-    public void Deactivate(Guid updatedById)
+    public void Deactivate(string updatedById)
     {
         EnsureCanModify(updatedById);
         if (Status != ProductStatus.Active) throw ProductErrors.InvalidStatusTransition();
@@ -164,16 +164,16 @@ public class Product
         Status = ProductStatus.Inactive;
         Touch(updatedById);
     }
-    public void Restore(Guid updatedById)
+    public void Restore(string updatedById)
     {
-        if (updatedById == Guid.Empty) throw ProductErrors.InvalidUpdatedBy();
+        if (string.IsNullOrWhiteSpace(updatedById)) throw ProductErrors.InvalidUpdatedBy();
         if (Status != ProductStatus.Archived) throw ProductErrors.InvalidStatusTransition();
 
         Status = ProductStatus.Draft;
         Touch(updatedById);
     }
 
-    public void Archive(Guid updatedById)
+    public void Archive(string updatedById)
     {
         EnsureCanModify(updatedById);
         if (Status == ProductStatus.Active) throw ProductErrors.InvalidStatusTransition();
@@ -182,12 +182,12 @@ public class Product
     }
 
     // Private Methods
-    private void EnsureCanModify(Guid updatedById)
+    private void EnsureCanModify(string updatedById)
     {
-        if (updatedById == Guid.Empty) throw ProductErrors.InvalidUpdatedBy();
+        if (string.IsNullOrWhiteSpace(updatedById)) throw ProductErrors.InvalidUpdatedBy();
         if (Status == ProductStatus.Archived) throw ProductErrors.ProductArchived();
     }
-    private void Touch(Guid updatedById)
+    private void Touch(string updatedById)
     {
         UpdatedById = updatedById;
         UpdatedAt = DateTime.UtcNow;

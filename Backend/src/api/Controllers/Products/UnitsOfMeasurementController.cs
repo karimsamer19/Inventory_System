@@ -1,4 +1,3 @@
-using System.Security.Claims;
 using api.Authorization;
 using api.Extensions;
 using Ardalis.Result.AspNetCore;
@@ -55,9 +54,9 @@ public class UnitsOfMeasurementController(ISender sender) : ControllerBase
         [FromBody] CreateUnitOfMeasurementRequest request,
         CancellationToken cancellationToken)
     {
-        Guid userId = User.GetCurrentUserId();
+        string? userId = User.GetCurrentUserId();
 
-        if (userId == Guid.Empty)
+        if (string.IsNullOrWhiteSpace(userId))
             return Unauthorized();
 
         var result = await sender.Send(new CreateUnitOfMeasurementCommand(userId, request), cancellationToken);
@@ -71,9 +70,9 @@ public class UnitsOfMeasurementController(ISender sender) : ControllerBase
         [FromBody] UpdateUnitOfMeasurementRequest request,
         CancellationToken cancellationToken)
     {
-        Guid userId = User.GetCurrentUserId();
+        string? userId = User.GetCurrentUserId();
 
-        if (userId == Guid.Empty)
+        if (string.IsNullOrWhiteSpace(userId))
             return Unauthorized();
 
         var result = await sender.Send(new UpdateUnitOfMeasurementCommand(userId, id, request), cancellationToken);
@@ -84,9 +83,9 @@ public class UnitsOfMeasurementController(ISender sender) : ControllerBase
     [Authorize(Policy = PermissionNames.UnitsOfMeasurement.Update)]
     public async Task<IActionResult> ActivateUnit([FromRoute] Guid id, CancellationToken cancellationToken)
     {
-        Guid userId = User.GetCurrentUserId();
+        string? userId = User.GetCurrentUserId();
 
-        if (userId == Guid.Empty)
+        if (string.IsNullOrWhiteSpace(userId))
             return Unauthorized();
 
         var result = await sender.Send(new ActivateUnitOfMeasurmentCommand(id, userId), cancellationToken);
@@ -97,9 +96,9 @@ public class UnitsOfMeasurementController(ISender sender) : ControllerBase
     [Authorize(Policy = PermissionNames.UnitsOfMeasurement.Update)]
     public async Task<IActionResult> DeactivateUnit([FromRoute] Guid id, CancellationToken cancellationToken)
     {
-        Guid userId = User.GetCurrentUserId();
+        string? userId = User.GetCurrentUserId();
 
-        if (userId == Guid.Empty)
+        if (string.IsNullOrWhiteSpace(userId))
             return Unauthorized();
 
         var result = await sender.Send(new DeactivateUnitOfMeasurementCommand(id, userId), cancellationToken);
@@ -110,9 +109,9 @@ public class UnitsOfMeasurementController(ISender sender) : ControllerBase
     [Authorize(Policy = PermissionNames.UnitsOfMeasurement.Delete)]
     public async Task<IActionResult> RemoveUnit([FromRoute] Guid id, CancellationToken cancellationToken)
     {
-        Guid userId = User.GetCurrentUserId();
+        string? userId = User.GetCurrentUserId();
 
-        if (userId == Guid.Empty)
+        if (string.IsNullOrWhiteSpace(userId))
             return Unauthorized();
         var result = await sender.Send(new RemoveUnitOfMeasurementCommand(id, userId), cancellationToken);
         return this.ToActionResult(result);
@@ -125,9 +124,9 @@ public class UnitsOfMeasurementController(ISender sender) : ControllerBase
         [FromRoute] int productId,
         CancellationToken cancellationToken)
     {
-        Guid userId = User.GetCurrentUserId();
+        string? userId = User.GetCurrentUserId();
 
-        if (userId == Guid.Empty)
+        if (string.IsNullOrWhiteSpace(userId))
             return Unauthorized();
 
         var result = await sender.Send(new AddProductToCommand(productId, unitId, userId), cancellationToken);
@@ -141,9 +140,9 @@ public class UnitsOfMeasurementController(ISender sender) : ControllerBase
         [FromRoute] int productId,
         CancellationToken cancellationToken)
     {
-        Guid userId = User.GetCurrentUserId();
+        string? userId = User.GetCurrentUserId();
 
-        if (userId == Guid.Empty)
+        if (string.IsNullOrWhiteSpace(userId))
             return Unauthorized();
 
         var result = await sender.Send(new RemoveProductToUnitCommand(productId, unitId, userId), cancellationToken);

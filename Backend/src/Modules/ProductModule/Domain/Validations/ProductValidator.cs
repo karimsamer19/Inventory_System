@@ -58,6 +58,6 @@ public static class ProductValidator
     public static bool IsUnitOfMeasurementIdValid(Guid unitOfMeasurementId)
         => unitOfMeasurementId != Guid.Empty;
 
-    public static bool IsCreatedByValid(Guid createdBy)
-        => createdBy != Guid.Empty;
+    public static bool IsCreatedByValid(string createdBy)
+        => !string.IsNullOrWhiteSpace(createdBy);
 }

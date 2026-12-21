@@ -6,7 +6,7 @@ namespace ProductModule.Application.Common.Mappings;
 
 public static class UnitOfMeasurementMapper
 {
-    public static UnitOfMeasurement ToUnitOfMeasurement(Guid CreatedById, CreateUnitOfMeasurementRequest dto)
+    public static UnitOfMeasurement ToUnitOfMeasurement(string CreatedById, CreateUnitOfMeasurementRequest dto)
     {
         return new(dto.Name, dto.Symbol, dto.Description, CreatedById);
     }

@@ -41,9 +41,9 @@ public static class BrandValidator
                 uri.Scheme == Uri.UriSchemeHttps);
     }
 
-    public static bool IsCreatedByValid(Guid createdById)
+    public static bool IsCreatedByValid(string createdById)
     {
-        return createdById != Guid.Empty;
+        return !string.IsNullOrWhiteSpace(createdById);
     }
 
     public static bool IsProductValid(Product product)

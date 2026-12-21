@@ -68,9 +68,9 @@ public class ProductsController(ISender sender) : ControllerBase
         [FromBody] CreateProductRequest request,
         CancellationToken cancellationToken)
     {
-        Guid userId = User.GetCurrentUserId();
+        string? userId = User.GetCurrentUserId();
 
-        if (userId == Guid.Empty)
+        if (string.IsNullOrWhiteSpace(userId))
             return Unauthorized();
 
         var result = await sender.Send(new CreateProductCommand(userId, request), cancellationToken);
@@ -84,9 +84,9 @@ public class ProductsController(ISender sender) : ControllerBase
         [FromBody] UpdateProductInfoRequest request,
         CancellationToken cancellationToken)
     {
-        Guid userId = User.GetCurrentUserId();
+        string? userId = User.GetCurrentUserId();
 
-        if (userId == Guid.Empty)
+        if (string.IsNullOrWhiteSpace(userId))
             return Unauthorized();
 
         var result = await sender.Send(new UpdateProductInfoCommand(id, userId, request), cancellationToken);
@@ -97,9 +97,9 @@ public class ProductsController(ISender sender) : ControllerBase
     [Authorize(Policy = PermissionNames.Products.Update)]
     public async Task<IActionResult> ActivateProduct([FromRoute] int id, CancellationToken cancellationToken)
     {
-        Guid userId = User.GetCurrentUserId();
+        string? userId = User.GetCurrentUserId();
 
-        if (userId == Guid.Empty)
+        if (string.IsNullOrWhiteSpace(userId))
             return Unauthorized();
 
         var result = await sender.Send(new ActivateProductCommand(id, userId), cancellationToken);
@@ -110,9 +110,9 @@ public class ProductsController(ISender sender) : ControllerBase
     [Authorize(Policy = PermissionNames.Products.Update)]
     public async Task<IActionResult> DeactivateProduct([FromRoute] int id, CancellationToken cancellationToken)
     {
-        Guid userId = User.GetCurrentUserId();
+        string? userId = User.GetCurrentUserId();
 
-        if (userId == Guid.Empty)
+        if (string.IsNullOrWhiteSpace(userId))
             return Unauthorized();
 
         var result = await sender.Send(new DeactivateProductCommand(id, userId), cancellationToken);
@@ -123,9 +123,9 @@ public class ProductsController(ISender sender) : ControllerBase
     [Authorize(Policy = PermissionNames.Products.Update)]
     public async Task<IActionResult> ArchiveProduct([FromRoute] int id, CancellationToken cancellationToken)
     {
-        Guid userId = User.GetCurrentUserId();
+        string? userId = User.GetCurrentUserId();
 
-        if (userId == Guid.Empty)
+        if (string.IsNullOrWhiteSpace(userId))
             return Unauthorized();
 
         var result = await sender.Send(new ArchiveProductCommand(id, userId), cancellationToken);
@@ -136,9 +136,9 @@ public class ProductsController(ISender sender) : ControllerBase
     [Authorize(Policy = PermissionNames.Products.Update)]
     public async Task<IActionResult> RestoreProduct([FromRoute] int id, CancellationToken cancellationToken)
     {
-        Guid userId = User.GetCurrentUserId();
+        string? userId = User.GetCurrentUserId();
 
-        if (userId == Guid.Empty)
+        if (string.IsNullOrWhiteSpace(userId))
             return Unauthorized();
 
         var result = await sender.Send(new RestoreProductCommand(id, userId), cancellationToken);
@@ -152,9 +152,9 @@ public class ProductsController(ISender sender) : ControllerBase
         [FromQuery] string? barcode,
         CancellationToken cancellationToken)
     {
-        Guid userId = User.GetCurrentUserId();
+        string? userId = User.GetCurrentUserId();
 
-        if (userId == Guid.Empty)
+        if (string.IsNullOrWhiteSpace(userId))
             return Unauthorized();
 
         var result = await sender.Send(new ChangeProductBarcodeCommand(id, barcode, userId), cancellationToken);
@@ -168,9 +168,9 @@ public class ProductsController(ISender sender) : ControllerBase
         [FromQuery] string sku,
         CancellationToken cancellationToken)
     {
-        Guid userId = User.GetCurrentUserId();
+        string? userId = User.GetCurrentUserId();
 
-        if (userId == Guid.Empty)
+        if (string.IsNullOrWhiteSpace(userId))
             return Unauthorized();
 
         var result = await sender.Send(new ChangeProductSkuCommand(id, sku, userId), cancellationToken);
@@ -184,9 +184,9 @@ public class ProductsController(ISender sender) : ControllerBase
         [FromQuery] Guid? brandId,
         CancellationToken cancellationToken)
     {
-        Guid userId = User.GetCurrentUserId();
+        string? userId = User.GetCurrentUserId();
 
-        if (userId == Guid.Empty)
+        if (string.IsNullOrWhiteSpace(userId))
             return Unauthorized();
 
         var result = await sender.Send(new ChangeProductBrandCommand(id, brandId, userId), cancellationToken);
@@ -200,9 +200,9 @@ public class ProductsController(ISender sender) : ControllerBase
         [FromRoute] int categoryId,
         CancellationToken cancellationToken)
     {
-        Guid userId = User.GetCurrentUserId();
+        string? userId = User.GetCurrentUserId();
 
-        if (userId == Guid.Empty)
+        if (string.IsNullOrWhiteSpace(userId))
             return Unauthorized();
 
         var result = await sender.Send(new ChangeProductCategoryCommand(id, categoryId, userId), cancellationToken);
@@ -216,9 +216,9 @@ public class ProductsController(ISender sender) : ControllerBase
         [FromRoute] Guid unitOfMeasurementId,
         CancellationToken cancellationToken)
     {
-        Guid userId = User.GetCurrentUserId();
+        string? userId = User.GetCurrentUserId();
 
-        if (userId == Guid.Empty)
+        if (string.IsNullOrWhiteSpace(userId))
             return Unauthorized();
 
         var result = await sender.Send(new ChangeProductUnitOfMeasurementCommand(id, unitOfMeasurementId, userId), cancellationToken);

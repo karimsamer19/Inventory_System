@@ -54,9 +54,9 @@ public class BrandsController(ISender sender) : ControllerBase
         [FromBody] CreateBrandRequest request,
         CancellationToken cancellationToken)
     {
-        Guid userId = User.GetCurrentUserId();
+        string? userId = User.GetCurrentUserId();
 
-        if (userId == Guid.Empty)
+        if (string.IsNullOrWhiteSpace(userId))
             return Unauthorized();
 
         var result = await sender.Send(new CreateBrandCommand(userId, request), cancellationToken);
@@ -65,14 +65,15 @@ public class BrandsController(ISender sender) : ControllerBase
 
     [HttpPatch("{id:guid}")]
     [Authorize(Policy = PermissionNames.Brands.Update)]
+
     public async Task<ActionResult<BrandResponse>> UpdateBrand(
         [FromRoute] Guid id,
         [FromBody] UpdateBrandInfoRequest request,
         CancellationToken cancellationToken)
     {
-        Guid userId = User.GetCurrentUserId();
+        string? userId = User.GetCurrentUserId();
 
-        if (userId == Guid.Empty)
+        if (string.IsNullOrWhiteSpace(userId))
             return Unauthorized();
 
         var result = await sender.Send(new UpdateBrandInfoCommand(userId, id, request), cancellationToken);
@@ -83,9 +84,9 @@ public class BrandsController(ISender sender) : ControllerBase
     [Authorize(Policy = PermissionNames.Brands.Update)]
     public async Task<IActionResult> ActivateBrand([FromRoute] Guid id, CancellationToken cancellationToken)
     {
-        Guid userId = User.GetCurrentUserId();
+        string? userId = User.GetCurrentUserId();
 
-        if (userId == Guid.Empty)
+        if (string.IsNullOrWhiteSpace(userId))
             return Unauthorized();
 
         var result = await sender.Send(new ActivateBrandCommand(id, userId), cancellationToken);
@@ -96,9 +97,9 @@ public class BrandsController(ISender sender) : ControllerBase
     [Authorize(Policy = PermissionNames.Brands.Update)]
     public async Task<IActionResult> DeactivateBrand([FromRoute] Guid id, CancellationToken cancellationToken)
     {
-        Guid userId = User.GetCurrentUserId();
+        string? userId = User.GetCurrentUserId();
 
-        if (userId == Guid.Empty)
+        if (string.IsNullOrWhiteSpace(userId))
             return Unauthorized();
 
         var result = await sender.Send(new DeactivateBrandCommand(id, userId), cancellationToken);
@@ -120,9 +121,9 @@ public class BrandsController(ISender sender) : ControllerBase
         [FromRoute] int productId,
         CancellationToken cancellationToken)
     {
-        Guid userId = User.GetCurrentUserId();
+        string? userId = User.GetCurrentUserId();
 
-        if (userId == Guid.Empty)
+        if (string.IsNullOrWhiteSpace(userId))
             return Unauthorized();
 
         var result = await sender.Send(new AddProductToBrandCommand(productId, brandId, userId), cancellationToken);
@@ -136,9 +137,9 @@ public class BrandsController(ISender sender) : ControllerBase
         [FromRoute] int productId,
         CancellationToken cancellationToken)
     {
-        Guid userId = User.GetCurrentUserId();
+        string? userId = User.GetCurrentUserId();
 
-        if (userId == Guid.Empty)
+        if (string.IsNullOrWhiteSpace(userId))
             return Unauthorized();
 
         var result = await sender.Send(new RemoveProductToBrandCommand(productId, brandId, userId), cancellationToken);

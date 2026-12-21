@@ -4,8 +4,8 @@ namespace ProductModuleTests.Data;
 
 public static class BrandTestData
 {
-    public static readonly Guid ValidCreatorId = Guid.NewGuid();
-    public static readonly Guid ValidUpdaterId = Guid.NewGuid();
+    public static readonly string ValidCreatorId = Guid.NewGuid().ToString();
+    public static readonly string ValidUpdaterId = Guid.NewGuid().ToString();
 
     public const string ValidName = "Dell";
     public const string ValidDescription = "Computer manufacturer";
@@ -15,7 +15,7 @@ public static class BrandTestData
         string name = ValidName,
         string? description = ValidDescription,
         string? logoUrl = ValidLogoUrl,
-        Guid? createdById = null)
+        string? createdById = null)
     {
         return new Brand(name, description, logoUrl, createdById ?? ValidCreatorId);
     }

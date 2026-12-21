@@ -7,6 +7,6 @@ namespace ProductModule.Application.Features.CategoryFeatures.Commands.UpdateCat
 
 public record UpdateCategoryInfoCommand(
     int CategoryId,
-    Guid UpdatedById,
+    string UpdatedById,
     UpdateCategoryInfoRequest Dto
 ) : IRequest<Result<CategoryResponse>>;

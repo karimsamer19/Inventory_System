@@ -7,5 +7,5 @@ namespace ProductModule.Application.Features.CategoryFeatures.Commands.AddProduc
 public record AddProductToCategoryCommand(
     int ProductId,
     int CategoryId,
-    Guid UpdatedBy
+    string UpdatedBy
 ) : IRequest<Result>;

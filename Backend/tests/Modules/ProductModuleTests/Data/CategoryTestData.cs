@@ -5,8 +5,8 @@ namespace ProductModuleTests.Data;
 
 public static class CategoryTestData
 {
-    public static readonly Guid ValidCreatorId = Guid.NewGuid();
-    public static readonly Guid ValidUpdaterId = Guid.NewGuid();
+    public static readonly string ValidCreatorId = Guid.NewGuid().ToString();
+    public static readonly string ValidUpdaterId = Guid.NewGuid().ToString();
 
     public const string ValidTitle = "Electronics";
     public const string ValidDescription = "Electronic devices";
@@ -14,7 +14,7 @@ public static class CategoryTestData
     public static Category CreateCategory(
         string title = ValidTitle,
         string? description = ValidDescription,
-        Guid? createdById = null)
+        string? createdById = null)
     {
         return new Category(title, description, createdById ?? ValidCreatorId);
     }

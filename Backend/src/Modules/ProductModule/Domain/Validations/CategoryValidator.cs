@@ -28,8 +28,8 @@ public static class CategoryValidator
         return description.Trim().Length <= DescriptionMaxLength;
     }
 
-    public static bool IsCreatedByValid(Guid createdById)
-        => createdById != Guid.Empty;
+    public static bool IsCreatedByValid(string createdById)
+        => !string.IsNullOrWhiteSpace(createdById);
 
     public static bool IsProductValid(Product product)
     {

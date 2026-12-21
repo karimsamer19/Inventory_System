@@ -6,7 +6,7 @@ namespace ProductModule.Application.Common.Mappings;
 
 public static class ProductMapper
 {
-    public static Product ToProduct(Guid createdById, CreateProductRequest dto)
+    public static Product ToProduct(string createdById, CreateProductRequest dto)
     {
         return new(
             dto.Name,
@@ -52,9 +52,9 @@ public static class ProductMapper
             product.CreatedAt,
             product.UpdatedAt,
             product.CreatedById,
-            product.CreatedById.ToString(),
+            product.CreatedById,
             product.UpdatedById,
-            product.UpdatedById?.ToString()
+            product.UpdatedById
         );
     }
 

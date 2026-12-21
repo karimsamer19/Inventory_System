@@ -7,6 +7,6 @@ namespace ProductModule.Application.Features.CategoryFeatures.Commands.RemovePro
 public record RemoveProductToCategoryCommand(
     int ProductId,
     int CategoryId,
-    Guid UpdatedBy
+    string UpdatedBy
 ) : IRequest<Result>;
 

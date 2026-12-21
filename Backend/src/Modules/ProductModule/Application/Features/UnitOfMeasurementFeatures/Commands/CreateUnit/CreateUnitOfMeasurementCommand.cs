@@ -6,4 +6,4 @@ using ProductModule.Application.DTOs.UnitOfMeasurementDTOs.Responses;
 
 namespace ProductModule.Application.Features.UnitOfMeasurementFeatures.Commands.CreateUnit;
 
-public record CreateUnitOfMeasurementCommand(Guid CreatedById, CreateUnitOfMeasurementRequest Dto) : IRequest<Result<UnitOfMeasurementResponse>>;
+public record CreateUnitOfMeasurementCommand(string CreatedById, CreateUnitOfMeasurementRequest Dto) : IRequest<Result<UnitOfMeasurementResponse>>;

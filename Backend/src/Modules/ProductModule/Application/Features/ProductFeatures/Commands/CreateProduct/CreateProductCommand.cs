@@ -5,4 +5,4 @@ using ProductModule.Application.DTOs.ProductDTOs.Responses;
 
 namespace ProductModule.Application.Features.ProductFeatures.Commands.CreateProduct;
 
-public record CreateProductCommand(Guid CreatedById, CreateProductRequest Dto) : IRequest<Result<ProductResponse>>;
+public record CreateProductCommand(string CreatedById, CreateProductRequest Dto) : IRequest<Result<ProductResponse>>;

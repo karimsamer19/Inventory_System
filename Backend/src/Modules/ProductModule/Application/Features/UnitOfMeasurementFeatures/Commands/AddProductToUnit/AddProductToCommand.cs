@@ -6,5 +6,5 @@ namespace ProductModule.Application.Features.UnitOfMeasurementFeatures.Commands.
 public record AddProductToCommand(
     int ProductId,
     Guid UnitId,
-    Guid UpdatedBy
+    string UpdatedBy
 ) : IRequest<Result>;

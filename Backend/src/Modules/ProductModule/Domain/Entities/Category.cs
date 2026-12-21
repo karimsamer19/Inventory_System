@@ -24,12 +24,12 @@ public class Category
     public DateTime CreatedAt { get; private set; }
     public DateTime? UpdatedAt { get; private set; }
 
-    public Guid CreatedById { get; private set; }
-    public Guid? UpdatedById { get; private set; }
+    public string CreatedById { get; private set; } = null!;
+    public string? UpdatedById { get; private set; }
 
     protected Category() { }
 
-    public Category(string title, string? description, Guid createdById)
+    public Category(string title, string? description, string createdById)
     {
         if (!CategoryValidator.IsTitleValid(title))
             throw CategoryErrors.InvalidTitle();
@@ -50,7 +50,7 @@ public class Category
     }
     
     // Category Data Methods
-    public void UpdateDetails(string title, string? description, Guid updatedById)
+    public void UpdateDetails(string title, string? description, string updatedById)
     {
         EnsureValidUpdater(updatedById);
 
@@ -63,7 +63,7 @@ public class Category
     }
 
     // Status Methods
-    public void Activate(Guid updatedById)
+    public void Activate(string updatedById)
     {
         EnsureValidUpdater(updatedById);
         if (Status == CategoryStatus.Active) throw CategoryErrors.InvalidStatusTransition();
@@ -71,7 +71,7 @@ public class Category
         Status = CategoryStatus.Active;
         Touch(updatedById);
     }
-    public void Deactivate(Guid updatedById)
+    public void Deactivate(string updatedById)
     {
         EnsureValidUpdater(updatedById);
         if (Status == CategoryStatus.Inactive)
@@ -82,7 +82,7 @@ public class Category
     }
 
     // Product Methods
-    public void AddProduct(Product product, Guid updateBy)
+    public void AddProduct(Product product, string updateBy)
     {
         EnsureValidUpdater(updateBy);
 
@@ -95,7 +95,7 @@ public class Category
         Products.Add(product);
         Touch(updateBy);
     }
-    public void RemoveProduct(Product product, Guid updateBy)
+    public void RemoveProduct(Product product, string updateBy)
     {
         EnsureValidUpdater(updateBy);
         if (!CategoryValidator.IsProductValid(product))
@@ -109,11 +109,12 @@ public class Category
     }
 
     // Private Methods
-    private static void EnsureValidUpdater(Guid updatedById)
+    private static void EnsureValidUpdater(string updatedById)
     {
-        if (updatedById == Guid.Empty) throw CategoryErrors.InvalidUpdatedBy();
+        if (string.IsNullOrWhiteSpace(updatedById)) 
+            throw CategoryErrors.InvalidUpdatedBy();
     }
-    private void Touch(Guid updatedById)
+    private void Touch(string updatedById)
     {
         UpdatedById = updatedById;
         UpdatedAt = DateTime.UtcNow;

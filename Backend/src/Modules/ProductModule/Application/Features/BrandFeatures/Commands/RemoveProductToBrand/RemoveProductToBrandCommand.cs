@@ -6,5 +6,5 @@ namespace ProductModule.Application.Features.BrandFeatures.Commands.RemoveProduc
 public record RemoveProductToBrandCommand(
     int ProductId,
     Guid BrandId,
-    Guid UpdatedBy
+    string UpdatedBy
 ) : IRequest<Result>;

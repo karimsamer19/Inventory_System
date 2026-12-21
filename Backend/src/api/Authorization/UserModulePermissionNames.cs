@@ -2,7 +2,7 @@ using System;
 
 namespace api.Authorization;
 
-public static class PermissionNames
+public static partial class PermissionNames
 {
     public static class Users
     {

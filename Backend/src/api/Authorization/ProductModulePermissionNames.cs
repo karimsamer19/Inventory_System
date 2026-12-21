@@ -25,6 +25,7 @@ public static partial class PermissionNames
         public const string Create = "Categories.Create";
         public const string Update = "Categories.Update";
         public const string Delete = "Categories.Delete";
+        public const string ManageProducts = "Categories.ManageProducts";
     }
     public static class Brands
     {

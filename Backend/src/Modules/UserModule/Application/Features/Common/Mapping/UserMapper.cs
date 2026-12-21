@@ -19,7 +19,7 @@ public static class UserMapper
             user.LastName,
             user.PhoneNumber!,
             user.StatusString(),
-            user.Role
+            RoleMapper.ToRoleDto(user.Role)
         );
     }
 

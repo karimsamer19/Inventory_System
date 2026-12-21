@@ -13,7 +13,7 @@ public class PermissionRepository(UserDbContext _context) : IPermissionRepositor
     }
     public async Task<Permission?> GetAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        return await _context.Permissions.Include(permission => permission.RolesPermission).FirstOrDefaultAsync(permisison => permisison.Id == id, cancellationToken);
+        return await _context.Permissions.Include(permission => permission.RolesPermission).ThenInclude(rp => rp.Role).FirstOrDefaultAsync(permisison => permisison.Id == id, cancellationToken);
     }
     public Task<bool> ExistsByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
@@ -22,7 +22,7 @@ public class PermissionRepository(UserDbContext _context) : IPermissionRepositor
 
     public async Task<Permission?> GetByTitleAsync(string title, CancellationToken cancellationToken = default)
     {
-        return await _context.Permissions.Include(permission => permission.RolesPermission).FirstOrDefaultAsync(permisison => permisison.Title == title, cancellationToken);
+        return await _context.Permissions.Include(permission => permission.RolesPermission).ThenInclude(rp => rp.Role).FirstOrDefaultAsync(permisison => permisison.Title == title, cancellationToken);
     }
     public async Task<bool> ExistsByTitleAsync(string title)
     {

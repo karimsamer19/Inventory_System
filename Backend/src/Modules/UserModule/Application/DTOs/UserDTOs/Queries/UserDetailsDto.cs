@@ -1,3 +1,4 @@
+using UserModule.Application.DTOs.RoleDTOs.Queries;
 using UserModule.Domain.Entities;
 
 namespace UserModule.Application.DTOs.UserDTOs.Queries;
@@ -10,7 +11,7 @@ public record UserDetailsDto(
     string LastName,
     string PhoneNumber,
     string Status,
-    Role Roles
+    GetRoleDto Roles
 ) : UserResponseDto(
     Id,
     UserName,

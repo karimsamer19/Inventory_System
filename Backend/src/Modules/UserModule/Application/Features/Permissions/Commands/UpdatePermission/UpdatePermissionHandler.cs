@@ -12,7 +12,7 @@ public class UpdatePermissionHandler(IPermissionRepository repository, ICommitCh
 {
     public async Task<OpreationResult> Handle(Guid roleId, UpdatePermissionCommand command, CancellationToken cancellationToken)
     {
-        Permission? permission = await repository.GetAsync(roleId);
+        Permission? permission = await repository.GetAsync(roleId, cancellationToken);
 
         if (permission == null)
             return OpreationResult.Failure(EnOpreationResults.NotFound, ["Permission Not Found"]);

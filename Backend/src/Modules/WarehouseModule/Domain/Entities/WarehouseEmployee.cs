@@ -17,9 +17,9 @@ public class WarehouseEmployee
     [ForeignKey(nameof(WarehouseId))]
     public Warehouse Warehouse { get; private set; } = null!;
 
-    public Guid WarehousePosition { get; private set; }
-    [ForeignKey(nameof(WarehousePosition))]
-    public WarehousePosition WarehouseRole { get; private set; } = null!;
+    public Guid WarehousePositionId { get; private set; }
+    [ForeignKey(nameof(WarehousePositionId))]
+    public WarehousePosition WarehousePosition { get; private set; } = null!;
 
     public DateTime AssignedAt { get; private set; }
     public string AssignedById { get; private set; } = null!;
@@ -57,7 +57,7 @@ public class WarehouseEmployee
         Id = Guid.CreateVersion7();
         UserId = userId.Trim();
         WarehouseId = warehouseId;
-        WarehousePosition = warehouseRoleId;
+        WarehousePositionId = warehouseRoleId;
         AssignedById = assignedById.Trim();
         AssignedAt = assignedAt;
         EndAt = endAt;
@@ -72,7 +72,7 @@ public class WarehouseEmployee
         if (!WarehouseEmployeeValidator.IsWarehouseRoleIdValid(newWarehousePositionId))
             throw WarehouseEmployeeErrors.InvalidWarehouseRoleId();
 
-        WarehousePosition = newWarehousePositionId;
+        WarehousePositionId = newWarehousePositionId;
         Touch(updatedBy);
     }
 

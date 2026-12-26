@@ -6,7 +6,7 @@ public static class WarehouseEmployeeValidator
         => !string.IsNullOrWhiteSpace(userId);
 
     public static bool IsWarehouseIdValid(Guid warehouseId)
-        => warehouseId == Guid.Empty;
+        => warehouseId != Guid.Empty;
 
     public static bool IsWarehouseRoleIdValid(Guid warehouseRoleId)
         => warehouseRoleId != Guid.Empty;

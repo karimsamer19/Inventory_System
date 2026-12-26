@@ -1,5 +1,6 @@
 using WarehouseModule.Domain.Errors;
 using WarehouseModule.Domain.Validations;
+namespace WarehouseModule.Domain.Entities;
 
 public class LocationTypeRule
 {

@@ -29,7 +29,7 @@ public static class WarehouseLocationValidator
     }
 
     public static bool IsWarehouseIdValid(Guid warehouseId)
-        => warehouseId == Guid.Empty;
+        => warehouseId != Guid.Empty;
 
     public static bool IsLocationTypeIdValid(Guid locationTypeId)
         => locationTypeId != Guid.Empty;

@@ -11,6 +11,7 @@ public sealed record Address
     public string Country { get; }
     public string PostalCode { get; }
 
+    private Address() { }
     public Address(string street, string city, string state, string country, string postalCode)
     {
         if (!AddressValidator.IsStreetValid(street)) throw WarehouseErrors.InvalidAddressStreet();

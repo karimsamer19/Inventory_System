@@ -95,13 +95,19 @@ internal sealed class FakeIdentityService : IIdentityService
 
 internal static class UserFeatureTestData
 {
-    public static User CreateUser(string email = "user@example.com")
-        => new(
-            Guid.NewGuid(),
+    public static User CreateUser(string email = "user@example.com", Role? role = null)
+    {
+        role ??= new Role("Test Role", "Test role description");
+        var user = new User(
+            role.Id,
             "Test",
             "User",
             email,
             "test_user",
             null,
             null);
+
+        typeof(User).GetProperty(nameof(User.Role))!.SetValue(user, role);
+        return user;
+    }
 }

@@ -28,13 +28,13 @@ public class UnitOfMeasurement
 
     public UnitOfMeasurement(string name, string symbol, string? description, string createdById)
     {
-        if (string.IsNullOrWhiteSpace(name) || !UnitOfMeasurementValidator.IsNameValid(name))
+        if (!UnitOfMeasurementValidator.IsNameValid(name))
             throw UnitOfMeasurementErrors.InvalidName();
 
-        if (string.IsNullOrWhiteSpace(name) || !UnitOfMeasurementValidator.IsSymbolValid(symbol))
+        if (!UnitOfMeasurementValidator.IsSymbolValid(symbol))
             throw UnitOfMeasurementErrors.InvalidSymbol();
 
-        if (!string.IsNullOrEmpty(description) && !UnitOfMeasurementValidator.IsDescriptionValid(description))
+        if (!UnitOfMeasurementValidator.IsDescriptionValid(description))
             throw UnitOfMeasurementErrors.InvalidDescription();
 
         if (!UnitOfMeasurementValidator.IsCreatedByValid(createdById))
@@ -53,36 +53,22 @@ public class UnitOfMeasurement
     }
 
     // Info Methods
-    public void UpdateDetails(string? name, string? symbol, string? description, string updatedById)
+    public void UpdateDetails(string name, string symbol, string? description, string updatedById)
     {
         EnsureValidUpdater(updatedById);
-        if (
-            string.IsNullOrWhiteSpace(name) &&
-            string.IsNullOrWhiteSpace(symbol) &&
-            string.IsNullOrWhiteSpace(description))
-        {
-            return;
-        }
 
-        if (!string.IsNullOrWhiteSpace(name))
-        {
-            if (!UnitOfMeasurementValidator.IsNameValid(name))
-                throw UnitOfMeasurementErrors.InvalidName();
-            Name = name.Trim();
-        }
+        if (!UnitOfMeasurementValidator.IsNameValid(name))
+            throw UnitOfMeasurementErrors.InvalidName();
 
-        if (!string.IsNullOrWhiteSpace(symbol))
-        {
-            if (!UnitOfMeasurementValidator.IsSymbolValid(symbol))
-                throw UnitOfMeasurementErrors.InvalidSymbol();
-            Symbol = symbol.Trim();
-        }
-        if (!string.IsNullOrWhiteSpace(description))
-        {
-            if (!UnitOfMeasurementValidator.IsDescriptionValid(description))
-                throw UnitOfMeasurementErrors.InvalidDescription();
-            Description = description.Trim();
-        }
+        if (!UnitOfMeasurementValidator.IsSymbolValid(symbol))
+            throw UnitOfMeasurementErrors.InvalidSymbol();
+
+        if (!UnitOfMeasurementValidator.IsDescriptionValid(description))
+            throw UnitOfMeasurementErrors.InvalidDescription();
+
+        Name = name.Trim();
+        Symbol = symbol.Trim();
+        Description = description?.Trim();
         Touch(updatedById);
     }
     

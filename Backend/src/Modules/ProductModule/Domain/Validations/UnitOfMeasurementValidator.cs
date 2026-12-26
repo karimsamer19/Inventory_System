@@ -12,20 +12,29 @@ public static class UnitOfMeasurementValidator
 
     public const int DescriptionMaxLength = 500;
 
-    public static bool IsNameValid(string name)
+    public static bool IsNameValid(string? name)
     {
+        if (string.IsNullOrWhiteSpace(name))
+            return false;
+
         name = name.Trim();
         return name.Length >= NameMinLength && name.Length <= NameMaxLength;
     }
 
-    public static bool IsSymbolValid(string symbol)
+    public static bool IsSymbolValid(string? symbol)
     {
+        if (string.IsNullOrWhiteSpace(symbol))
+            return false;
+
         symbol = symbol.Trim();
         return symbol.Length >= SymbolMinLength && symbol.Length <= SymbolMaxLength;
     }
 
-    public static bool IsDescriptionValid(string description)
+    public static bool IsDescriptionValid(string? description)
     {
+        if (description is null)
+            return true;
+
         return description.Trim().Length <= DescriptionMaxLength;
     }
 

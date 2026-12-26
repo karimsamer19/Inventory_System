@@ -30,13 +30,15 @@ public class UserRepository : IUserRepository
     public async Task<User?> GetByEmailAsync(string email, CancellationToken cancellationToken = default)
     {
         string? normalizedEmail = _normalizer.NormalizeEmail(email);
-        return await _context.Users.FirstOrDefaultAsync(user => user.NormalizedEmail == normalizedEmail, cancellationToken);
+        return await _context.Users.Include(user => user.Role)
+            .ThenInclude(role => role.RolePermissions)
+            .FirstOrDefaultAsync(user => user.NormalizedEmail == normalizedEmail, cancellationToken);
     }
     public async Task<User?> FindByNameAsync(string username, CancellationToken cancellationToken = default)
     {
         string? normalizedUsername = _normalizer.NormalizeName(username);
 
-        return await _context.Users.FirstOrDefaultAsync(
+        return await _context.Users.Include(user => user.Role).ThenInclude(role => role.RolePermissions).FirstOrDefaultAsync(
             user => user.NormalizedUserName == normalizedUsername, cancellationToken);
     }
 

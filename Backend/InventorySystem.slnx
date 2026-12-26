@@ -34,6 +34,7 @@
   <Folder Name="/tests/Modules/">
     <Project Path="tests/Modules/ProductModuleTests/ProductModuleTests.csproj" />
     <Project Path="tests/Modules/UserModuleTests/UserModuleTests.csproj" />
+    <Project Path="tests/Modules/WarehouseModuleTests/WarehouseModuleTests.csproj" />
   </Folder>
   <Folder Name="/tests/Modules/ProductModuleTests/" />
 </Solution>

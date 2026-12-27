@@ -6,22 +6,22 @@ using WarehouseModule.Domain.Validations;
 
 namespace WarehouseModule.Infrastructure.Persistence.Configuration;
 
-public sealed class WarehouseLocationConfiguration : IEntityTypeConfiguration<WarehouseLocation>
+public sealed class LocationConfiguration : IEntityTypeConfiguration<Location>
 {
-    public void Configure(EntityTypeBuilder<WarehouseLocation> builder)
+    public void Configure(EntityTypeBuilder<Location> builder)
     {
         builder.ToTable("WarehouseLocations");
         builder.HasKey(location => location.Id);
 
         builder.Property(location => location.Code)
-            .HasMaxLength(WarehouseLocationValidator.CodeMaxLength)
+            .HasMaxLength(LocationValidator.CodeMaxLength)
             .IsRequired();
 
         builder.HasIndex(location => location.Code).IsUnique();
 
         builder.Property(location => location.Name)
             .HasColumnType("citext")
-            .HasMaxLength(WarehouseLocationValidator.NameMaxLength)
+            .HasMaxLength(LocationValidator.NameMaxLength)
             .IsRequired();
 
         builder.HasIndex(location => location.Name).IsUnique();

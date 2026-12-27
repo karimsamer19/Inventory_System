@@ -6,7 +6,7 @@ using WarehouseModule.Domain.Validations;
 
 namespace WarehouseModule.Domain.Entities;
 
-public class WarehouseEmployee
+public class Employee
 {
     [Key]
     public Guid Id { get; private set; }
@@ -19,21 +19,21 @@ public class WarehouseEmployee
 
     public Guid WarehousePositionId { get; private set; }
     [ForeignKey(nameof(WarehousePositionId))]
-    public WarehousePosition WarehousePosition { get; private set; } = null!;
+    public Position Position { get; private set; } = null!;
 
     public DateTime AssignedAt { get; private set; }
     public string AssignedById { get; private set; } = null!;
     public DateTime? EndAt { get; private set; }
 
-    public WarehouseEmployeeStatus Status { get; private set; }
+    public EmployeeStatus Status { get; private set; }
 
 
     public DateTime? UpdatedAt { get; private set; }
     public string? UpdatedBy { get; private set; } = null!;
 
-    protected WarehouseEmployee() { }
+    protected Employee() { }
 
-    public WarehouseEmployee(
+    public Employee(
         string userId,
         Guid warehouseId,
         Guid warehouseRoleId,
@@ -41,18 +41,18 @@ public class WarehouseEmployee
         DateTime? endAt = null
         )
     {
-        if (!WarehouseEmployeeValidator.IsUserIdValid(userId))
-            throw WarehouseEmployeeErrors.InvalidUserId();
-        if (!WarehouseEmployeeValidator.IsWarehouseIdValid(warehouseId))
-            throw WarehouseEmployeeErrors.InvalidWarehouseId();
-        if (!WarehouseEmployeeValidator.IsWarehouseRoleIdValid(warehouseRoleId))
-            throw WarehouseEmployeeErrors.InvalidWarehouseRoleId();
-        if (!WarehouseEmployeeValidator.IsAssignedByValid(assignedById))
-            throw WarehouseEmployeeErrors.InvalidAssignedBy();
+        if (!EmployeeValidator.IsUserIdValid(userId))
+            throw EmployeeErrors.InvalidUserId();
+        if (!EmployeeValidator.IsWarehouseIdValid(warehouseId))
+            throw EmployeeErrors.InvalidWarehouseId();
+        if (!EmployeeValidator.IsWarehouseRoleIdValid(warehouseRoleId))
+            throw EmployeeErrors.InvalidWarehouseRoleId();
+        if (!EmployeeValidator.IsAssignedByValid(assignedById))
+            throw EmployeeErrors.InvalidAssignedBy();
 
         var assignedAt = DateTime.UtcNow;
-        if (!WarehouseEmployeeValidator.IsEndAtValid(assignedAt, endAt))
-            throw WarehouseEmployeeErrors.InvalidEndAt();
+        if (!EmployeeValidator.IsEndAtValid(assignedAt, endAt))
+            throw EmployeeErrors.InvalidEndAt();
 
         Id = Guid.CreateVersion7();
         UserId = userId.Trim();
@@ -61,7 +61,7 @@ public class WarehouseEmployee
         AssignedById = assignedById.Trim();
         AssignedAt = assignedAt;
         EndAt = endAt;
-        Status = WarehouseEmployeeStatus.Active;
+        Status = EmployeeStatus.Active;
     }
 
     public void ChangePosition(Guid newWarehousePositionId, string updatedBy)
@@ -69,8 +69,8 @@ public class WarehouseEmployee
         EnsureCanModify(updatedBy);
         EnsureNotEnded();
 
-        if (!WarehouseEmployeeValidator.IsWarehouseRoleIdValid(newWarehousePositionId))
-            throw WarehouseEmployeeErrors.InvalidWarehouseRoleId();
+        if (!EmployeeValidator.IsWarehouseRoleIdValid(newWarehousePositionId))
+            throw EmployeeErrors.InvalidWarehouseRoleId();
 
         WarehousePositionId = newWarehousePositionId;
         Touch(updatedBy);
@@ -85,7 +85,7 @@ public class WarehouseEmployee
         if (EndAt is null || EndAt > now)
             EndAt = now;
 
-        Status = WarehouseEmployeeStatus.Ended;
+        Status = EmployeeStatus.Ended;
         Touch(endedById);
     }
 
@@ -94,10 +94,10 @@ public class WarehouseEmployee
         EnsureCanModify(endedById);
         EnsureNotEnded();
 
-        if (Status != WarehouseEmployeeStatus.Active)
-            throw WarehouseEmployeeErrors.InvalidStatusTransition();
+        if (Status != EmployeeStatus.Active)
+            throw EmployeeErrors.InvalidStatusTransition();
 
-        Status = WarehouseEmployeeStatus.Suspended;
+        Status = EmployeeStatus.Suspended;
         Touch(endedById);
     }
 
@@ -107,12 +107,12 @@ public class WarehouseEmployee
         EnsureNotEnded();
 
         if (EndAt <= DateTime.UtcNow)
-            throw WarehouseEmployeeErrors.AssignmentAlreadyEnded();
+            throw EmployeeErrors.AssignmentAlreadyEnded();
 
-        if (Status != WarehouseEmployeeStatus.Suspended)
-            throw WarehouseEmployeeErrors.InvalidStatusTransition();
+        if (Status != EmployeeStatus.Suspended)
+            throw EmployeeErrors.InvalidStatusTransition();
 
-        Status = WarehouseEmployeeStatus.Active;
+        Status = EmployeeStatus.Active;
         Touch(endedById);
     }
     public void Extend(DateTime newEndAt, string updatedById)
@@ -121,7 +121,7 @@ public class WarehouseEmployee
         EnsureNotEnded();
 
         if (newEndAt <= DateTime.UtcNow || EndAt is null || newEndAt <= EndAt)
-            throw WarehouseEmployeeErrors.InvalidEndAt();
+            throw EmployeeErrors.InvalidEndAt();
 
         EndAt = newEndAt;
         Touch(updatedById);
@@ -135,8 +135,8 @@ public class WarehouseEmployee
 
     private void EnsureNotEnded()
     {
-        if (Status == WarehouseEmployeeStatus.Ended)
-            throw WarehouseEmployeeErrors.AssignmentAlreadyEnded();
+        if (Status == EmployeeStatus.Ended)
+            throw EmployeeErrors.AssignmentAlreadyEnded();
     }
 
     private void Touch(string updatedById)

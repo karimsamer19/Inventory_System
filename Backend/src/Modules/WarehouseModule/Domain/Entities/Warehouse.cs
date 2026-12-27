@@ -10,14 +10,20 @@ public class Warehouse
 {
     [Key]
     public Guid Id { get; private set; }
+    // Info
     [MinLength(WarehouseValidator.NameMinLength), MaxLength(WarehouseValidator.NameMaxLength)]
     public string Name { get; private set; } = null!;
+    
     [MinLength(WarehouseValidator.CodeMinLength), MaxLength(WarehouseValidator.CodeMaxLength)]
     public string Code { get; private set; } = null!;
     public Address Address { get; private set; } = null!;
     public WarehouseStatus Status { get; private set; }
+    
+    // Create
     public DateTime CreatedAt { get; private set; }
     public string CreatedById { get; private set; } = null!;
+    
+    // Update
     public DateTime? UpdatedAt { get; private set; }
     public string? UpdatedById { get; private set; }
 

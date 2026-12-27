@@ -1,6 +1,6 @@
 namespace WarehouseModule.Domain.Validations;
 
-public static class WarehouseEmployeeValidator
+public static class EmployeeValidator
 {
     public static bool IsUserIdValid(string? userId)
         => !string.IsNullOrWhiteSpace(userId);

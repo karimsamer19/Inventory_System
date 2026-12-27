@@ -9,11 +9,11 @@ public static class WarehousePositionTestData
 
     public const string ValidName = "Warehouse Manager";
 
-    public static WarehousePosition CreatePosition(
+    public static Position CreatePosition(
         string name = ValidName,
         string? createdById = null)
     {
-        return new WarehousePosition(
+        return new Position(
             name: name,
             createdById: createdById ?? ValidCreatorId);
     }

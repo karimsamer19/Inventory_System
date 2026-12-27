@@ -6,5 +6,4 @@ public interface IEmployeeQueryRepository
 {
     Task<ICollection<Employee>> Employees(CancellationToken cancellationToken = default);
     Task<Employee?> FindEmployeeById(Guid Id, CancellationToken cancellationToken = default);
-    Task<Employee?> FindEmployeeByName(string Name, CancellationToken cancellationToken = default);
 }

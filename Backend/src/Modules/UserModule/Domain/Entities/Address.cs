@@ -3,12 +3,12 @@ namespace UserModule.Domain.Entities;
 
 public sealed record Address
 {
-    public string Country { get; private set; }
-    public string City { get; private set; }
-    public string Street { get; private set; }
-    public string BuildingNumber { get; private set; }
-    public string? ApartmentNumber { get; private set; }
-    public string? PostalCode { get; private set; }
+    public string Country { get; private set; } = null!;
+    public string City { get; private set; } = null!;
+    public string Street { get; private set; } = null!;
+    public string BuildingNumber { get; private set; } = null!;
+    public string? ApartmentNumber { get; private set; } = null!;
+    public string? PostalCode { get; private set; } = null!;
 
     private Address() { }
 

@@ -3,7 +3,7 @@ using Mediator;
 using ProductModule.Application.Common.Mappings;
 using ProductModule.Application.DTOs.UnitOfMeasurementDTOs.Responses;
 using ProductModule.Application.Interfaces.Persistence.Repositories.UnitOfMeasurementRepositories;
-using ProductModule.Application.Persistence.UnitOfWork;
+using ProductModule.Application.Interfaces.Persistence.UnitOfWork;
 using ProductModule.Domain.Entities;
 
 namespace ProductModule.Application.Features.UnitOfMeasurementFeatures.Commands.CreateUnit;

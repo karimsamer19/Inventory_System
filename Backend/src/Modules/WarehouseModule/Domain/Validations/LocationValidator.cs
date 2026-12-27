@@ -2,7 +2,7 @@ using WarehouseModule.Domain.Enums;
 
 namespace WarehouseModule.Domain.Validations;
 
-public static class WarehouseLocationValidator
+public static class LocationValidator
 {
     public const int NameMinLength = 2;
     public const int NameMaxLength = 100;

@@ -6,9 +6,9 @@ using WarehouseModule.Domain.Enums;
 
 namespace WarehouseModule.Infrastructure.Persistence.Configuration;
 
-public sealed class WarehouseEmployeeConfiguration : IEntityTypeConfiguration<WarehouseEmployee>
+public sealed class EmployeeConfiguration : IEntityTypeConfiguration<Employee>
 {
-    public void Configure(EntityTypeBuilder<WarehouseEmployee> builder)
+    public void Configure(EntityTypeBuilder<Employee> builder)
     {
         builder.ToTable("WarehouseEmployees");
         builder.HasKey(e => e.Id);
@@ -18,14 +18,14 @@ public sealed class WarehouseEmployeeConfiguration : IEntityTypeConfiguration<Wa
 
         builder.HasIndex(e => new { e.WarehouseId, e.UserId })
             .IsUnique()
-            .HasFilter($"\"Status\" <> {(int)WarehouseEmployeeStatus.Ended}");
+            .HasFilter($"\"Status\" <> {(int)EmployeeStatus.Ended}");
 
         builder.HasOne(e => e.Warehouse)
             .WithMany()
             .HasForeignKey(e => e.WarehouseId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne(e => e.WarehousePosition)
+        builder.HasOne(e => e.Position)
             .WithMany()
             .HasForeignKey(e => e.WarehousePositionId) 
             .OnDelete(DeleteBehavior.Restrict);

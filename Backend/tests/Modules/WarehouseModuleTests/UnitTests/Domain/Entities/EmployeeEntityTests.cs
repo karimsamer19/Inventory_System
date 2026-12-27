@@ -19,7 +19,7 @@ public class WarehouseEmployeeEntityTests
         Assert.AreEqual(ValidPositionId, employee.WarehousePositionId);
         Assert.AreEqual(ValidAssignedById, employee.AssignedById);
         Assert.AreEqual(endAt, employee.EndAt);
-        Assert.AreEqual(WarehouseEmployeeStatus.Active, employee.Status);
+        Assert.AreEqual(EmployeeStatus.Active, employee.Status);
     }
 
     [TestMethod]
@@ -56,10 +56,10 @@ public class WarehouseEmployeeEntityTests
         var employee = CreateEmployee(endAt: DateTime.UtcNow.AddDays(10));
 
         employee.Suspend(ValidUpdaterId);
-        Assert.AreEqual(WarehouseEmployeeStatus.Suspended, employee.Status);
+        Assert.AreEqual(EmployeeStatus.Suspended, employee.Status);
 
         employee.Reactivate(ValidUpdaterId);
-        Assert.AreEqual(WarehouseEmployeeStatus.Active, employee.Status);
+        Assert.AreEqual(EmployeeStatus.Active, employee.Status);
     }
 
     [TestMethod]
@@ -90,7 +90,7 @@ public class WarehouseEmployeeEntityTests
 
         employee.EndAssignment(ValidUpdaterId);
 
-        Assert.AreEqual(WarehouseEmployeeStatus.Ended, employee.Status);
+        Assert.AreEqual(EmployeeStatus.Ended, employee.Status);
         Assert.Throws<DomainException>(() => employee.ChangePosition(Guid.NewGuid(), ValidUpdaterId));
         Assert.Throws<DomainException>(() => employee.Suspend(ValidUpdaterId));
     }

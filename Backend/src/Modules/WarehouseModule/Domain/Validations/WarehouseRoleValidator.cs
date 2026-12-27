@@ -1,6 +1,6 @@
 namespace WarehouseModule.Domain.Validations;
 
-public static class WarehousePositionValidator
+public static class PositionValidator
 {
     public const int NameMinLength = 2;
     public const int NameMaxLength = 100;

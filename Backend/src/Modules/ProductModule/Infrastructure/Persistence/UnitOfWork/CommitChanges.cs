@@ -1,4 +1,4 @@
-using ProductModule.Application.Persistence.UnitOfWork;
+using ProductModule.Application.Interfaces.Persistence.UnitOfWork;
 namespace ProductModule.Infrastructure.Persistence.UnitOfWork;
 
 public class CommitChanges(ProductDbContext context) : ICommitChanges

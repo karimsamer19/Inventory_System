@@ -6,7 +6,7 @@ using ProductModule.Application.Common.Mappings;
 using ProductModule.Application.DTOs.BrandDTOs.Requests;
 using ProductModule.Application.DTOs.BrandDTOs.Responses;
 using ProductModule.Application.Interfaces.Persistence.Repositories.BrandRepositories;
-using ProductModule.Application.Persistence.UnitOfWork;
+using ProductModule.Application.Interfaces.Persistence.UnitOfWork;
 using ProductModule.Domain.Entities;
 
 namespace ProductModule.Application.Features.BrandFeatures.Commands.CreateBrand;
@@ -22,7 +22,7 @@ public class CreateBrandHandler(
 
         // Create Brand
         Brand brand = BrandMapper.ToBrand(request.CreatedBy, dto);
-        
+
         // Add To Database
         await brandCommandRepository.AddAsync(brand, cancellationToken);
 
@@ -31,7 +31,7 @@ public class CreateBrandHandler(
 
         // Create response dto
         BrandResponse brandResponse = BrandMapper.ToBrandResponse(brand);
-        
+
         // Return Result
         return Result.Success(brandResponse);
     }

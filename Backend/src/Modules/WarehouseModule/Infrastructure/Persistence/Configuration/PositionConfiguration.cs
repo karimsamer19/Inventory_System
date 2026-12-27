@@ -5,15 +5,15 @@ using WarehouseModule.Domain.Validations;
 
 namespace WarehouseModule.Infrastructure.Persistence.Configuration;
 
-public sealed class WarehousePositionConfiguration : IEntityTypeConfiguration<WarehousePosition>
+public sealed class PositionConfiguration : IEntityTypeConfiguration<Position>
 {
-    public void Configure(EntityTypeBuilder<WarehousePosition> builder)
+    public void Configure(EntityTypeBuilder<Position> builder)
     {
         builder.ToTable("WarehousePositions");
         builder.HasKey(p => p.Id);
 
         builder.Property(p => p.Name)
-            .HasMaxLength(WarehousePositionValidator.NameMaxLength)
+            .HasMaxLength(PositionValidator.NameMaxLength)
             .HasColumnType("citext")
             .IsRequired();
 

@@ -15,7 +15,7 @@ public class WarehousePositionEntityTests
         Assert.AreNotEqual(Guid.Empty, position.Id);
         Assert.AreEqual(ValidName, position.Name);
         Assert.AreEqual(ValidCreatorId, position.CreatedById);
-        Assert.AreEqual(WarehousePositionStatus.Active, position.Status);
+        Assert.AreEqual(PositionStatus.Active, position.Status);
         Assert.IsTrue(position.IsActive());
     }
 
@@ -51,11 +51,11 @@ public class WarehousePositionEntityTests
         var position = CreatePosition();
 
         position.Deactivate(ValidUpdaterId);
-        Assert.AreEqual(WarehousePositionStatus.Inactive, position.Status);
+        Assert.AreEqual(PositionStatus.Inactive, position.Status);
         Assert.IsFalse(position.IsActive());
 
         position.Activate(ValidUpdaterId);
-        Assert.AreEqual(WarehousePositionStatus.Active, position.Status);
+        Assert.AreEqual(PositionStatus.Active, position.Status);
         Assert.IsTrue(position.IsActive());
     }
 

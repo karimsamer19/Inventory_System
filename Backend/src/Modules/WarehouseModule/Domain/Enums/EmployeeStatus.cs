@@ -1,6 +1,6 @@
 namespace WarehouseModule.Domain.Enums;
 
-public enum WarehouseEmployeeStatus
+public enum EmployeeStatus
 {
     Active = 1,
     Ended = 2,

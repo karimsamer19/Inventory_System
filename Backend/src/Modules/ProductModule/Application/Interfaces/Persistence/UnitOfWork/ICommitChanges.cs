@@ -1,4 +1,4 @@
-namespace ProductModule.Application.Persistence.UnitOfWork;
+namespace ProductModule.Application.Interfaces.Persistence.UnitOfWork;
 
 public interface ICommitChanges
 {

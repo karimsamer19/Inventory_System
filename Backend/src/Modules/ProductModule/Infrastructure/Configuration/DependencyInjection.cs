@@ -6,7 +6,7 @@ using ProductModule.Application.Interfaces.Persistence.Repositories.BrandReposit
 using ProductModule.Application.Interfaces.Persistence.Repositories.CategoryRepositories;
 using ProductModule.Application.Interfaces.Persistence.Repositories.ProductRepositories;
 using ProductModule.Application.Interfaces.Persistence.Repositories.UnitOfMeasurementRepositories;
-using ProductModule.Application.Persistence.UnitOfWork;
+using ProductModule.Application.Interfaces.Persistence.UnitOfWork;
 using ProductModule.Infrastructure.Persistence;
 using ProductModule.Infrastructure.Persistence.Repositories.BrandRepository;
 using ProductModule.Infrastructure.Persistence.Repositories.CategoryRepository;
@@ -29,16 +29,16 @@ public static class DependencyInjection
 
         // Inject Services
         services.AddScoped<ICommitChanges, CommitChanges>();
-        
+
         services.AddScoped<IProductCommandRepository, ProductCommandRepository>();
         services.AddScoped<IProductRepository, ProductRepository>();
-        
+
         services.AddScoped<IBrandCommandRepository, BrandCommandRepository>();
         services.AddScoped<IBrandRepository, BrandRepository>();
-        
+
         services.AddScoped<ICategoryCommandRepository, CategoryCommandRepository>();
         services.AddScoped<ICategoryRepository, CategoryRepository>();
-        
+
         services.AddScoped<IUnitOfMeasurementCommandRepository, UnitOfMeasurementCommandRepository>();
         services.AddScoped<IUnitOfMeasurementRepository, UnitOfMeasurementRepository>();
 

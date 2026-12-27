@@ -13,11 +13,11 @@ public class RolePermission
 
     public Guid PermissionId { get; private set; }
     [ForeignKey(nameof(PermissionId))]
-    public Permission Permission { get; private set; }
+    public Permission Permission { get; private set; } = null!;
 
     public Guid RoleId { get; private set; }
     [ForeignKey(nameof(RoleId))]
-    public Role Role { get; private set; }
+    public Role Role { get; private set; } = null!;
     public PermissionStatus Status { get; private set; }
     private RolePermission() { }
 

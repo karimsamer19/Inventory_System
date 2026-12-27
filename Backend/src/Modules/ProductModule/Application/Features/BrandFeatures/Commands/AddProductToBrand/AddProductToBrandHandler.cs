@@ -3,7 +3,7 @@ using Ardalis.Result;
 using Mediator;
 using ProductModule.Application.Interfaces.Persistence.Repositories.BrandRepositories;
 using ProductModule.Application.Interfaces.Persistence.Repositories.ProductRepositories;
-using ProductModule.Application.Persistence.UnitOfWork;
+using ProductModule.Application.Interfaces.Persistence.UnitOfWork;
 using ProductModule.Domain.Entities;
 
 namespace ProductModule.Application.Features.BrandFeatures.Commands.AddProductToBrand;
@@ -15,7 +15,7 @@ public class AddProductToBrandHandler(
 ) : IRequestHandler<AddProductToBrandCommand, Result>
 {
     public async ValueTask<Result> Handle(AddProductToBrandCommand request, CancellationToken cancellationToken)
-    { 
+    {
         // Find Product
         Product? product = await productRepository.FindProductByIdAsync(request.ProductId, cancellationToken);
         if (product == null)

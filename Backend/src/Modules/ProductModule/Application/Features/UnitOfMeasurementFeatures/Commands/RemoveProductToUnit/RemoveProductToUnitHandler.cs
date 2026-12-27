@@ -3,7 +3,7 @@ using Ardalis.Result;
 using Mediator;
 using ProductModule.Application.Interfaces.Persistence.Repositories.ProductRepositories;
 using ProductModule.Application.Interfaces.Persistence.Repositories.UnitOfMeasurementRepositories;
-using ProductModule.Application.Persistence.UnitOfWork;
+using ProductModule.Application.Interfaces.Persistence.UnitOfWork;
 using ProductModule.Domain.Entities;
 
 namespace ProductModule.Application.Features.UnitOfMeasurementFeatures.Commands.RemoveProductToUnit;
@@ -23,7 +23,7 @@ public class RemoveProductToUnitHandler(
 
         // Find unit
         UnitOfMeasurement? unit = await unitOfMeasurementRepository.FindByIdAsync(request.UnitId, cancellationToken);
-        
+
         if (unit == null)
             return Result.NotFound($"The Unit Of Measurement with id: {request.UnitId} is not found");
 

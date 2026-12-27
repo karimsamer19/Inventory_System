@@ -10,14 +10,14 @@ public static class WarehouseEmployeeTestData
     public static readonly Guid ValidWarehouseId = Guid.NewGuid();
     public static readonly Guid ValidPositionId = Guid.NewGuid();
 
-    public static WarehouseEmployee CreateEmployee(
+    public static Employee CreateEmployee(
         string? userId = null,
         Guid? warehouseId = null,
         Guid? positionId = null,
         string? assignedById = null,
         DateTime? endAt = null)
     {
-        return new WarehouseEmployee(
+        return new Employee(
             userId: userId ?? ValidUserId,
             warehouseId: warehouseId ?? ValidWarehouseId,
             warehouseRoleId: positionId ?? ValidPositionId,

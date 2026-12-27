@@ -1,6 +1,6 @@
 namespace WarehouseModule.Domain.Errors;
 
-public static class WarehouseEmployeeErrors
+public static class EmployeeErrors
 {
     public static DomainException InvalidUserId() =>
         CommonErrors.InvalidId("User");

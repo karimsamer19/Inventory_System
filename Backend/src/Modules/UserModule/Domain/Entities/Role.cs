@@ -16,9 +16,9 @@ public class Role
     public Guid Id { get; private set; }
     [Required]
     [MinLength(TitleMinLength), MaxLength(TitleMaxLength)]
-    public string Title { get; private set; }
+    public string Title { get; private set; } = null!;
     [MinLength(DescriptionMinLength), MaxLength(DescriptionMaxLength)]
-    public string Description { get; private set; }
+    public string Description { get; private set; } = null!;
     public ICollection<RolePermission> RolePermissions { get; private set; }
         = new List<RolePermission>();
 

@@ -1,7 +1,7 @@
 using Ardalis.Result;
 using Mediator;
 using ProductModule.Application.Interfaces.Persistence.Repositories.UnitOfMeasurementRepositories;
-using ProductModule.Application.Persistence.UnitOfWork;
+using ProductModule.Application.Interfaces.Persistence.UnitOfWork;
 using ProductModule.Domain.Entities;
 using ProductModule.Domain.Enums;
 

@@ -19,7 +19,7 @@ public class WarehouseLocationEntityTests
         Assert.AreEqual(ValidLocationTypeId, location.LocationTypeId);
         Assert.AreEqual(ValidParentLocationId, location.ParentLocationId);
         Assert.AreEqual(LocationPurpose.Storage, location.LocationPurpose);
-        Assert.AreEqual(WarehouseLocationStatus.Draft, location.Status);
+        Assert.AreEqual(LocationStatus.Draft, location.Status);
         Assert.IsTrue(location.IsDraft());
     }
 

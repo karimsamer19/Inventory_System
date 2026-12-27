@@ -13,9 +13,9 @@ public class Permission
     public Guid Id { get; private set; }
     [Required]
     [MinLength(TitleMinLength), MaxLength(TitleMaxLength)]
-    public string Title { get; private set; }
+    public string Title { get; private set; } = null!;
     [MinLength(DescriptionMinLength), MaxLength(DescriptionMaxLength)]
-    public string Description { get; private set; }
+    public string Description { get; private set; } = null!;
     public DateTime CreatedAt { get; private set; } = DateTime.UtcNow;
 
     public ICollection<RolePermission> RolesPermission { get; private set; }

@@ -1,11 +1,10 @@
-using System;
 using Ardalis.Result;
 using Mediator;
 using ProductModule.Application.Common.Mappings;
 using ProductModule.Application.DTOs.BrandDTOs.Requests;
 using ProductModule.Application.DTOs.BrandDTOs.Responses;
 using ProductModule.Application.Interfaces.Persistence.Repositories.BrandRepositories;
-using ProductModule.Application.Persistence.UnitOfWork;
+using ProductModule.Application.Interfaces.Persistence.UnitOfWork;
 using ProductModule.Domain.Entities;
 
 namespace ProductModule.Application.Features.BrandFeatures.Commands.UpdateBrandInfo;
@@ -18,7 +17,7 @@ public class UpdateBrandInfoHandler(
     public async ValueTask<Result<BrandResponse>> Handle(UpdateBrandInfoCommand request, CancellationToken cancellationToken = default)
     {
         UpdateBrandInfoRequest dto = request.Dto;
-        
+
         // Check Data
         Brand? brand = await brandRepository.FindById(request.BrandId, cancellationToken);
 

@@ -15,7 +15,7 @@ public static class WarehouseLocationTestData
     public const string ValidCode = "zone-a";
     public const string ExpectedCode = "ZONE-A";
 
-    public static WarehouseLocation CreateLocation(
+    public static Location CreateLocation(
         string name = ValidName,
         string code = ValidCode,
         Guid? warehouseId = null,
@@ -24,7 +24,7 @@ public static class WarehouseLocationTestData
         string? createdById = null,
         Guid? parentLocationId = null)
     {
-        return new WarehouseLocation(
+        return new Location(
             name: name,
             code: code,
             warehouseId: warehouseId ?? ValidWarehouseId,
@@ -34,14 +34,14 @@ public static class WarehouseLocationTestData
             parentLocationId: parentLocationId);
     }
 
-    public static WarehouseLocation CreateActiveLocation()
+    public static Location CreateActiveLocation()
     {
         var location = CreateLocation();
         location.Activate(ValidUpdaterId);
         return location;
     }
 
-    public static WarehouseLocation CreateArchivedLocation()
+    public static Location CreateArchivedLocation()
     {
         var location = CreateLocation();
         location.Archive(ValidUpdaterId);

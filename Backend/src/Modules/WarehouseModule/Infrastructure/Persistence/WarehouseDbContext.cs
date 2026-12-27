@@ -11,9 +11,9 @@ public class WarehouseDbContext : DbContext
 
     }
     public DbSet<Warehouse> Warehouses => Set<Warehouse>();
-    public DbSet<WarehouseEmployee> Employees => Set<WarehouseEmployee>();
-    public DbSet<WarehouseLocation> Locations => Set<WarehouseLocation>();
-    public DbSet<WarehousePosition> Positions => Set<WarehousePosition>();
+    public DbSet<Employee> Employees => Set<Employee>();
+    public DbSet<Location> Locations => Set<Location>();
+    public DbSet<Position> Positions => Set<Position>();
     public DbSet<LocationType> LocationTypes => Set<LocationType>();
     public DbSet<LocationTypeRule> LocationTypeRules => Set<LocationTypeRule>();
 

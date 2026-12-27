@@ -5,45 +5,45 @@ using WarehouseModule.Domain.Validations;
 
 namespace WarehouseModule.Domain.Entities;
 
-public class WarehousePosition
+public class Position
 {
     [Key]
     public Guid Id { get; private set; }
 
-    [MinLength(WarehousePositionValidator.NameMinLength), MaxLength(WarehousePositionValidator.NameMaxLength)]
+    [MinLength(PositionValidator.NameMinLength), MaxLength(PositionValidator.NameMaxLength)]
     public string Name { get; private set; } = null!;
 
-    public WarehousePositionStatus Status { get; private set; }
+    public PositionStatus Status { get; private set; }
 
     public DateTime CreatedAt { get; private set; }
     public string CreatedById { get; private set; } = null!;
     public DateTime? UpdatedAt { get; private set; }
     public string? UpdatedById { get; private set; }
 
-    protected WarehousePosition() { }
+    protected Position() { }
 
-    public WarehousePosition(string name, string createdById)
+    public Position(string name, string createdById)
     {
-        if (!WarehousePositionValidator.IsNameValid(name))
-            throw WarehousePositionErrors.InvalidName();
+        if (!PositionValidator.IsNameValid(name))
+            throw PositionErrors.InvalidName();
         if (string.IsNullOrWhiteSpace(createdById))
-            throw WarehousePositionErrors.InvalidCreatedBy();
+            throw PositionErrors.InvalidCreatedBy();
 
         Id = Guid.CreateVersion7();
         Name = name.Trim();
-        Status = WarehousePositionStatus.Active;
+        Status = PositionStatus.Active;
         CreatedById = createdById.Trim();
         CreatedAt = DateTime.UtcNow;
     }
 
-    public bool IsActive() => Status == WarehousePositionStatus.Active;
+    public bool IsActive() => Status == PositionStatus.Active;
 
     public void UpdateName(string name, string updatedById)
     {
         EnsureValidUser(updatedById);
 
-        if (!WarehousePositionValidator.IsNameValid(name))
-            throw WarehousePositionErrors.InvalidName();
+        if (!PositionValidator.IsNameValid(name))
+            throw PositionErrors.InvalidName();
 
         Name = name.Trim();
         Touch(updatedById);
@@ -54,9 +54,9 @@ public class WarehousePosition
         EnsureValidUser(updatedById);
 
         if (IsActive())
-            throw WarehousePositionErrors.InvalidStatusTransition();
+            throw PositionErrors.InvalidStatusTransition();
 
-        Status = WarehousePositionStatus.Active;
+        Status = PositionStatus.Active;
         Touch(updatedById);
     }
 
@@ -65,16 +65,16 @@ public class WarehousePosition
         EnsureValidUser(updatedById);
 
         if (!IsActive())
-            throw WarehousePositionErrors.InvalidStatusTransition();
+            throw PositionErrors.InvalidStatusTransition();
 
-        Status = WarehousePositionStatus.Inactive;
+        Status = PositionStatus.Inactive;
         Touch(updatedById);
     }
 
     private static void EnsureValidUser(string userId)
     {
         if (string.IsNullOrWhiteSpace(userId))
-            throw WarehousePositionErrors.InvalidUpdatedBy();
+            throw PositionErrors.InvalidUpdatedBy();
     }
 
     private void Touch(string updatedById)

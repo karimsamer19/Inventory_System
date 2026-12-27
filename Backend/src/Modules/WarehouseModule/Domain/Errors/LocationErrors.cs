@@ -2,19 +2,19 @@ using WarehouseModule.Domain.Validations;
 
 namespace WarehouseModule.Domain.Errors;
 
-public static class WarehouseLocationErrors
+public static class LocationErrors
 {
     public static DomainException InvalidName() =>
         CommonErrors.InvalidString(
             "Location name",
-            WarehouseLocationValidator.NameMinLength,
-            WarehouseLocationValidator.NameMaxLength);
+            LocationValidator.NameMinLength,
+            LocationValidator.NameMaxLength);
 
     public static DomainException InvalidCode() =>
         CommonErrors.InvalidString(
             "Location code",
-            WarehouseLocationValidator.CodeMinLength,
-            WarehouseLocationValidator.CodeMaxLength);
+            LocationValidator.CodeMinLength,
+            LocationValidator.CodeMaxLength);
 
     public static DomainException InvalidWarehouseId() =>
         CommonErrors.InvalidId("Warehouse");

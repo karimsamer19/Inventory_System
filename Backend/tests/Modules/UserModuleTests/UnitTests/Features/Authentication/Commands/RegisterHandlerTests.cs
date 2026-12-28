@@ -1,3 +1,4 @@
+using Ardalis.Result;
 using UserModule.Application.Common.Results.Enums;
 using UserModule.Application.Common.Results.Helpers;
 using UserModule.Application.DTOs.Authentication.Commands.Register;
@@ -37,7 +38,7 @@ public class RegisterHandlerTests
 
         var result = await handler.Handle(ValidCommand(), cts.Token);
 
-        Assert.AreSame(identityService.CreateResult, result);
+        Assert.AreEqual(ResultStatus.Error, result.Status);
         Assert.IsNotNull(identityService.CreatedUser);
         Assert.AreEqual(role.Id, identityService.CreatedUser.RoleId);
         Assert.AreEqual("jane.doe@example.com", identityService.CreatedUser.Email);
@@ -57,9 +58,9 @@ public class RegisterHandlerTests
             roleRepository,
             new RegisterValidator());
 
-        var result = await handler.Handle(ValidCommand());
+        var result = await handler.Handle(ValidCommand(), CancellationToken.None);
 
-        Assert.AreEqual(EnOpreationResults.NotFound, result.Status);
+        Assert.AreEqual(ResultStatus.NotFound, result.Status);
         Assert.AreEqual(0, identityService.CreateCallCount);
     }
 
@@ -75,9 +76,9 @@ public class RegisterHandlerTests
         var invalidCommand = new RegisterCommand(
             new RegisterUserDto("", "", "invalid-email", "", "short", "different", null, null));
 
-        var result = await handler.Handle(invalidCommand);
+        var result = await handler.Handle(invalidCommand, CancellationToken.None);
 
-        Assert.AreEqual(EnOpreationResults.Failed, result.Status);
+        Assert.AreEqual(ResultStatus.Invalid, result.Status);
         Assert.AreEqual(0, roleRepository.FindDefaultRoleCallCount);
         Assert.AreEqual(0, identityService.CreateCallCount);
     }

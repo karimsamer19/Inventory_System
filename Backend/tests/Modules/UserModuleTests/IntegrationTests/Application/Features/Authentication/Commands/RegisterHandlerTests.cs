@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using UserModuleTests.Data;
-using UserModule.Application.Common.Results.Enums;
+using Ardalis.Result;
 using UserModule.Application.DTOs.Authentication.Commands.Register;
 using UserModule.Application.Features.Authentication.Commands.Register;
 using UserModule.Domain.Entities;
@@ -35,8 +35,8 @@ public class RegisterHandlerTests : AuthenticationHandlerTestBase
             new RegisterCommand(dto),
             CancellationToken.None);
 
-        Assert.IsTrue(result.Succeeded);
-        Assert.AreEqual(EnOpreationResults.Success, result.Status);
+        Assert.IsTrue(result.IsSuccess);
+        Assert.AreEqual(ResultStatus.Ok, result.Status);
 
         Context.ChangeTracker.Clear();
 
@@ -71,8 +71,8 @@ public class RegisterHandlerTests : AuthenticationHandlerTestBase
             new RegisterCommand(dto),
             CancellationToken.None);
 
-        Assert.IsFalse(result.Succeeded);
-        Assert.AreEqual(EnOpreationResults.Failed, result.Status);
+        Assert.IsFalse(result.IsSuccess);
+        Assert.AreEqual(ResultStatus.Invalid, result.Status);
         Assert.IsFalse(await Context.Users.AnyAsync(u => u.Email == email));
     }
 
@@ -94,8 +94,8 @@ public class RegisterHandlerTests : AuthenticationHandlerTestBase
             new RegisterCommand(dto),
             CancellationToken.None);
 
-        Assert.IsFalse(result.Succeeded);
-        Assert.AreEqual(EnOpreationResults.NotFound, result.Status);
+        Assert.IsFalse(result.IsSuccess);
+        Assert.AreEqual(ResultStatus.NotFound, result.Status);
         Assert.IsFalse(await Context.Users.AnyAsync(u => u.Email == email));
     }
 
@@ -120,8 +120,8 @@ public class RegisterHandlerTests : AuthenticationHandlerTestBase
             new RegisterCommand(dto),
             CancellationToken.None);
 
-        Assert.IsFalse(result.Succeeded);
-        Assert.AreEqual(EnOpreationResults.Failed, result.Status);
+        Assert.IsFalse(result.IsSuccess);
+        Assert.AreEqual(ResultStatus.Error, result.Status);
     }
 
     [TestMethod]
@@ -143,6 +143,6 @@ public class RegisterHandlerTests : AuthenticationHandlerTestBase
         await cts.CancelAsync();
 
         await Assert.ThrowsAsync<OperationCanceledException>(
-            () => CreateHandler().Handle(new RegisterCommand(dto), cts.Token));
+            async () => await CreateHandler().Handle(new RegisterCommand(dto), cts.Token));
     }
 }

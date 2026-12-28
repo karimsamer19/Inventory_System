@@ -1,17 +1,19 @@
+using Ardalis.Result;
+using Mediator;
 using UserModule.Application.DTOs.RoleDTOs.Queries;
-using UserModule.Application.Features.Common.Mapping;
+using UserModule.Application.Common.Mapping;
 using UserModule.Application.Interfaces.Persistence.Repositories;
 
 namespace UserModule.Application.Features.Roles.Queries.GetAllRoles;
 
-public class GetAllRolesHandler(IRoleRepository Repository)
+public class GetAllRolesHandler(IRoleRepository repository)
+    : IRequestHandler<GetAllRolesQuery, Result<IReadOnlyList<GetRoleDto>>>
 {
-    public async Task<IEnumerable<GetRoleDto>> Handle(
+    public async ValueTask<Result<IReadOnlyList<GetRoleDto>>> Handle(
         GetAllRolesQuery query,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
-        var roles = await Repository.GetAllAsync(cancellationToken);
-
-        return RoleMapper.ToRoleDtoList(roles);
+        var roles = await repository.GetAllAsync(cancellationToken);
+        return Result.Success(RoleMapper.ToRoleDtoList(roles));
     }
 }

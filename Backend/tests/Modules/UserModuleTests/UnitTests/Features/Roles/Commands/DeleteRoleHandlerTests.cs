@@ -1,4 +1,4 @@
-using UserModule.Application.Common.Results.Enums;
+using Ardalis.Result;
 using UserModule.Application.Features.Roles.Commands.DeleteRole;
 
 namespace UserModuleTests.UnitTests.Features.Roles.Commands;
@@ -18,7 +18,7 @@ public class DeleteRoleHandlerTests
 
         var result = await handler.Handle(new DeleteRoleCommand(role.Id), cts.Token);
 
-        Assert.AreEqual(EnOpreationResults.Success, result.Status);
+        Assert.AreEqual(ResultStatus.Ok, result.Status);
         Assert.AreSame(role, commandRepository.RemovedRole);
         Assert.AreEqual(role.Id, repository.RequestedId);
         Assert.AreEqual(1, commitChanges.CallCount);
@@ -35,7 +35,7 @@ public class DeleteRoleHandlerTests
 
         var result = await handler.Handle(new DeleteRoleCommand(Guid.NewGuid()), CancellationToken.None);
 
-        Assert.AreEqual(EnOpreationResults.NotFound, result.Status);
+        Assert.AreEqual(ResultStatus.NotFound, result.Status);
         Assert.IsNull(commandRepository.RemovedRole);
         Assert.AreEqual(0, commitChanges.CallCount);
     }

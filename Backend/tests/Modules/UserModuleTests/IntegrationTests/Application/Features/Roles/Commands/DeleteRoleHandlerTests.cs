@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using UserModule.Application.Common.Results.Enums;
+using Ardalis.Result;
 using UserModule.Application.Features.Roles.Commands.DeleteRole;
 
 namespace UserModuleTests.IntegrationTests.Application.Features.Roles.Commands;
@@ -20,8 +20,8 @@ public class DeleteRoleHandlerTests : RoleHandlerTestBase
             new DeleteRoleCommand(target.Id),
             CancellationToken.None);
 
-        Assert.IsTrue(result.Succeeded);
-        Assert.AreEqual(EnOpreationResults.Success, result.Status);
+        Assert.IsTrue(result.IsSuccess);
+        Assert.AreEqual(ResultStatus.Ok, result.Status);
 
         Context.ChangeTracker.Clear();
 
@@ -38,8 +38,8 @@ public class DeleteRoleHandlerTests : RoleHandlerTestBase
             new DeleteRoleCommand(Guid.NewGuid()),
             CancellationToken.None);
 
-        Assert.IsFalse(result.Succeeded);
-        Assert.AreEqual(EnOpreationResults.NotFound, result.Status);
+        Assert.IsFalse(result.IsSuccess);
+        Assert.AreEqual(ResultStatus.NotFound, result.Status);
         Assert.IsNotEmpty(result.Errors);
         Assert.IsTrue(await Context.roles.AnyAsync(r => r.Id == existing.Id));
     }
@@ -53,7 +53,7 @@ public class DeleteRoleHandlerTests : RoleHandlerTestBase
         await cts.CancelAsync();
 
         await Assert.ThrowsAsync<OperationCanceledException>(
-            () => CreateHandler().Handle(new DeleteRoleCommand(role.Id), cts.Token));
+            async () => await CreateHandler().Handle(new DeleteRoleCommand(role.Id), cts.Token));
 
         Context.ChangeTracker.Clear();
 

@@ -10,6 +10,7 @@ public sealed class PostgreSqlFixture
     public string ConnectionString =>
         _container.GetConnectionString();
 
+    [Obsolete]
     public PostgreSqlFixture()
     {
         _container = new PostgreSqlBuilder()

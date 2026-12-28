@@ -5,7 +5,7 @@ using UserModule.Application.DTOs.UserDTOs.Queries;
 using UserModule.Application.DTOs.UserDTOs.Commands;
 using UserModule.Domain.Entities;
 
-namespace UserModule.Application.Features.Common.Mapping;
+namespace UserModule.Application.Common.Mapping;
 
 public static class UserMapper
 {

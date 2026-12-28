@@ -1,4 +1,4 @@
-using UserModule.Application.Common.Results.Enums;
+using Ardalis.Result;
 using UserModule.Application.Features.Authentication.Queries.GetCurrentUser;
 
 namespace UserModuleTests.UnitTests.Features.Authentication.Queries;
@@ -14,9 +14,9 @@ public class GetCurrentUserHandlerTests
             new FakeAuthenticationCurrentUserService(),
             userRepository);
 
-        var result = await handler.Handle(new GetCurrentUserQuery());
+        var result = await handler.Handle(new GetCurrentUserQuery(), CancellationToken.None);
 
-        Assert.AreEqual(EnOpreationResults.Failed, result.Status);
+        Assert.AreEqual(ResultStatus.Unauthorized, result.Status);
         Assert.AreEqual(0, userRepository.GetByIdCallCount);
     }
 
@@ -28,9 +28,9 @@ public class GetCurrentUserHandlerTests
             new FakeAuthenticationCurrentUserService { UserId = AuthenticationTestData.UserId },
             userRepository);
 
-        var result = await handler.Handle(new GetCurrentUserQuery());
+        var result = await handler.Handle(new GetCurrentUserQuery(), CancellationToken.None);
 
-        Assert.AreEqual(EnOpreationResults.NotFound, result.Status);
+        Assert.AreEqual(ResultStatus.NotFound, result.Status);
         Assert.AreEqual(AuthenticationTestData.UserId, userRepository.RequestedId);
     }
 
@@ -46,13 +46,13 @@ public class GetCurrentUserHandlerTests
 
         var result = await handler.Handle(new GetCurrentUserQuery(), cts.Token);
 
-        Assert.IsTrue(result.Succeeded);
-        Assert.IsNotNull(result.Data);
-        Assert.AreEqual(user.Id, result.Data.Id);
-        Assert.AreEqual(user.FirstName, result.Data.FirstName);
-        Assert.AreEqual(user.LastName, result.Data.LastName);
-        Assert.AreEqual(user.Email, result.Data.Email);
-        Assert.AreEqual(user.UserName, result.Data.UserName);
+        Assert.IsTrue(result.IsSuccess);
+        Assert.IsNotNull(result.Value);
+        Assert.AreEqual(user.Id, result.Value.Id);
+        Assert.AreEqual(user.FirstName, result.Value.FirstName);
+        Assert.AreEqual(user.LastName, result.Value.LastName);
+        Assert.AreEqual(user.Email, result.Value.Email);
+        Assert.AreEqual(user.UserName, result.Value.UserName);
         Assert.AreEqual(cts.Token, userRepository.LastCancellationToken);
     }
 }

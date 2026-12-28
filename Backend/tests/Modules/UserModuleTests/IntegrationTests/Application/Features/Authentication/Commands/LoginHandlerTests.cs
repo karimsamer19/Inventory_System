@@ -2,7 +2,7 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
 using UserModuleTests.Data;
-using UserModule.Application.Common.Results.Enums;
+using Ardalis.Result;
 using UserModule.Application.DTOs.Authentication.Commands.Login;
 using UserModule.Application.Features.Authentication.Commands.Login;
 
@@ -32,20 +32,20 @@ public class LoginHandlerTests : AuthenticationHandlerTestBase
             new LoginCommand(new LoginUserDto(email, ValidPassword)),
             CancellationToken.None);
 
-        Assert.IsTrue(result.Succeeded);
-        Assert.AreEqual(EnOpreationResults.Success, result.Status);
-        Assert.IsNotNull(result.Data);
-        Assert.IsFalse(string.IsNullOrWhiteSpace(result.Data.AccessToken));
-        Assert.IsFalse(string.IsNullOrWhiteSpace(result.Data.RefreshToken));
+        Assert.IsTrue(result.IsSuccess);
+        Assert.AreEqual(ResultStatus.Ok, result.Status);
+        Assert.IsNotNull(result.Value);
+        Assert.IsFalse(string.IsNullOrWhiteSpace(result.Value.AccessToken));
+        Assert.IsFalse(string.IsNullOrWhiteSpace(result.Value.RefreshToken));
 
-        var jwt = new JwtSecurityTokenHandler().ReadJwtToken(result.Data.AccessToken);
+        var jwt = new JwtSecurityTokenHandler().ReadJwtToken(result.Value.AccessToken);
         Assert.AreEqual(user.Id, jwt.Subject);
         Assert.AreEqual(role.Title, jwt.Claims.First(c => c.Type == ClaimTypes.Role).Value);
         Assert.IsFalse(jwt.Claims.Any(c => c.Type == "permission"));
 
         Context.ChangeTracker.Clear();
 
-        var expectedHash = CreateTokenService().HashRefreshToken(result.Data.RefreshToken);
+        var expectedHash = CreateTokenService().HashRefreshToken(result.Value.RefreshToken);
         var savedToken = await Context.RefreshTokens.AsNoTracking()
             .SingleOrDefaultAsync(rt => rt.TokenHash == expectedHash);
 
@@ -64,8 +64,8 @@ public class LoginHandlerTests : AuthenticationHandlerTestBase
             new LoginCommand(new LoginUserDto(userName, ValidPassword)),
             CancellationToken.None);
 
-        Assert.IsTrue(result.Succeeded);
-        Assert.IsNotNull(result.Data);
+        Assert.IsTrue(result.IsSuccess);
+        Assert.IsNotNull(result.Value);
     }
 
     [TestMethod]
@@ -75,9 +75,9 @@ public class LoginHandlerTests : AuthenticationHandlerTestBase
             new LoginCommand(new LoginUserDto(string.Empty, string.Empty)),
             CancellationToken.None);
 
-        Assert.IsFalse(result.Succeeded);
-        Assert.AreEqual(EnOpreationResults.Failed, result.Status);
-        Assert.IsNotEmpty(result.Errors);
+        Assert.IsFalse(result.IsSuccess);
+        Assert.AreEqual(ResultStatus.Invalid, result.Status);
+        Assert.IsNotEmpty(result.ValidationErrors);
     }
 
     [TestMethod]
@@ -87,8 +87,8 @@ public class LoginHandlerTests : AuthenticationHandlerTestBase
             new LoginCommand(new LoginUserDto(UserTestData.UniqueEmail(), ValidPassword)),
             CancellationToken.None);
 
-        Assert.IsFalse(result.Succeeded);
-        Assert.AreEqual(EnOpreationResults.NotFound, result.Status);
+        Assert.IsFalse(result.IsSuccess);
+        Assert.AreEqual(ResultStatus.NotFound, result.Status);
     }
 
     [TestMethod]
@@ -101,8 +101,8 @@ public class LoginHandlerTests : AuthenticationHandlerTestBase
             new LoginCommand(new LoginUserDto(email, "WrongP@ssw0rd!")),
             CancellationToken.None);
 
-        Assert.IsFalse(result.Succeeded);
-        Assert.AreEqual(EnOpreationResults.Failed, result.Status);
+        Assert.IsFalse(result.IsSuccess);
+        Assert.AreEqual(ResultStatus.Error, result.Status);
 
         var tokenCount = await Context.RefreshTokens.CountAsync(rt => rt.UserId == user.Id);
         Assert.AreEqual(0, tokenCount);
@@ -118,8 +118,8 @@ public class LoginHandlerTests : AuthenticationHandlerTestBase
             new LoginCommand(new LoginUserDto(email, ValidPassword)),
             CancellationToken.None);
 
-        Assert.IsFalse(result.Succeeded);
-        Assert.AreEqual(EnOpreationResults.Failed, result.Status);
+        Assert.IsFalse(result.IsSuccess);
+        Assert.AreEqual(ResultStatus.Error, result.Status);
 
         var tokenCount = await Context.RefreshTokens.CountAsync(rt => rt.UserId == user.Id);
         Assert.AreEqual(0, tokenCount);
@@ -135,7 +135,7 @@ public class LoginHandlerTests : AuthenticationHandlerTestBase
         await cts.CancelAsync();
 
         await Assert.ThrowsAsync<OperationCanceledException>(
-            () => CreateHandler().Handle(
+            async () => await CreateHandler().Handle(
                 new LoginCommand(new LoginUserDto(email, ValidPassword)),
                 cts.Token));
     }

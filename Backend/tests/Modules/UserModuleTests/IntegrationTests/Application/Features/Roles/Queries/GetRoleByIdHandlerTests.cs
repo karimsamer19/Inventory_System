@@ -1,3 +1,4 @@
+using Ardalis.Result;
 using UserModule.Application.Authorization;
 using UserModule.Application.Features.Roles.Queries.GetRoleById;
 
@@ -24,26 +25,26 @@ public class GetRoleByIdHandlerTests : RoleHandlerTestBase
             new GetRoleByIdQuery(role.Id),
             CancellationToken.None);
 
-        Assert.IsNotNull(result);
-        Assert.AreEqual(role.Id, result.Id);
-        Assert.AreEqual(role.Title, result.Title);
-        Assert.AreEqual("Manager role", result.Description);
-        Assert.AreEqual("Active", result.Status);
-        Assert.IsFalse(result.isDefault);
-        Assert.HasCount(2, result.Permissions);
+        Assert.IsTrue(result.IsSuccess);
+        Assert.AreEqual(role.Id, result.Value.Id);
+        Assert.AreEqual(role.Title, result.Value.Title);
+        Assert.AreEqual("Manager role", result.Value.Description);
+        Assert.AreEqual("Active", result.Value.Status);
+        Assert.IsFalse(result.Value.isDefault);
+        Assert.HasCount(2, result.Value.Permissions);
         CollectionAssert.AreEquivalent(
             new[] { UserPermissions.UsersView, UserPermissions.UsersCreate },
-            result.Permissions.ToArray());
+            result.Value.Permissions.ToArray());
     }
 
     [TestMethod]
-    public async Task Handle_WhenRoleDoesNotExist_ReturnsNull()
+    public async Task Handle_WhenRoleDoesNotExist_ReturnsNotFound()
     {
         var result = await CreateHandler().Handle(
             new GetRoleByIdQuery(Guid.NewGuid()),
             CancellationToken.None);
 
-        Assert.IsNull(result);
+        Assert.AreEqual(ResultStatus.NotFound, result.Status);
     }
 
     [TestMethod]
@@ -54,6 +55,6 @@ public class GetRoleByIdHandlerTests : RoleHandlerTestBase
         await cts.CancelAsync();
 
         await Assert.ThrowsAsync<OperationCanceledException>(
-            () => CreateHandler().Handle(new GetRoleByIdQuery(role.Id), cts.Token));
+            async () => await CreateHandler().Handle(new GetRoleByIdQuery(role.Id), cts.Token));
     }
 }

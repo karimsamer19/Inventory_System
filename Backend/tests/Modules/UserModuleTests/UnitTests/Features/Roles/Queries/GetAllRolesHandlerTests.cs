@@ -15,7 +15,7 @@ public class GetAllRolesHandlerTests
         using var cts = new CancellationTokenSource();
         var handler = new GetAllRolesHandler(repository);
 
-        var result = (await handler.Handle(new GetAllRolesQuery(), cts.Token)).ToArray();
+        var result = (await handler.Handle(new GetAllRolesQuery(), cts.Token)).Value.ToArray();
 
         Assert.HasCount(2, result);
         Assert.AreEqual(first.Id, result[0].Id);

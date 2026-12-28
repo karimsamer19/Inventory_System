@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using UserModule.Application.Authorization;
-using UserModule.Application.Common.Results.Enums;
+using Ardalis.Result;
 using UserModule.Application.DTOs.RoleDTOs.Commands;
 using UserModule.Application.Features.Roles.Commands.RemovePermissionToRole;
 
@@ -22,8 +22,8 @@ public class RemovePermissionToRoleHandlerTests : RoleHandlerTestBase
                 new RemovePermissionToRoleDto(role.Id, UserPermissions.UsersView)),
             CancellationToken.None);
 
-        Assert.IsTrue(result.Succeeded);
-        Assert.AreEqual(EnOpreationResults.Success, result.Status);
+        Assert.IsTrue(result.IsSuccess);
+        Assert.AreEqual(ResultStatus.Ok, result.Status);
 
         Context.ChangeTracker.Clear();
 
@@ -42,8 +42,8 @@ public class RemovePermissionToRoleHandlerTests : RoleHandlerTestBase
                 new RemovePermissionToRoleDto(Guid.NewGuid(), UserPermissions.UsersView)),
             CancellationToken.None);
 
-        Assert.IsFalse(result.Succeeded);
-        Assert.AreEqual(EnOpreationResults.NotFound, result.Status);
+        Assert.IsFalse(result.IsSuccess);
+        Assert.AreEqual(ResultStatus.NotFound, result.Status);
     }
 
     [TestMethod]
@@ -56,8 +56,8 @@ public class RemovePermissionToRoleHandlerTests : RoleHandlerTestBase
                 new RemovePermissionToRoleDto(role.Id, UserPermissions.UsersView)),
             CancellationToken.None);
 
-        Assert.IsFalse(result.Succeeded);
-        Assert.AreEqual(EnOpreationResults.Conflict, result.Status);
+        Assert.IsFalse(result.IsSuccess);
+        Assert.AreEqual(ResultStatus.Conflict, result.Status);
     }
 
     [TestMethod]
@@ -69,7 +69,7 @@ public class RemovePermissionToRoleHandlerTests : RoleHandlerTestBase
         await cts.CancelAsync();
 
         await Assert.ThrowsAsync<OperationCanceledException>(
-            () => CreateHandler().Handle(
+            async () => await CreateHandler().Handle(
                 new RemovePermissionToRoleCommand(
                     new RemovePermissionToRoleDto(role.Id, UserPermissions.UsersView)),
                 cts.Token));

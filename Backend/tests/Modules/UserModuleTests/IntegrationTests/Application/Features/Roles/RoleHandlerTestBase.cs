@@ -1,3 +1,4 @@
+using Ardalis.Result;
 using Microsoft.EntityFrameworkCore.Storage;
 using UserModuleTests.IntegrationTests.Fixtures;
 using UserModule.Application.Interfaces.Persistence.Repositories;

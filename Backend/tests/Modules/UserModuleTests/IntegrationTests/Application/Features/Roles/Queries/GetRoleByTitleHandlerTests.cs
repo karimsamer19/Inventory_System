@@ -1,3 +1,4 @@
+using Ardalis.Result;
 using UserModule.Application.Features.Roles.Queries.GetRoleByTitle;
 
 namespace UserModuleTests.IntegrationTests.Application.Features.Roles.Queries;
@@ -18,36 +19,38 @@ public class GetRoleByTitleHandlerTests : RoleHandlerTestBase
             isActive: true,
             isDefault: true);
 
-        var result = await CreateHandler().Handle(new GetRoleByTitleQuery(title));
+        var result = await CreateHandler().Handle(new GetRoleByTitleQuery(title), CancellationToken.None);
 
-        Assert.IsNotNull(result);
-        Assert.AreEqual(role.Id, result.Id);
-        Assert.AreEqual(title, result.Title);
-        Assert.AreEqual("Read-only auditor", result.Description);
-        Assert.AreEqual("Active", result.Status);
-        Assert.IsTrue(result.isDefault);
+        Assert.IsTrue(result.IsSuccess);
+        Assert.AreEqual(role.Id, result.Value.Id);
+        Assert.AreEqual(title, result.Value.Title);
+        Assert.AreEqual("Read-only auditor", result.Value.Description);
+        Assert.AreEqual("Active", result.Value.Status);
+        Assert.IsTrue(result.Value.isDefault);
     }
 
     [TestMethod]
-    public async Task Handle_WhenRoleDoesNotExist_ReturnsNull()
+    public async Task Handle_WhenRoleDoesNotExist_ReturnsNotFound()
     {
         await SeedRoleAsync();
 
         var result = await CreateHandler().Handle(
-            new GetRoleByTitleQuery(UniqueTitle("Missing")));
+            new GetRoleByTitleQuery(UniqueTitle("Missing")),
+            CancellationToken.None);
 
-        Assert.IsNull(result);
+        Assert.AreEqual(ResultStatus.NotFound, result.Status);
     }
 
     [TestMethod]
-    public async Task Handle_WhenTitleDiffersInCase_ReturnsNull()
+    public async Task Handle_WhenTitleDiffersInCase_ReturnsNotFound()
     {
         var title = UniqueTitle("CaseRole");
         await SeedRoleAsync(title: title);
 
         var result = await CreateHandler().Handle(
-            new GetRoleByTitleQuery(title.ToUpperInvariant()));
+            new GetRoleByTitleQuery(title.ToUpperInvariant()),
+            CancellationToken.None);
 
-        Assert.IsNull(result);
+        Assert.AreEqual(ResultStatus.NotFound, result.Status);
     }
 }

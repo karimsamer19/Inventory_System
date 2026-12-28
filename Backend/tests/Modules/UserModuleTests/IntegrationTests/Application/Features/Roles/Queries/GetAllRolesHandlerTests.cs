@@ -24,7 +24,7 @@ public class GetAllRolesHandlerTests : RoleHandlerTestBase
 
         var result = (await CreateHandler().Handle(
             new GetAllRolesQuery(),
-            CancellationToken.None)).ToList();
+            CancellationToken.None)).Value.ToList();
 
         var activeDto = result.SingleOrDefault(r => r.Id == activeRole.Id);
         Assert.IsNotNull(activeDto);
@@ -46,6 +46,6 @@ public class GetAllRolesHandlerTests : RoleHandlerTestBase
         await cts.CancelAsync();
 
         await Assert.ThrowsAsync<OperationCanceledException>(
-            () => CreateHandler().Handle(new GetAllRolesQuery(), cts.Token));
+            async () => await CreateHandler().Handle(new GetAllRolesQuery(), cts.Token));
     }
 }

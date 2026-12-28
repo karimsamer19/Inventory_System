@@ -2,7 +2,7 @@ using UserModule.Application.DTOs.RoleDTOs.Commands;
 using UserModule.Application.DTOs.RoleDTOs.Queries;
 using UserModule.Domain.Entities;
 
-namespace UserModule.Application.Features.Common.Mapping;
+namespace UserModule.Application.Common.Mapping;
 
 public static class RoleMapper
 {

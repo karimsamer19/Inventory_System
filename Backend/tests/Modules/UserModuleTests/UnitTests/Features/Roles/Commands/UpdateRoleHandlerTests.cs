@@ -1,4 +1,4 @@
-using UserModule.Application.Common.Results.Enums;
+using Ardalis.Result;
 using UserModule.Application.DTOs.RoleDTOs.Commands;
 using UserModule.Application.Features.Roles.Commands.UpdateRole;
 
@@ -17,11 +17,12 @@ public class UpdateRoleHandlerTests
         var handler = new UpdateRoleHandler(repository, commitChanges);
 
         var command = new UpdateRoleCommand(
+            role.Id,
             new UpdateRoleDto("Inventory Manager", "Manage inventory"));
 
-        var result = await handler.Handle(role.Id, command, cts.Token);
+        var result = await handler.Handle(command, cts.Token);
 
-        Assert.AreEqual(EnOpreationResults.Success, result.Status);
+        Assert.AreEqual(ResultStatus.Ok, result.Status);
         Assert.AreEqual("Inventory Manager", role.Title);
         Assert.AreEqual("Manage inventory", role.Description);
         Assert.AreEqual(role.Id, repository.RequestedId);
@@ -36,11 +37,11 @@ public class UpdateRoleHandlerTests
         var commitChanges = new FakeCommitChanges();
         var handler = new UpdateRoleHandler(repository, commitChanges);
 
-        var result = await handler.Handle(Guid.NewGuid(),
-            new UpdateRoleCommand(new UpdateRoleDto("Inventory Manager", "Manage inventory")),
+        var result = await handler.Handle(
+            new UpdateRoleCommand(Guid.NewGuid(), new UpdateRoleDto("Inventory Manager", "Manage inventory")),
             CancellationToken.None);
 
-        Assert.AreEqual(EnOpreationResults.NotFound, result.Status);
+        Assert.AreEqual(ResultStatus.NotFound, result.Status);
         Assert.AreEqual(0, commitChanges.CallCount);
     }
 }

@@ -1,7 +1,6 @@
+using Ardalis.Result;
 using BuildingBlocks.Application.Authorization;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using UserModule.Application.Authorization;
-using UserModule.Application.Common.Results.Enums;
 using UserModule.Application.DTOs.RoleDTOs.Commands;
 using UserModule.Application.Features.Roles.Commands.AddPermissionToRole;
 using UserModule.Application.Interfaces.Persistence.Repositories;
@@ -28,7 +27,7 @@ public class PermissionSystemTests
             new AddPermissionToRoleCommand(new AddPermissionToRoleDto(role.Id, "nonexistent.action")),
             CancellationToken.None);
 
-        Assert.AreEqual(EnOpreationResults.Failed, result.Status);
+        Assert.AreEqual(ResultStatus.Invalid, result.Status);
         Assert.IsEmpty(role.Permissions);
     }
 
@@ -57,7 +56,7 @@ public class PermissionSystemTests
         role.AddPermission(UserPermissions.UsersView);
 
         Assert.IsTrue(role.IsActive);
-        Assert.IsTrue(role.Permissions.Contains(UserPermissions.UsersView));
+        Assert.Contains(UserPermissions.UsersView, role.Permissions);
     }
 
     [TestMethod]

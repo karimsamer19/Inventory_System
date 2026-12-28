@@ -1,11 +1,15 @@
+using Ardalis.Result;
+using Mediator;
 using UserModule.Application.Interfaces.Persistence.Repositories;
 
 namespace UserModule.Application.Features.Roles.Queries.ExistsRoleByTitle;
 
-public class ExistsRoleByTitleHandler(IRoleRepository Repository)
+public class ExistsRoleByTitleHandler(IRoleRepository repository)
+    : IRequestHandler<ExistsRoleByTitleQuery, Result<bool>>
 {
-    public async Task<bool> Handle(ExistsRoleByTitleQuery query)
+    public async ValueTask<Result<bool>> Handle(ExistsRoleByTitleQuery query, CancellationToken cancellationToken)
     {
-        return await Repository.ExistsByTitleAsync(query.Title);
+        var exists = await repository.ExistsByTitleAsync(query.Title);
+        return Result.Success(exists);
     }
 }

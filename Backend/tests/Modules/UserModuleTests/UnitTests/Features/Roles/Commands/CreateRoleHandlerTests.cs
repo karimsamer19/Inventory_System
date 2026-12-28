@@ -1,4 +1,4 @@
-using UserModule.Application.Common.Results.Enums;
+using Ardalis.Result;
 using UserModule.Application.Features.Roles.Commands.CreateRole;
 using UserModule.Application.DTOs.RoleDTOs.Commands;
 
@@ -22,7 +22,7 @@ public class CreateRoleHandlerTests
             new CreateRoleCommand(new CreateRoleDto("Warehouse Manager", "Manage warehouses")),
             cts.Token);
 
-        Assert.AreEqual(EnOpreationResults.Success, result.Status);
+        Assert.AreEqual(ResultStatus.Ok, result.Status);
         Assert.IsNotNull(repository.AddedRole);
         Assert.AreEqual("Warehouse Manager", repository.AddedRole.Title);
         Assert.AreEqual("Manage warehouses", repository.AddedRole.Description);
@@ -41,6 +41,6 @@ public class CreateRoleHandlerTests
             new CreateRoleCommand(new CreateRoleDto("Warehouse Manager", "Manage warehouses")),
             CancellationToken.None);
 
-        Assert.AreEqual(EnOpreationResults.Failed, result.Status);
+        Assert.AreEqual(ResultStatus.Error, result.Status);
     }
 }

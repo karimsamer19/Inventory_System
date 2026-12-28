@@ -1,7 +1,7 @@
 using BuildingBlocks.Application.Authorization;
 using Microsoft.EntityFrameworkCore;
 using UserModule.Application.Authorization;
-using UserModule.Application.Common.Results.Enums;
+using Ardalis.Result;
 using UserModule.Application.DTOs.RoleDTOs.Commands;
 using UserModule.Application.Features.Roles.Commands.AddPermissionToRole;
 
@@ -22,8 +22,8 @@ public class AddPermissionToRoleHandlerTests : RoleHandlerTestBase
             new AddPermissionToRoleCommand(new AddPermissionToRoleDto(role.Id, UserPermissions.UsersView)),
             CancellationToken.None);
 
-        Assert.IsTrue(result.Succeeded);
-        Assert.AreEqual(EnOpreationResults.Success, result.Status);
+        Assert.IsTrue(result.IsSuccess);
+        Assert.AreEqual(ResultStatus.Ok, result.Status);
 
         Context.ChangeTracker.Clear();
 
@@ -41,8 +41,8 @@ public class AddPermissionToRoleHandlerTests : RoleHandlerTestBase
             new AddPermissionToRoleCommand(new AddPermissionToRoleDto(Guid.NewGuid(), UserPermissions.UsersView)),
             CancellationToken.None);
 
-        Assert.IsFalse(result.Succeeded);
-        Assert.AreEqual(EnOpreationResults.NotFound, result.Status);
+        Assert.IsFalse(result.IsSuccess);
+        Assert.AreEqual(ResultStatus.NotFound, result.Status);
         Assert.IsNotEmpty(result.Errors);
     }
 
@@ -55,9 +55,9 @@ public class AddPermissionToRoleHandlerTests : RoleHandlerTestBase
             new AddPermissionToRoleCommand(new AddPermissionToRoleDto(role.Id, "unknown.permission")),
             CancellationToken.None);
 
-        Assert.IsFalse(result.Succeeded);
-        Assert.AreEqual(EnOpreationResults.Failed, result.Status);
-        Assert.IsNotEmpty(result.Errors);
+        Assert.IsFalse(result.IsSuccess);
+        Assert.AreEqual(ResultStatus.Invalid, result.Status);
+        Assert.IsNotEmpty(result.ValidationErrors);
     }
 
     [TestMethod]
@@ -69,8 +69,8 @@ public class AddPermissionToRoleHandlerTests : RoleHandlerTestBase
             new AddPermissionToRoleCommand(new AddPermissionToRoleDto(role.Id, UserPermissions.UsersView)),
             CancellationToken.None);
 
-        Assert.IsFalse(result.Succeeded);
-        Assert.AreEqual(EnOpreationResults.Conflict, result.Status);
+        Assert.IsFalse(result.IsSuccess);
+        Assert.AreEqual(ResultStatus.Conflict, result.Status);
         Assert.IsNotEmpty(result.Errors);
     }
 
@@ -83,7 +83,7 @@ public class AddPermissionToRoleHandlerTests : RoleHandlerTestBase
         await cts.CancelAsync();
 
         await Assert.ThrowsAsync<OperationCanceledException>(
-            () => CreateHandler().Handle(
+            async () => await CreateHandler().Handle(
                 new AddPermissionToRoleCommand(new AddPermissionToRoleDto(role.Id, UserPermissions.UsersView)),
                 cts.Token));
     }

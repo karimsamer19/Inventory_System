@@ -1,7 +1,7 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
-using UserModule.Application.Common.Results.Enums;
+using Ardalis.Result;
 using UserModule.Application.DTOs.Authentication.Commands.TokenRefresh;
 using UserModule.Application.Features.Authentication.Commands.TokenRefresh;
 
@@ -31,21 +31,21 @@ public class RefreshTokenHandlerTests : AuthenticationHandlerTestBase
             new RefreshTokenCommand(new RefreshTokenDto(rawOldToken)),
             CancellationToken.None);
 
-        Assert.IsTrue(result.Succeeded);
-        Assert.AreEqual(EnOpreationResults.Success, result.Status);
-        Assert.IsNotNull(result.Data);
-        Assert.IsFalse(string.IsNullOrWhiteSpace(result.Data.AccessToken));
-        Assert.IsFalse(string.IsNullOrWhiteSpace(result.Data.RefreshToken));
-        Assert.AreNotEqual(rawOldToken, result.Data.RefreshToken);
+        Assert.IsTrue(result.IsSuccess);
+        Assert.AreEqual(ResultStatus.Ok, result.Status);
+        Assert.IsNotNull(result.Value);
+        Assert.IsFalse(string.IsNullOrWhiteSpace(result.Value.AccessToken));
+        Assert.IsFalse(string.IsNullOrWhiteSpace(result.Value.RefreshToken));
+        Assert.AreNotEqual(rawOldToken, result.Value.RefreshToken);
 
-        var jwt = new JwtSecurityTokenHandler().ReadJwtToken(result.Data.AccessToken);
+        var jwt = new JwtSecurityTokenHandler().ReadJwtToken(result.Value.AccessToken);
         Assert.AreEqual(user.Id, jwt.Subject);
         Assert.AreEqual(role.Title, jwt.Claims.First(c => c.Type == ClaimTypes.Role).Value);
         Assert.IsFalse(jwt.Claims.Any(c => c.Type == "permission"));
 
         Context.ChangeTracker.Clear();
 
-        var newHash = CreateTokenService().HashRefreshToken(result.Data.RefreshToken);
+        var newHash = CreateTokenService().HashRefreshToken(result.Value.RefreshToken);
         var updatedOldToken = await Context.RefreshTokens.AsNoTracking()
             .SingleAsync(rt => rt.Id == oldToken.Id);
         var createdNewToken = await Context.RefreshTokens.AsNoTracking()
@@ -65,9 +65,9 @@ public class RefreshTokenHandlerTests : AuthenticationHandlerTestBase
             new RefreshTokenCommand(null!),
             CancellationToken.None);
 
-        Assert.IsFalse(result.Succeeded);
-        Assert.AreEqual(EnOpreationResults.Failed, result.Status);
-        Assert.IsNotEmpty(result.Errors);
+        Assert.IsFalse(result.IsSuccess);
+        Assert.AreEqual(ResultStatus.Invalid, result.Status);
+        Assert.IsNotEmpty(result.ValidationErrors);
     }
 
     [TestMethod]
@@ -77,8 +77,8 @@ public class RefreshTokenHandlerTests : AuthenticationHandlerTestBase
             new RefreshTokenCommand(new RefreshTokenDto(CreateTokenService().GenerateRefreshToken())),
             CancellationToken.None);
 
-        Assert.IsFalse(result.Succeeded);
-        Assert.AreEqual(EnOpreationResults.NotFound, result.Status);
+        Assert.IsFalse(result.IsSuccess);
+        Assert.AreEqual(ResultStatus.NotFound, result.Status);
     }
 
     [TestMethod]
@@ -91,8 +91,8 @@ public class RefreshTokenHandlerTests : AuthenticationHandlerTestBase
             new RefreshTokenCommand(new RefreshTokenDto(rawToken)),
             CancellationToken.None);
 
-        Assert.IsFalse(result.Succeeded);
-        Assert.AreEqual(EnOpreationResults.Failed, result.Status);
+        Assert.IsFalse(result.IsSuccess);
+        Assert.AreEqual(ResultStatus.Error, result.Status);
     }
 
     [TestMethod]
@@ -108,8 +108,8 @@ public class RefreshTokenHandlerTests : AuthenticationHandlerTestBase
             new RefreshTokenCommand(new RefreshTokenDto(rawToken)),
             CancellationToken.None);
 
-        Assert.IsFalse(result.Succeeded);
-        Assert.AreEqual(EnOpreationResults.Failed, result.Status);
+        Assert.IsFalse(result.IsSuccess);
+        Assert.AreEqual(ResultStatus.Error, result.Status);
     }
 
     [TestMethod]
@@ -122,8 +122,8 @@ public class RefreshTokenHandlerTests : AuthenticationHandlerTestBase
             new RefreshTokenCommand(new RefreshTokenDto(rawToken)),
             CancellationToken.None);
 
-        Assert.IsFalse(result.Succeeded);
-        Assert.AreEqual(EnOpreationResults.Failed, result.Status);
+        Assert.IsFalse(result.IsSuccess);
+        Assert.AreEqual(ResultStatus.Error, result.Status);
 
         Context.ChangeTracker.Clear();
 
@@ -143,7 +143,7 @@ public class RefreshTokenHandlerTests : AuthenticationHandlerTestBase
         await cts.CancelAsync();
 
         await Assert.ThrowsAsync<OperationCanceledException>(
-            () => CreateHandler().Handle(
+            async () => await CreateHandler().Handle(
                 new RefreshTokenCommand(new RefreshTokenDto(rawToken)),
                 cts.Token));
     }

@@ -1,5 +1,5 @@
 using UserModule.Application.Common.Results.Helpers;
-using UserModule.Application.Features.Common.Mapping;
+using UserModule.Application.Common.Mapping;
 using UserModule.Application.Interfaces.Identity;
 using UserModule.Domain.Entities;
 

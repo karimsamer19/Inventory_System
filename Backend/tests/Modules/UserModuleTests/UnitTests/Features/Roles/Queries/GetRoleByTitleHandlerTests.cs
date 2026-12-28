@@ -1,3 +1,4 @@
+using Ardalis.Result;
 using UserModule.Application.Features.Roles.Queries.GetRoleByTitle;
 
 namespace UserModuleTests.UnitTests.Features.Roles.Queries;
@@ -13,22 +14,22 @@ public class GetRoleByTitleHandlerTests
         var repository = new FakeRoleRepository { RoleByTitle = role };
         var handler = new GetRoleByTitleHandler(repository);
 
-        var result = await handler.Handle(new GetRoleByTitleQuery(title));
+        var result = await handler.Handle(new GetRoleByTitleQuery(title), CancellationToken.None);
 
-        Assert.IsNotNull(result);
-        Assert.AreEqual(role.Id, result.Id);
-        Assert.AreEqual(title, result.Title);
-        Assert.AreEqual(role.Description, result.Description);
+        Assert.IsTrue(result.IsSuccess);
+        Assert.AreEqual(role.Id, result.Value.Id);
+        Assert.AreEqual(title, result.Value.Title);
+        Assert.AreEqual(role.Description, result.Value.Description);
         Assert.AreEqual(title, repository.RequestedTitle);
     }
 
     [TestMethod]
-    public async Task Handle_WhenRoleDoesNotExist_ReturnsNull()
+    public async Task Handle_WhenRoleDoesNotExist_ReturnsNotFound()
     {
         var handler = new GetRoleByTitleHandler(new FakeRoleRepository());
 
-        var result = await handler.Handle(new GetRoleByTitleQuery("Missing Role"));
+        var result = await handler.Handle(new GetRoleByTitleQuery("Missing Role"), CancellationToken.None);
 
-        Assert.IsNull(result);
+        Assert.AreEqual(ResultStatus.NotFound, result.Status);
     }
 }

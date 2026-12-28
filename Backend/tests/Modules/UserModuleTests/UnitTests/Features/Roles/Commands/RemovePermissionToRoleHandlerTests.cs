@@ -1,5 +1,5 @@
+using Ardalis.Result;
 using UserModule.Application.Authorization;
-using UserModule.Application.Common.Results.Enums;
 using UserModule.Application.DTOs.RoleDTOs.Commands;
 using UserModule.Application.Features.Roles.Commands.RemovePermissionToRole;
 
@@ -22,7 +22,7 @@ public class RemovePermissionToRoleHandlerTests
             new RemovePermissionToRoleCommand(new RemovePermissionToRoleDto(role.Id, UserPermissions.UsersView)),
             cts.Token);
 
-        Assert.AreEqual(EnOpreationResults.Success, result.Status);
+        Assert.AreEqual(ResultStatus.Ok, result.Status);
         Assert.IsEmpty(role.Permissions);
         Assert.AreEqual(role.Id, roleRepository.RequestedId);
         Assert.AreEqual(cts.Token, roleRepository.LastCancellationToken);
@@ -41,7 +41,7 @@ public class RemovePermissionToRoleHandlerTests
             new RemovePermissionToRoleCommand(new RemovePermissionToRoleDto(Guid.NewGuid(), UserPermissions.UsersView)),
             CancellationToken.None);
 
-        Assert.AreEqual(EnOpreationResults.NotFound, result.Status);
+        Assert.AreEqual(ResultStatus.NotFound, result.Status);
         Assert.AreEqual(0, commitChanges.CallCount);
     }
 
@@ -57,7 +57,7 @@ public class RemovePermissionToRoleHandlerTests
             new RemovePermissionToRoleCommand(new RemovePermissionToRoleDto(role.Id, UserPermissions.UsersView)),
             CancellationToken.None);
 
-        Assert.AreEqual(EnOpreationResults.Conflict, result.Status);
+        Assert.AreEqual(ResultStatus.Conflict, result.Status);
         Assert.IsEmpty(role.Permissions);
         Assert.AreEqual(0, commitChanges.CallCount);
     }

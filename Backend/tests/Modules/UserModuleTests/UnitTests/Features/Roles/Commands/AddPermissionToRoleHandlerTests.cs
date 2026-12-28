@@ -1,6 +1,6 @@
+using Ardalis.Result;
 using BuildingBlocks.Application.Authorization;
 using UserModule.Application.Authorization;
-using UserModule.Application.Common.Results.Enums;
 using UserModule.Application.DTOs.RoleDTOs.Commands;
 using UserModule.Application.Features.Roles.Commands.AddPermissionToRole;
 
@@ -23,7 +23,7 @@ public class AddPermissionToRoleHandlerTests
             new AddPermissionToRoleCommand(new AddPermissionToRoleDto(role.Id, UserPermissions.UsersView)),
             cts.Token);
 
-        Assert.AreEqual(EnOpreationResults.Success, result.Status);
+        Assert.AreEqual(ResultStatus.Ok, result.Status);
         Assert.AreEqual(UserPermissions.UsersView, role.Permissions.Single());
         Assert.AreEqual(role.Id, roleRepository.RequestedId);
         Assert.AreEqual(cts.Token, roleRepository.LastCancellationToken);
@@ -43,7 +43,7 @@ public class AddPermissionToRoleHandlerTests
             new AddPermissionToRoleCommand(new AddPermissionToRoleDto(Guid.NewGuid(), UserPermissions.UsersView)),
             CancellationToken.None);
 
-        Assert.AreEqual(EnOpreationResults.NotFound, result.Status);
+        Assert.AreEqual(ResultStatus.NotFound, result.Status);
         Assert.AreEqual(0, commitChanges.CallCount);
     }
 
@@ -60,7 +60,7 @@ public class AddPermissionToRoleHandlerTests
             new AddPermissionToRoleCommand(new AddPermissionToRoleDto(role.Id, "unknown.action")),
             CancellationToken.None);
 
-        Assert.AreEqual(EnOpreationResults.Failed, result.Status);
+        Assert.AreEqual(ResultStatus.Invalid, result.Status);
         Assert.IsEmpty(role.Permissions);
         Assert.AreEqual(0, commitChanges.CallCount);
     }
@@ -79,7 +79,7 @@ public class AddPermissionToRoleHandlerTests
             new AddPermissionToRoleCommand(new AddPermissionToRoleDto(role.Id, UserPermissions.UsersView)),
             CancellationToken.None);
 
-        Assert.AreEqual(EnOpreationResults.Conflict, result.Status);
+        Assert.AreEqual(ResultStatus.Conflict, result.Status);
         Assert.HasCount(1, role.Permissions);
         Assert.AreEqual(0, commitChanges.CallCount);
     }

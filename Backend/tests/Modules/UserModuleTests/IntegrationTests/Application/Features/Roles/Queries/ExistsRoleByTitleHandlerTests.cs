@@ -14,9 +14,10 @@ public class ExistsRoleByTitleHandlerTests : RoleHandlerTestBase
         var title = UniqueTitle("Exists");
         await SeedRoleAsync(title: title);
 
-        var result = await CreateHandler().Handle(new ExistsRoleByTitleQuery(title));
+        var result = await CreateHandler().Handle(new ExistsRoleByTitleQuery(title), CancellationToken.None);
 
-        Assert.IsTrue(result);
+        Assert.IsTrue(result.IsSuccess);
+        Assert.IsTrue(result.Value);
     }
 
     [TestMethod]
@@ -25,8 +26,10 @@ public class ExistsRoleByTitleHandlerTests : RoleHandlerTestBase
         await SeedRoleAsync();
 
         var result = await CreateHandler().Handle(
-            new ExistsRoleByTitleQuery(UniqueTitle("Missing")));
+            new ExistsRoleByTitleQuery(UniqueTitle("Missing")),
+            CancellationToken.None);
 
-        Assert.IsFalse(result);
+        Assert.IsTrue(result.IsSuccess);
+        Assert.IsFalse(result.Value);
     }
 }

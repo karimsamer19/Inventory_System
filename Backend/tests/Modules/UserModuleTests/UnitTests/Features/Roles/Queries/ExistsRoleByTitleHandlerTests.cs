@@ -14,9 +14,10 @@ public class ExistsRoleByTitleHandlerTests
         var repository = new FakeRoleRepository { TitleExists = exists };
         var handler = new ExistsRoleByTitleHandler(repository);
 
-        var result = await handler.Handle(new ExistsRoleByTitleQuery(title));
+        var result = await handler.Handle(new ExistsRoleByTitleQuery(title), CancellationToken.None);
 
-        Assert.AreEqual(exists, result);
+        Assert.IsTrue(result.IsSuccess);
+        Assert.AreEqual(exists, result.Value);
         Assert.AreEqual(title, repository.RequestedTitle);
     }
 }

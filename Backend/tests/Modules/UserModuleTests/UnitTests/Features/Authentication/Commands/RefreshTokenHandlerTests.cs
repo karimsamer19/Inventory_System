@@ -1,4 +1,4 @@
-using UserModule.Application.Common.Results.Enums;
+using Ardalis.Result;
 using UserModule.Application.DTOs.Authentication.Commands.TokenRefresh;
 using UserModule.Application.Features.Authentication.Commands.TokenRefresh;
 
@@ -33,10 +33,11 @@ public class RefreshTokenHandlerTests
             commitChanges);
 
         var result = await handler.Handle(
-            new RefreshTokenCommand(null!));
+            new RefreshTokenCommand(null!),
+            CancellationToken.None);
 
-        Assert.AreEqual(EnOpreationResults.Failed, result.Status);
-        Assert.IsNotEmpty(result.Errors);
+        Assert.AreEqual(ResultStatus.Invalid, result.Status);
+        Assert.IsNotEmpty(result.ValidationErrors);
         Assert.AreEqual(0, refreshRepository.FindCallCount);
         Assert.AreEqual(0, commitChanges.CallCount);
     }
@@ -52,9 +53,10 @@ public class RefreshTokenHandlerTests
             new FakeAuthenticationCommitChanges());
 
         var result = await handler.Handle(
-            new RefreshTokenCommand(new RefreshTokenDto("current-refresh-token")));
+            new RefreshTokenCommand(new RefreshTokenDto("current-refresh-token")),
+            CancellationToken.None);
 
-        Assert.AreEqual(EnOpreationResults.NotFound, result.Status);
+        Assert.AreEqual(ResultStatus.NotFound, result.Status);
         Assert.AreEqual("hash:current-refresh-token", refreshRepository.RequestedHash);
     }
 
@@ -70,9 +72,10 @@ public class RefreshTokenHandlerTests
             new FakeAuthenticationCommitChanges());
 
         var result = await handler.Handle(
-            new RefreshTokenCommand(new RefreshTokenDto("current-refresh-token")));
+            new RefreshTokenCommand(new RefreshTokenDto("current-refresh-token")),
+            CancellationToken.None);
 
-        Assert.AreEqual(EnOpreationResults.Failed, result.Status);
+        Assert.AreEqual(ResultStatus.Error, result.Status);
     }
 
     [TestMethod]
@@ -86,9 +89,10 @@ public class RefreshTokenHandlerTests
             new FakeAuthenticationCommitChanges());
 
         var result = await handler.Handle(
-            new RefreshTokenCommand(new RefreshTokenDto("current-refresh-token")));
+            new RefreshTokenCommand(new RefreshTokenDto("current-refresh-token")),
+            CancellationToken.None);
 
-        Assert.AreEqual(EnOpreationResults.Failed, result.Status);
+        Assert.AreEqual(ResultStatus.Error, result.Status);
     }
 
     [TestMethod]
@@ -103,9 +107,10 @@ public class RefreshTokenHandlerTests
             new FakeAuthenticationCommitChanges());
 
         var result = await handler.Handle(
-            new RefreshTokenCommand(new RefreshTokenDto("current-refresh-token")));
+            new RefreshTokenCommand(new RefreshTokenDto("current-refresh-token")),
+            CancellationToken.None);
 
-        Assert.AreEqual(EnOpreationResults.NotFound, result.Status);
+        Assert.AreEqual(ResultStatus.NotFound, result.Status);
         Assert.AreEqual(AuthenticationTestData.UserId, userRepository.RequestedId);
     }
 
@@ -122,9 +127,10 @@ public class RefreshTokenHandlerTests
             new FakeAuthenticationCommitChanges());
 
         var result = await handler.Handle(
-            new RefreshTokenCommand(new RefreshTokenDto("current-refresh-token")));
+            new RefreshTokenCommand(new RefreshTokenDto("current-refresh-token")),
+            CancellationToken.None);
 
-        Assert.AreEqual(EnOpreationResults.Failed, result.Status);
+        Assert.AreEqual(ResultStatus.Error, result.Status);
     }
 
     [TestMethod]
@@ -143,10 +149,10 @@ public class RefreshTokenHandlerTests
             new RefreshTokenCommand(new RefreshTokenDto("current-refresh-token")),
             cts.Token);
 
-        Assert.IsTrue(result.Succeeded);
-        Assert.IsNotNull(result.Data);
-        Assert.AreEqual(FakeAuthenticationTokenService.AccessToken, result.Data.AccessToken);
-        Assert.AreEqual(FakeAuthenticationTokenService.RefreshToken, result.Data.RefreshToken);
+        Assert.IsTrue(result.IsSuccess);
+        Assert.IsNotNull(result.Value);
+        Assert.AreEqual(FakeAuthenticationTokenService.AccessToken, result.Value.AccessToken);
+        Assert.AreEqual(FakeAuthenticationTokenService.RefreshToken, result.Value.RefreshToken);
         Assert.IsTrue(token.IsRevoked);
         Assert.IsNotNull(refreshRepository.AddedToken);
         Assert.AreEqual(user.Id, refreshRepository.AddedToken.UserId);

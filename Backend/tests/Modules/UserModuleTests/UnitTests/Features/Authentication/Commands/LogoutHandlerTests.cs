@@ -1,4 +1,4 @@
-using UserModule.Application.Common.Results.Enums;
+using Ardalis.Result;
 using UserModule.Application.DTOs.Authentication.Commands.Logout;
 using UserModule.Application.Features.Authentication.Commands.Logout;
 
@@ -28,9 +28,9 @@ public class LogoutHandlerTests
             new FakeAuthenticationCommitChanges(),
             new FakeAuthenticationCurrentUserService());
 
-        var result = await handler.Handle(new LogoutCommand(new LogoutDto("")));
+        var result = await handler.Handle(new LogoutCommand(new LogoutDto("")), CancellationToken.None);
 
-        Assert.AreEqual(EnOpreationResults.Failed, result.Status);
+        Assert.AreEqual(ResultStatus.Invalid, result.Status);
     }
 
     [TestMethod]
@@ -44,9 +44,9 @@ public class LogoutHandlerTests
             commitChanges,
             new FakeAuthenticationCurrentUserService());
 
-        var result = await handler.Handle(new LogoutCommand(new LogoutDto("current-refresh-token")));
+        var result = await handler.Handle(new LogoutCommand(new LogoutDto("current-refresh-token")), CancellationToken.None);
 
-        Assert.IsTrue(result.Succeeded);
+        Assert.IsTrue(result.IsSuccess);
         Assert.AreEqual("hash:current-refresh-token", repository.RequestedHash);
         Assert.AreEqual(0, commitChanges.CallCount);
     }
@@ -63,9 +63,9 @@ public class LogoutHandlerTests
             commitChanges,
             new FakeAuthenticationCurrentUserService { UserId = AuthenticationTestData.UserId });
 
-        var result = await handler.Handle(new LogoutCommand(new LogoutDto("current-refresh-token")));
+        var result = await handler.Handle(new LogoutCommand(new LogoutDto("current-refresh-token")), CancellationToken.None);
 
-        Assert.AreEqual(EnOpreationResults.Failed, result.Status);
+        Assert.AreEqual(ResultStatus.Forbidden, result.Status);
         Assert.IsFalse(token.IsRevoked);
         Assert.IsNull(repository.UpdatedToken);
         Assert.AreEqual(0, commitChanges.CallCount);
@@ -84,9 +84,9 @@ public class LogoutHandlerTests
             commitChanges,
             new FakeAuthenticationCurrentUserService { UserId = AuthenticationTestData.UserId });
 
-        var result = await handler.Handle(new LogoutCommand(new LogoutDto("current-refresh-token")));
+        var result = await handler.Handle(new LogoutCommand(new LogoutDto("current-refresh-token")), CancellationToken.None);
 
-        Assert.IsTrue(result.Succeeded);
+        Assert.IsTrue(result.IsSuccess);
         Assert.IsNull(repository.UpdatedToken);
         Assert.AreEqual(0, commitChanges.CallCount);
     }
@@ -108,7 +108,7 @@ public class LogoutHandlerTests
             new LogoutCommand(new LogoutDto("current-refresh-token")),
             cts.Token);
 
-        Assert.IsTrue(result.Succeeded);
+        Assert.IsTrue(result.IsSuccess);
         Assert.IsTrue(token.IsRevoked);
         Assert.AreSame(token, repository.UpdatedToken);
         Assert.AreEqual(1, commitChanges.CallCount);

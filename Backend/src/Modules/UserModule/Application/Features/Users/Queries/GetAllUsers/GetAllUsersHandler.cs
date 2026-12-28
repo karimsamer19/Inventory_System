@@ -1,5 +1,5 @@
 using UserModule.Application.DTOs.UserDTOs.Queries;
-using UserModule.Application.Features.Common.Mapping;
+using UserModule.Application.Common.Mapping;
 using UserModule.Application.Interfaces.Persistence.Repositories;
 
 namespace UserModule.Application.Features.Users.Queries.GetAllUsers;

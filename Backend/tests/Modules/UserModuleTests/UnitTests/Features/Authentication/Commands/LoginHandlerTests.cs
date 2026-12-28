@@ -1,4 +1,4 @@
-using UserModule.Application.Common.Results.Enums;
+using Ardalis.Result;
 using UserModule.Application.DTOs.Authentication.Commands.Login;
 using UserModule.Application.Features.Authentication.Commands.Login;
 
@@ -34,9 +34,9 @@ public class LoginHandlerTests
             new FakeAuthenticationRefreshTokenRepository(),
             new FakeAuthenticationCommitChanges());
 
-        var result = await handler.Handle(new LoginCommand(new LoginUserDto("", "")));
+        var result = await handler.Handle(new LoginCommand(new LoginUserDto("", "")), CancellationToken.None);
 
-        Assert.AreEqual(EnOpreationResults.Failed, result.Status);
+        Assert.AreEqual(ResultStatus.Invalid, result.Status);
         Assert.AreEqual(0, userRepository.FindByIdentifierCallCount);
     }
 
@@ -52,9 +52,10 @@ public class LoginHandlerTests
             new FakeAuthenticationCommitChanges());
 
         var result = await handler.Handle(
-            new LoginCommand(new LoginUserDto("test_user", "Password123")));
+            new LoginCommand(new LoginUserDto("test_user", "Password123")),
+            CancellationToken.None);
 
-        Assert.AreEqual(EnOpreationResults.NotFound, result.Status);
+        Assert.AreEqual(ResultStatus.NotFound, result.Status);
         Assert.AreEqual("test_user", userRepository.RequestedIdentifier);
     }
 
@@ -73,9 +74,10 @@ public class LoginHandlerTests
             commitChanges);
 
         var result = await handler.Handle(
-            new LoginCommand(new LoginUserDto("test_user", "WrongPassword")));
+            new LoginCommand(new LoginUserDto("test_user", "WrongPassword")),
+            CancellationToken.None);
 
-        Assert.AreEqual(EnOpreationResults.Failed, result.Status);
+        Assert.AreEqual(ResultStatus.Error, result.Status);
         Assert.AreSame(user, identityService.CheckedUser);
         Assert.AreEqual(0, commitChanges.CallCount);
     }
@@ -95,9 +97,10 @@ public class LoginHandlerTests
             commitChanges);
 
         var result = await handler.Handle(
-            new LoginCommand(new LoginUserDto("test_user", "Password123")));
+            new LoginCommand(new LoginUserDto("test_user", "Password123")),
+            CancellationToken.None);
 
-        Assert.AreEqual(EnOpreationResults.Failed, result.Status);
+        Assert.AreEqual(ResultStatus.Error, result.Status);
         Assert.AreEqual(0, commitChanges.CallCount);
     }
 
@@ -122,10 +125,10 @@ public class LoginHandlerTests
             new LoginCommand(new LoginUserDto("test_user", "Password123")),
             cts.Token);
 
-        Assert.IsTrue(result.Succeeded);
-        Assert.IsNotNull(result.Data);
-        Assert.AreEqual(FakeAuthenticationTokenService.AccessToken, result.Data.AccessToken);
-        Assert.AreEqual(FakeAuthenticationTokenService.RefreshToken, result.Data.RefreshToken);
+        Assert.IsTrue(result.IsSuccess);
+        Assert.IsNotNull(result.Value);
+        Assert.AreEqual(FakeAuthenticationTokenService.AccessToken, result.Value.AccessToken);
+        Assert.AreEqual(FakeAuthenticationTokenService.RefreshToken, result.Value.RefreshToken);
         Assert.IsNotNull(tokenService.AccessTokenUser);
         Assert.AreEqual(user.Id, tokenService.AccessTokenUser.UserId);
         Assert.IsNotNull(refreshTokenRepository.AddedToken);

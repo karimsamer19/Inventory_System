@@ -1,16 +1,22 @@
+using Ardalis.Result;
+using Mediator;
 using UserModule.Application.DTOs.RoleDTOs.Queries;
-using UserModule.Application.Features.Common.Mapping;
+using UserModule.Application.Common.Mapping;
 using UserModule.Application.Interfaces.Persistence.Repositories;
 
 namespace UserModule.Application.Features.Roles.Queries.GetRoleById;
 
-public class GetRoleByIdHandler(IRoleRepository Repository)
+public class GetRoleByIdHandler(IRoleRepository repository)
+    : IRequestHandler<GetRoleByIdQuery, Result<GetDetailsRoleDto>>
 {
-    public async Task<GetDetailsRoleDto?> Handle(GetRoleByIdQuery query, CancellationToken cancellationToken = default)
+    public async ValueTask<Result<GetDetailsRoleDto>> Handle(
+        GetRoleByIdQuery query,
+        CancellationToken cancellationToken)
     {
-        var role = await Repository.GetAsync(query.Id, cancellationToken);
+        var role = await repository.GetAsync(query.Id, cancellationToken);
         if (role == null)
-            return null;
-        return RoleMapper.ToRoleDetailsDto(role);
+            return Result.NotFound("Role not found.");
+
+        return Result.Success(RoleMapper.ToRoleDetailsDto(role));
     }
 }

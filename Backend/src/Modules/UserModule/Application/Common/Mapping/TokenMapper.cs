@@ -1,7 +1,7 @@
 using System;
 using UserModule.Domain.Entities;
 
-namespace UserModule.Application.Features.Common.Mapping;
+namespace UserModule.Application.Common.Mapping;
 
 public class TokenMapper
 {

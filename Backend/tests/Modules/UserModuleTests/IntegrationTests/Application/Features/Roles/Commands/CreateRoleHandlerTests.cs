@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using UserModule.Application.Common.Results.Enums;
+using Ardalis.Result;
 using UserModule.Application.DTOs.RoleDTOs.Commands;
 using UserModule.Application.Features.Roles.Commands.CreateRole;
 using UserModule.Domain.Enums;
@@ -22,8 +22,8 @@ public class CreateRoleHandlerTests : RoleHandlerTestBase
             new CreateRoleCommand(dto),
             CancellationToken.None);
 
-        Assert.IsTrue(result.Succeeded);
-        Assert.AreEqual(EnOpreationResults.Success, result.Status);
+        Assert.IsTrue(result.IsSuccess);
+        Assert.AreEqual(ResultStatus.Ok, result.Status);
 
         Context.ChangeTracker.Clear();
 
@@ -47,7 +47,7 @@ public class CreateRoleHandlerTests : RoleHandlerTestBase
         await cts.CancelAsync();
 
         await Assert.ThrowsAsync<OperationCanceledException>(
-            () => CreateHandler().Handle(new CreateRoleCommand(dto), cts.Token));
+            async () => await CreateHandler().Handle(new CreateRoleCommand(dto), cts.Token));
 
         var exists = await Context.roles.AnyAsync(r => r.Title == title);
         Assert.IsFalse(exists);

@@ -1,4 +1,4 @@
-using UserModule.Application.Common.Results.Enums;
+using Ardalis.Result;
 using UserModule.Application.Features.Authentication.Queries.GetCurrentUser;
 
 namespace UserModuleTests.IntegrationTests.Application.Features.Authentication.Queries;
@@ -19,14 +19,14 @@ public class GetCurrentUserHandlerTests : AuthenticationHandlerTestBase
             new GetCurrentUserQuery(),
             CancellationToken.None);
 
-        Assert.IsTrue(result.Succeeded);
-        Assert.AreEqual(EnOpreationResults.Success, result.Status);
-        Assert.IsNotNull(result.Data);
-        Assert.AreEqual(user.Id, result.Data.Id);
-        Assert.AreEqual(user.FirstName, result.Data.FirstName);
-        Assert.AreEqual(user.LastName, result.Data.LastName);
-        Assert.AreEqual(user.Email, result.Data.Email);
-        Assert.AreEqual(user.UserName, result.Data.UserName);
+        Assert.IsTrue(result.IsSuccess);
+        Assert.AreEqual(ResultStatus.Ok, result.Status);
+        Assert.IsNotNull(result.Value);
+        Assert.AreEqual(user.Id, result.Value.Id);
+        Assert.AreEqual(user.FirstName, result.Value.FirstName);
+        Assert.AreEqual(user.LastName, result.Value.LastName);
+        Assert.AreEqual(user.Email, result.Value.Email);
+        Assert.AreEqual(user.UserName, result.Value.UserName);
     }
 
     [TestMethod]
@@ -41,8 +41,8 @@ public class GetCurrentUserHandlerTests : AuthenticationHandlerTestBase
             new GetCurrentUserQuery(),
             CancellationToken.None);
 
-        Assert.IsFalse(result.Succeeded);
-        Assert.AreEqual(EnOpreationResults.Failed, result.Status);
+        Assert.IsFalse(result.IsSuccess);
+        Assert.AreEqual(ResultStatus.Unauthorized, result.Status);
     }
 
     [TestMethod]
@@ -54,8 +54,8 @@ public class GetCurrentUserHandlerTests : AuthenticationHandlerTestBase
             new GetCurrentUserQuery(),
             CancellationToken.None);
 
-        Assert.IsFalse(result.Succeeded);
-        Assert.AreEqual(EnOpreationResults.NotFound, result.Status);
+        Assert.IsFalse(result.IsSuccess);
+        Assert.AreEqual(ResultStatus.NotFound, result.Status);
     }
 
     [TestMethod]
@@ -68,6 +68,6 @@ public class GetCurrentUserHandlerTests : AuthenticationHandlerTestBase
         await cts.CancelAsync();
 
         await Assert.ThrowsAsync<OperationCanceledException>(
-            () => CreateHandler().Handle(new GetCurrentUserQuery(), cts.Token));
+            async () => await CreateHandler().Handle(new GetCurrentUserQuery(), cts.Token));
     }
 }

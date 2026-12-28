@@ -1,6 +1,6 @@
+using Ardalis.Result;
 using BuildingBlocks.Application.Authorization;
 using UserModule.Application.Authorization;
-using UserModule.Application.Common.Results.Enums;
 using UserModule.Application.Features.Roles.Commands.AddPermissionsToRole;
 
 namespace UserModuleTests.UnitTests.Features.Roles.Commands;
@@ -34,7 +34,7 @@ public class AddPermissionsToRoleHandlerTests
             new AddPermissionsToRoleCommand(role.Id, permissions),
             cts.Token);
 
-        Assert.AreEqual(EnOpreationResults.Success, result.Status);
+        Assert.AreEqual(ResultStatus.Ok, result.Status);
         Assert.HasCount(2, role.Permissions);
 
         foreach (var permission in permissions)
@@ -64,7 +64,7 @@ public class AddPermissionsToRoleHandlerTests
                 new List<string> { UserPermissions.UsersView }),
             CancellationToken.None);
 
-        Assert.AreEqual(EnOpreationResults.NotFound, result.Status);
+        Assert.AreEqual(ResultStatus.NotFound, result.Status);
         Assert.AreEqual(0, commitChanges.CallCount);
     }
 
@@ -86,7 +86,7 @@ public class AddPermissionsToRoleHandlerTests
                 new List<string>()),
             CancellationToken.None);
 
-        Assert.AreEqual(EnOpreationResults.Failed, result.Status);
+        Assert.AreEqual(ResultStatus.Invalid, result.Status);
         Assert.AreEqual(0, commitChanges.CallCount);
     }
 
@@ -108,7 +108,7 @@ public class AddPermissionsToRoleHandlerTests
                 new List<string> { UserPermissions.UsersView, UserPermissions.UsersView }),
             CancellationToken.None);
 
-        Assert.AreEqual(EnOpreationResults.Conflict, result.Status);
+        Assert.AreEqual(ResultStatus.Conflict, result.Status);
         Assert.AreEqual(0, commitChanges.CallCount);
     }
 
@@ -130,7 +130,7 @@ public class AddPermissionsToRoleHandlerTests
                 new List<string> { "unknown.permission" }),
             CancellationToken.None);
 
-        Assert.AreEqual(EnOpreationResults.Failed, result.Status);
+        Assert.AreEqual(ResultStatus.Invalid, result.Status);
         Assert.IsEmpty(role.Permissions);
         Assert.AreEqual(0, commitChanges.CallCount);
     }
@@ -155,7 +155,7 @@ public class AddPermissionsToRoleHandlerTests
                 new List<string> { UserPermissions.UsersView }),
             CancellationToken.None);
 
-        Assert.AreEqual(EnOpreationResults.Failed, result.Status);
+        Assert.AreEqual(ResultStatus.Invalid, result.Status);
         Assert.HasCount(1, role.Permissions);
         Assert.AreEqual(0, commitChanges.CallCount);
     }
@@ -184,8 +184,8 @@ public class AddPermissionsToRoleHandlerTests
                 }),
             CancellationToken.None);
 
-        Assert.AreEqual(EnOpreationResults.Failed, result.Status);
-        Assert.HasCount(2, result.Errors);
+        Assert.AreEqual(ResultStatus.Invalid, result.Status);
+        Assert.HasCount(2, result.ValidationErrors);
         Assert.HasCount(1, role.Permissions);
         Assert.AreEqual(0, commitChanges.CallCount);
     }

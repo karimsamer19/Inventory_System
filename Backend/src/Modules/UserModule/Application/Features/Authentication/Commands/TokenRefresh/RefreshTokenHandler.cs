@@ -1,103 +1,75 @@
+using Ardalis.Result;
 using FluentValidation;
-using UserModule.Application.Common.Errors;
-using UserModule.Application.Common.Results.Enums;
-using UserModule.Application.Common.Results.Helpers;
+using Mediator;
 using UserModule.Application.DTOs.Authentication.Commands.TokenRefresh;
 using UserModule.Application.DTOs.Authentication.Tokens;
-using UserModule.Application.Features.Common.Mapping;
+using UserModule.Application.Common.Mapping;
 using UserModule.Application.Interfaces.Configuration;
 using UserModule.Application.Interfaces.Identity;
 using UserModule.Application.Interfaces.Persistence.Repositories;
-using UserModule.Application.Interfaces.Security;
 using UserModule.Application.Interfaces.Persistence.UnitOfWork;
-
+using UserModule.Application.Interfaces.Security;
 using UserModule.Domain.Entities;
 
 namespace UserModule.Application.Features.Authentication.Commands.TokenRefresh;
 
-public class RefreshTokenHandler
+public class RefreshTokenHandler(
+    IUserRepository userRepository,
+    ITokenService tokenService,
+    IRefreshTokenRepository refreshTokenRepository,
+    IValidator<RefreshTokenCommand> validator,
+    ITokenSettings tokenSettings,
+    ICommitChanges commitChanges,
+    ICurrentUserService currentUser) : IRequestHandler<RefreshTokenCommand, Result<RefreshTokenResponseDto>>
 {
-    private readonly IUserRepository _userRepository;
-    private readonly ITokenService _tokenService;
-    private readonly IRefreshTokenRepository _refreshTokenRepository;
-    private readonly IValidator<RefreshTokenCommand> _validator;
-    private readonly ITokenSettings _tokenSettings;
-    private readonly ICommitChanges _commitChanges;
-
-    public RefreshTokenHandler(IUserRepository userRepository, ITokenService tokenService,
-        IRefreshTokenRepository refreshTokenRepository, IValidator<RefreshTokenCommand> validator,
-        ITokenSettings tokenSettings, ICommitChanges commitChanges, ICurrentUserService currentUser
-        )
+    public async ValueTask<Result<RefreshTokenResponseDto>> Handle(
+        RefreshTokenCommand command,
+        CancellationToken cancellationToken)
     {
-        _userRepository = userRepository;
-        _tokenService = tokenService;
-        _refreshTokenRepository = refreshTokenRepository;
-        _validator = validator;
-        _tokenSettings = tokenSettings;
-        _commitChanges = commitChanges;
-    }
-
-
-    public async Task<OpreationResult<RefreshTokenResponseDto>> Handle(RefreshTokenCommand command, CancellationToken cancellationToken = default)
-    {
-        // Validate Inputs
-        var validationResult = await _validator.ValidateAsync(command, cancellationToken);
+        var validationResult = await validator.ValidateAsync(command, cancellationToken);
 
         if (!validationResult.IsValid)
-            return ShowErrors.Show<RefreshTokenResponseDto>(validationResult);
+            return Result.Invalid(
+                validationResult.Errors.Select(e => new ValidationError(e.PropertyName, e.ErrorMessage)).ToList());
 
         RefreshTokenDto refreshTokenDto = command.refreshTokenDto;
 
-        // Find Refresh Token
-        string hashedRF = _tokenService.HashRefreshToken(refreshTokenDto.RefreshToken);
-        RefreshToken? token = await _refreshTokenRepository.FindByHashAsync(hashedRF);
+        string hashedRF = tokenService.HashRefreshToken(refreshTokenDto.RefreshToken);
+        RefreshToken? token = await refreshTokenRepository.FindByHashAsync(hashedRF, cancellationToken);
 
         if (token == null)
-            return OpreationResult<RefreshTokenResponseDto>.Failure(EnOpreationResults.NotFound, ["Refresh Token Not Found"]);
+            return Result.NotFound("Refresh Token Not Found");
 
-        // validation the token
         if (token.IsRevoked)
-            return OpreationResult<RefreshTokenResponseDto>.Failure(
-                EnOpreationResults.Failed, ["Refresh Token is revoked you cannot refresh the token"]);
-        if (token.IsExpired)
-            return OpreationResult<RefreshTokenResponseDto>.Failure(
-                EnOpreationResults.Failed, ["Refresh Token has expired."]);
+            return Result.Error("Refresh Token is revoked you cannot refresh the token");
 
-        // Check the user
-        var user = await _userRepository.GetByIdAsync(token.UserId, cancellationToken);
+        if (token.IsExpired)
+            return Result.Error("Refresh Token has expired.");
+
+        var user = await userRepository.GetByIdAsync(token.UserId, cancellationToken);
 
         if (user is null)
-            return OpreationResult<RefreshTokenResponseDto>.Failure(
-                EnOpreationResults.NotFound, ["User Not Found"]);
+            return Result.NotFound("User Not Found");
 
         if (!user.IsActive)
-        {
-            return OpreationResult<RefreshTokenResponseDto>.Failure(
-                EnOpreationResults.Failed, ["User does not Have any permission to enter", "please contact to Admin :)"]);
-        }
-        // Generate New Token
-        string refreshTokenRaw = _tokenService.GenerateRefreshToken();
-        string refreshTokenHash = _tokenService.HashRefreshToken(refreshTokenRaw);
+            return Result.Error("User does not Have any permission to enter. please contact to Admin :)");
 
-        DateTime refreshExpiresAt = DateTime.UtcNow.AddDays(_tokenSettings.RefreshTokenExpirationDays);
+        string refreshTokenRaw = tokenService.GenerateRefreshToken();
+        string refreshTokenHash = tokenService.HashRefreshToken(refreshTokenRaw);
+
+        DateTime refreshExpiresAt = DateTime.UtcNow.AddDays(tokenSettings.RefreshTokenExpirationDays);
         RefreshToken refreshToken = TokenMapper.ToRefreshToken(refreshTokenHash, user.Id, refreshExpiresAt);
 
-        // Replace Token
         token.ReplaceWith(refreshToken);
 
-        // Generate Access Token
         AccessTokenUserDto userDto = UserMapper.ToAccessTokenUserDto(user);
-        string accessToken = _tokenService.GenerateAccessToken(userDto);
-        DateTime accessTokenExpiresAt = DateTime.UtcNow.AddMinutes(_tokenSettings.AccessTokenExpirationMinutes);
+        string accessToken = tokenService.GenerateAccessToken(userDto);
+        DateTime accessTokenExpiresAt = DateTime.UtcNow.AddMinutes(tokenSettings.AccessTokenExpirationMinutes);
 
-        // Add Refresh Token to DB 
-        await _refreshTokenRepository.AddAsync(refreshToken, cancellationToken);
+        await refreshTokenRepository.AddAsync(refreshToken, cancellationToken);
+        await commitChanges.SaveChangesAsync(cancellationToken);
 
-        // Save Changes
-        await _commitChanges.SaveChangesAsync(cancellationToken);
-
-        // Return Result
         var response = new RefreshTokenResponseDto(accessToken, refreshTokenRaw, accessTokenExpiresAt, refreshExpiresAt);
-        return OpreationResult<RefreshTokenResponseDto>.Success(response);
+        return Result.Success(response);
     }
 }

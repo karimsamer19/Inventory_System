@@ -1,5 +1,5 @@
-using UserModule.Application.Common.Results.Enums;
-using UserModule.Application.Common.Results.Helpers;
+using Ardalis.Result;
+using Mediator;
 using UserModule.Application.DTOs.RoleDTOs.Commands;
 using UserModule.Application.Interfaces.Persistence.Repositories;
 using UserModule.Application.Interfaces.Persistence.UnitOfWork;
@@ -9,24 +9,23 @@ namespace UserModule.Application.Features.Roles.Commands.RemovePermissionToRole;
 
 public class RemovePermissionToRoleHandler(
     IRoleRepository roleRepository,
-    ICommitChanges commitChanges)
+    ICommitChanges commitChanges) : IRequestHandler<RemovePermissionToRoleCommand, Result>
 {
-    public async Task<OpreationResult> Handle(RemovePermissionToRoleCommand command, CancellationToken cancellationToken)
+    public async ValueTask<Result> Handle(RemovePermissionToRoleCommand command, CancellationToken cancellationToken)
     {
         RemovePermissionToRoleDto dto = command.Dto;
         Role? role = await roleRepository.GetAsync(dto.RoleId, cancellationToken);
 
         if (role is null)
-            return OpreationResult.Failure(EnOpreationResults.NotFound, ["Role not found."]);
+            return Result.NotFound("Role not found.");
 
         if (string.IsNullOrWhiteSpace(dto.Permission) ||
             !role.Permissions.Contains(dto.Permission, StringComparer.Ordinal))
-            return OpreationResult.Failure(
-                EnOpreationResults.Conflict, ["This permission is not assigned to the role."]);
+            return Result.Conflict("This permission is not assigned to the role.");
 
         role.RemovePermission(dto.Permission);
+        await commitChanges.SaveChangesAsync(cancellationToken);
 
-        var result = await commitChanges.SaveChangesAsync(cancellationToken);
-        return OpreationResult.ReturnResult(result);
+        return Result.Success();
     }
 }

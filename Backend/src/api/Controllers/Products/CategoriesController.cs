@@ -1,4 +1,5 @@
 using api.Authorization;
+using ProductModule.Application.Authorization;
 using api.Extensions;
 using Ardalis.Result.AspNetCore;
 using Mediator;
@@ -25,7 +26,7 @@ namespace api.Controllers.Products;
 public class CategoriesController(ISender sender) : ControllerBase
 {
     [HttpGet]
-    [Authorize(Policy = PermissionNames.Categories.View)]
+    [HasPermission(ProductPermissions.CategoriesView)]
     public async Task<ActionResult<ICollection<CategoryResponse>>> GetAllCategories(CancellationToken cancellationToken)
     {
         var result = await sender.Send(new GetAllCategoriesQuery(), cancellationToken);
@@ -33,7 +34,7 @@ public class CategoriesController(ISender sender) : ControllerBase
     }
 
     [HttpGet("{id:int}")]
-    [Authorize(Policy = PermissionNames.Categories.View)]
+    [HasPermission(ProductPermissions.CategoriesView)]
     public async Task<ActionResult<CategoryDetailsResponse>> GetCategoryById([FromRoute] int id, CancellationToken cancellationToken)
     {
         var result = await sender.Send(new GetCategoryByIdQuery(id), cancellationToken);
@@ -41,7 +42,7 @@ public class CategoriesController(ISender sender) : ControllerBase
     }
 
     [HttpGet("title")]
-    [Authorize(Policy = PermissionNames.Categories.View)]
+    [HasPermission(ProductPermissions.CategoriesView)]
     public async Task<ActionResult<CategoryDetailsResponse>> GetCategoryByTitle([FromQuery] string title, CancellationToken cancellationToken)
     {
         var result = await sender.Send(new GetCategoryByTitleQuery(title), cancellationToken);
@@ -49,7 +50,7 @@ public class CategoriesController(ISender sender) : ControllerBase
     }
 
     [HttpPost]
-    [Authorize(Policy = PermissionNames.Categories.Create)]
+    [HasPermission(ProductPermissions.CategoriesCreate)]
     public async Task<ActionResult<CategoryResponse>> CreateCategory(
         [FromBody] CreateCategoryRequest request,
         CancellationToken cancellationToken)
@@ -64,7 +65,7 @@ public class CategoriesController(ISender sender) : ControllerBase
     }
 
     [HttpPatch("{id:int}")]
-    [Authorize(Policy = PermissionNames.Categories.Update)]
+    [HasPermission(ProductPermissions.CategoriesUpdate)]
     public async Task<ActionResult<CategoryResponse>> UpdateCategory(
         [FromRoute] int id,
         [FromBody] UpdateCategoryInfoRequest request,
@@ -80,7 +81,7 @@ public class CategoriesController(ISender sender) : ControllerBase
     }
 
     [HttpPatch("{id:int}/activate")]
-    [Authorize(Policy = PermissionNames.Categories.Update)]
+    [HasPermission(ProductPermissions.CategoriesUpdate)]
     public async Task<IActionResult> ActivateCategory([FromRoute] int id, CancellationToken cancellationToken)
     {
         string? userId = User.GetCurrentUserId();
@@ -93,7 +94,7 @@ public class CategoriesController(ISender sender) : ControllerBase
     }
 
     [HttpPatch("{id:int}/deactivate")]
-    [Authorize(Policy = PermissionNames.Categories.Update)]
+    [HasPermission(ProductPermissions.CategoriesUpdate)]
     public async Task<IActionResult> DeactivateCategory([FromRoute] int id, CancellationToken cancellationToken)
     {
         string? userId = User.GetCurrentUserId();
@@ -106,7 +107,7 @@ public class CategoriesController(ISender sender) : ControllerBase
     }
 
     [HttpDelete("{id:int}")]
-    [Authorize(Policy = PermissionNames.Categories.Delete)]
+    [HasPermission(ProductPermissions.CategoriesDelete)]
     public async Task<IActionResult> RemoveCategory([FromRoute] int id, CancellationToken cancellationToken)
     {
         var result = await sender.Send(new RemoveCategoryCommand(id), cancellationToken);
@@ -114,7 +115,7 @@ public class CategoriesController(ISender sender) : ControllerBase
     }
 
     [HttpPost("{categoryId:int}/products/{productId:int}")]
-    [Authorize(Policy = PermissionNames.Categories.ManageProducts)]
+    [HasPermission(ProductPermissions.CategoriesManageProducts)]
     public async Task<IActionResult> AddProductToCategory(
         [FromRoute] int categoryId,
         [FromRoute] int productId,
@@ -130,7 +131,7 @@ public class CategoriesController(ISender sender) : ControllerBase
     }
 
     [HttpDelete("{categoryId:int}/products/{productId:int}")]
-    [Authorize(Policy = PermissionNames.Categories.ManageProducts)]
+    [HasPermission(ProductPermissions.CategoriesManageProducts)]
     public async Task<IActionResult> RemoveProductFromCategory(
         [FromRoute] int categoryId,
         [FromRoute] int productId,

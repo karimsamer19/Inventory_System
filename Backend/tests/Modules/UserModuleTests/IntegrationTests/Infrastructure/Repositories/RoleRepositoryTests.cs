@@ -17,11 +17,6 @@ public class RoleRepositoryTests
     private static string UniqueTitle(string prefix = "Role") => $"{prefix}_{Guid.NewGuid():N}";
 
     // Ø¹Ø¯Ù‘Ù„ Ø§Ù„Ø¯Ø§Ù„Ø© Ø¯ÙŠ Ø­Ø³Ø¨ Ø§Ù„Ù€ constructor Ø§Ù„ÙØ¹Ù„ÙŠ Ù„Ù„Ù€ Permission Ø¹Ù†Ø¯Ùƒ.
-    private static Permission BuildPermission()
-    {
-        return new Permission(UniqueTitle("Permission"), "Integration test permission");
-    }
-
     private static async Task<Role> SeedRoleAsync(string title, int permissionsCount = 0)
     {
         await using var context = NewContext();
@@ -29,9 +24,7 @@ public class RoleRepositoryTests
         var role = new Role(title, "Integration test role");
         for (var i = 0; i < permissionsCount; i++)
         {
-            var permission = BuildPermission();
-            context.Permissions.Add(permission);
-            role.AddPermission(permission.Id);
+            role.AddPermission($"test.permission_{i}");
         }
 
         context.roles.Add(role);
@@ -69,7 +62,7 @@ public class RoleRepositoryTests
         var result = await repo.GetAllAsync();
 
         var role = result.Single(r => r.Id == seeded.Id);
-        Assert.HasCount(3, role.RolePermissions);
+        Assert.HasCount(3, role.Permissions);
     }
 
     [TestMethod]
@@ -102,7 +95,7 @@ public class RoleRepositoryTests
         Assert.IsNotNull(result);
         Assert.AreEqual(seeded.Id, result.Id);
         Assert.AreEqual(seeded.Title, result.Title);
-        Assert.HasCount(2, result.RolePermissions);
+        Assert.HasCount(2, result.Permissions);
     }
 
     [TestMethod]
@@ -133,7 +126,7 @@ public class RoleRepositoryTests
 
         Assert.IsNotNull(result);
         Assert.AreEqual(seeded.Id, result.Id);
-        Assert.HasCount(2, result.RolePermissions);
+        Assert.HasCount(2, result.Permissions);
     }
 
     [TestMethod]

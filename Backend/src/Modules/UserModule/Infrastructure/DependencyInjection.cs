@@ -15,6 +15,8 @@ using UserModule.Application.Interfaces.Security;
 using UserModule.Infrastructure.Security;
 using UserModule.Application.Interfaces.Persistence.UnitOfWork;
 
+using BuildingBlocks.Application.Authorization;
+using UserModule.Infrastructure.Authorization;
 using UserModule.Infrastructure.UnitOfWork;
 
 namespace UserModule.Infrastructure;
@@ -40,9 +42,7 @@ public static class DependencyInjection
 
         // Repository
         services.AddScoped<IIdentityService, IdentityService>();
-        services.AddScoped<IPermissionRepository, PermissionRepository>();
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
-        services.AddScoped<IPermissionCommandRepository, PermissionCommandRepository>();
         services.AddScoped<IRoleRepository, RoleRepository>();
         services.AddScoped<IRoleCommandRepository, RoleCommandRepository>();
 
@@ -53,6 +53,7 @@ public static class DependencyInjection
 
         // Security
         services.AddScoped<ITokenService, TokenService>();
+        services.AddScoped<IPermissionChecker, PermissionChecker>();
 
         // Unit Of Work
         services.AddScoped<ICommitChanges, CommitChanges>();

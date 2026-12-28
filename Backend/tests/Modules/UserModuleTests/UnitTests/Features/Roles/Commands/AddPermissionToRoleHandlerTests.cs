@@ -1,4 +1,5 @@
-using UserModuleTests.UnitTests.Features.Permissions;
+using BuildingBlocks.Application.Authorization;
+using UserModule.Application.Authorization;
 using UserModule.Application.Common.Results.Enums;
 using UserModule.Application.DTOs.RoleDTOs.Commands;
 using UserModule.Application.Features.Roles.Commands.AddPermissionToRole;
@@ -13,22 +14,19 @@ public class AddPermissionToRoleHandlerTests
     {
         var role = RoleFeatureTestData.CreateRole();
         var roleRepository = new FakeRoleRepository { RoleById = role };
-        var permissionRepository = new FakePermissionRepository { PermissionExists = true };
+        var permissionProviders = new IPermissionProvider[] { new UserPermissionProvider() };
         var commitChanges = new FakeCommitChanges();
-        var handler = new AddPermissionToRoleHandler(roleRepository, permissionRepository, commitChanges);
-        var permissionId = Guid.NewGuid();
+        var handler = new AddPermissionToRoleHandler(roleRepository, permissionProviders, commitChanges);
         using var cts = new CancellationTokenSource();
 
         var result = await handler.Handle(
-            new AddPermissionToRoleCommand(new AddPermissionToRoleDto(role.Id, permissionId)),
+            new AddPermissionToRoleCommand(new AddPermissionToRoleDto(role.Id, UserPermissions.UsersView)),
             cts.Token);
 
         Assert.AreEqual(EnOpreationResults.Success, result.Status);
-        Assert.AreEqual(permissionId, role.RolePermissions.Single().PermissionId);
+        Assert.AreEqual(UserPermissions.UsersView, role.Permissions.Single());
         Assert.AreEqual(role.Id, roleRepository.RequestedId);
-        Assert.AreEqual(permissionId, permissionRepository.RequestedId);
         Assert.AreEqual(cts.Token, roleRepository.LastCancellationToken);
-        Assert.AreEqual(cts.Token, permissionRepository.LastCancellationToken);
         Assert.AreEqual(1, commitChanges.CallCount);
         Assert.AreEqual(cts.Token, commitChanges.LastCancellationToken);
     }
@@ -37,34 +35,33 @@ public class AddPermissionToRoleHandlerTests
     public async Task Handle_WhenRoleDoesNotExist_ReturnsNotFoundWithoutSaving()
     {
         var roleRepository = new FakeRoleRepository();
-        var permissionRepository = new FakePermissionRepository { PermissionExists = true };
+        var permissionProviders = new IPermissionProvider[] { new UserPermissionProvider() };
         var commitChanges = new FakeCommitChanges();
-        var handler = new AddPermissionToRoleHandler(roleRepository, permissionRepository, commitChanges);
+        var handler = new AddPermissionToRoleHandler(roleRepository, permissionProviders, commitChanges);
 
         var result = await handler.Handle(
-            new AddPermissionToRoleCommand(new AddPermissionToRoleDto(Guid.NewGuid(), Guid.NewGuid())),
+            new AddPermissionToRoleCommand(new AddPermissionToRoleDto(Guid.NewGuid(), UserPermissions.UsersView)),
             CancellationToken.None);
 
         Assert.AreEqual(EnOpreationResults.NotFound, result.Status);
-        Assert.IsNull(permissionRepository.RequestedId);
         Assert.AreEqual(0, commitChanges.CallCount);
     }
 
     [TestMethod]
-    public async Task Handle_WhenPermissionDoesNotExist_ReturnsNotFoundWithoutSaving()
+    public async Task Handle_WhenPermissionDoesNotExist_ReturnsFailedWithoutSaving()
     {
         var role = RoleFeatureTestData.CreateRole();
         var roleRepository = new FakeRoleRepository { RoleById = role };
-        var permissionRepository = new FakePermissionRepository();
+        var permissionProviders = new IPermissionProvider[] { new UserPermissionProvider() };
         var commitChanges = new FakeCommitChanges();
-        var handler = new AddPermissionToRoleHandler(roleRepository, permissionRepository, commitChanges);
+        var handler = new AddPermissionToRoleHandler(roleRepository, permissionProviders, commitChanges);
 
         var result = await handler.Handle(
-            new AddPermissionToRoleCommand(new AddPermissionToRoleDto(role.Id, Guid.NewGuid())),
+            new AddPermissionToRoleCommand(new AddPermissionToRoleDto(role.Id, "unknown.action")),
             CancellationToken.None);
 
-        Assert.AreEqual(EnOpreationResults.NotFound, result.Status);
-        Assert.IsEmpty(role.RolePermissions);
+        Assert.AreEqual(EnOpreationResults.Failed, result.Status);
+        Assert.IsEmpty(role.Permissions);
         Assert.AreEqual(0, commitChanges.CallCount);
     }
 
@@ -72,19 +69,18 @@ public class AddPermissionToRoleHandlerTests
     public async Task Handle_WhenPermissionIsAlreadyAssigned_ReturnsConflictWithoutSaving()
     {
         var role = RoleFeatureTestData.CreateRole();
-        var permissionId = Guid.NewGuid();
-        role.AddPermission(permissionId);
+        role.AddPermission(UserPermissions.UsersView);
         var roleRepository = new FakeRoleRepository { RoleById = role };
-        var permissionRepository = new FakePermissionRepository { PermissionExists = true };
+        var permissionProviders = new IPermissionProvider[] { new UserPermissionProvider() };
         var commitChanges = new FakeCommitChanges();
-        var handler = new AddPermissionToRoleHandler(roleRepository, permissionRepository, commitChanges);
+        var handler = new AddPermissionToRoleHandler(roleRepository, permissionProviders, commitChanges);
 
         var result = await handler.Handle(
-            new AddPermissionToRoleCommand(new AddPermissionToRoleDto(role.Id, permissionId)),
+            new AddPermissionToRoleCommand(new AddPermissionToRoleDto(role.Id, UserPermissions.UsersView)),
             CancellationToken.None);
 
         Assert.AreEqual(EnOpreationResults.Conflict, result.Status);
-        Assert.HasCount(1, role.RolePermissions);
+        Assert.HasCount(1, role.Permissions);
         Assert.AreEqual(0, commitChanges.CallCount);
     }
 }

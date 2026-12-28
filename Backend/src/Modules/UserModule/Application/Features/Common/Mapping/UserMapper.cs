@@ -62,9 +62,7 @@ public static class UserMapper
     public static AccessTokenUserDto ToAccessTokenUserDto(User user)
     {
         var permissions = user.Role.IsActive
-            ? user.Role.RolePermissions
-                .Select(rp => rp.Permission.Title)
-                .ToList()
+            ? user.Role.Permissions.ToList()
             : [];
 
         return new AccessTokenUserDto(user.Id, user.Email, user.FirstName, user.LastName, user.Role.Title, permissions);

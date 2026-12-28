@@ -1,4 +1,5 @@
 using api.Authorization;
+using UserModule.Application.Authorization;
 using api.Extensions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -25,14 +26,14 @@ public class UsersController(
     DeleteUserHandler deleteUserHandler, UpdateUserHandler updateUserHandler) : ControllerBase
 {
     [HttpGet]
-    [Authorize(Policy = PermissionNames.Users.View)]
+    [HasPermission(UserPermissions.UsersView)]
     public async Task<IActionResult> GetAllUsers(CancellationToken cancellationToken)
     {
         return Ok(await usersHandler.Handle(cancellationToken));
     }
     
     [HttpGet("exists")]
-    [Authorize(Policy = PermissionNames.Users.View)]
+    [HasPermission(UserPermissions.UsersView)]
     public async Task<IActionResult> IsUserExistByEmail([FromQuery] string email, CancellationToken cancellationToken)
     {
         CheckUserEmailExistsQuery query = new(email);
@@ -41,7 +42,7 @@ public class UsersController(
     }
     
     [HttpGet("email")]
-    [Authorize(Policy = PermissionNames.Users.View)]
+    [HasPermission(UserPermissions.UsersView)]
     public async Task<IActionResult> GetUserByEmail(
         [FromQuery] string email, CancellationToken cancellationToken)
     {
@@ -52,7 +53,7 @@ public class UsersController(
     }
 
     [HttpGet("{id}")]
-    [Authorize(Policy = PermissionNames.Users.View)]
+    [HasPermission(UserPermissions.UsersView)]
     public async Task<IActionResult> GetUserById(
         [FromRoute] string id, CancellationToken cancellationToken)
     {
@@ -63,7 +64,7 @@ public class UsersController(
     }
 
     [HttpPost]
-    [Authorize(Policy = PermissionNames.Users.Create)]
+    [HasPermission(UserPermissions.UsersCreate)]
     public async Task<IActionResult> CreateUser(
         [FromBody] CreateUserDto dto, CancellationToken cancellationToken
     )
@@ -74,7 +75,7 @@ public class UsersController(
     }
 
     [HttpPatch("{id}")]
-    [Authorize(Policy = PermissionNames.Users.Update)]
+    [HasPermission(UserPermissions.UsersUpdate)]
     public async Task<IActionResult> UpdateUserInfo(
         [FromRoute] string id, [FromBody] UpdateUserDto dto, CancellationToken cancellationToken)
     {
@@ -84,7 +85,7 @@ public class UsersController(
     }
     
     [HttpPut("{id}/role")]
-    [Authorize(Policy = PermissionNames.Users.Update)]
+    [HasPermission(UserPermissions.UsersUpdate)]
     public async Task<IActionResult> ChangeUserRole([FromRoute] string id, [FromBody] ChangeUserRoleDto dto, CancellationToken cancellationToken)
     {
         ChangeUserRoleCommand command = new(dto);
@@ -93,7 +94,7 @@ public class UsersController(
     }
 
     [HttpPut("{id}/status")]
-    [Authorize(Policy = PermissionNames.Users.Update)]
+    [HasPermission(UserPermissions.UsersUpdate)]
     public async Task<IActionResult> ChangeUserStatus([FromRoute] string id, [FromBody] ChangeUserStatusDto dto, CancellationToken cancellationToken)
     {
         ChangeUserStatusCommand command = new(dto);
@@ -102,7 +103,7 @@ public class UsersController(
     }
     
     [HttpDelete("{id}")]
-    [Authorize(Policy = PermissionNames.Users.Delete)]
+    [HasPermission(UserPermissions.UsersDelete)]
     public async Task<IActionResult> DeleteUser([FromRoute] string id, CancellationToken cancellationToken)
     {
         DeleteUserCommand command = new(id);

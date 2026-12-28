@@ -1,3 +1,4 @@
+using UserModule.Application.Authorization;
 using UserModule.Application.Features.Roles.Queries.GetRoleById;
 
 namespace UserModuleTests.IntegrationTests.Application.Features.Roles.Queries;
@@ -11,15 +12,13 @@ public class GetRoleByIdHandlerTests : RoleHandlerTestBase
     [TestMethod]
     public async Task Handle_WhenRoleExistsWithPermissions_ReturnsMappedDetailsDto()
     {
-        var firstPermission = await SeedPermissionAsync(UniqueTitle("Read"));
-        var secondPermission = await SeedPermissionAsync(UniqueTitle("Write"));
         var role = await SeedRoleAsync(
             title: UniqueTitle("Manager"),
             description: "Manager role",
             isActive: true,
             isDefault: false,
-            firstPermission.Id,
-            secondPermission.Id);
+            UserPermissions.UsersView,
+            UserPermissions.UsersCreate);
 
         var result = await CreateHandler().Handle(
             new GetRoleByIdQuery(role.Id),
@@ -33,7 +32,7 @@ public class GetRoleByIdHandlerTests : RoleHandlerTestBase
         Assert.IsFalse(result.isDefault);
         Assert.HasCount(2, result.Permissions);
         CollectionAssert.AreEquivalent(
-            new[] { firstPermission.Title, secondPermission.Title },
+            new[] { UserPermissions.UsersView, UserPermissions.UsersCreate },
             result.Permissions.ToArray());
     }
 

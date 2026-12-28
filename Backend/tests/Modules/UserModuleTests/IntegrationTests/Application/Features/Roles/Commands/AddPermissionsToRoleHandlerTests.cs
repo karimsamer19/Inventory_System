@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using UserModule.Application.Authorization;
 using UserModule.Application.Common.Results.Enums;
 using UserModule.Application.Features.Roles.Commands.AddPermissionsToRole;
 
@@ -8,17 +9,15 @@ namespace UserModuleTests.IntegrationTests.Application.Features.Roles.Commands;
 public class AddPermissionsToRoleHandlerTests : RoleHandlerTestBase
 {
     private AddPermissionsToRoleHandler CreateHandler()
-        => new(CreateRoleRepository(), CreatePermissionRepository(), CreateCommitChanges());
+        => new(CreateRoleRepository(), [new UserPermissionProvider()], CreateCommitChanges());
 
     [TestMethod]
     public async Task Handle_WhenAllPermissionsAreValid_AssignsAllPermissionsAndPersists()
     {
         var role = await SeedRoleAsync();
-        var first = await SeedPermissionAsync();
-        var second = await SeedPermissionAsync();
 
         var result = await CreateHandler().Handle(
-            new AddPermissionsToRoleCommand(role.Id, [first.Id, second.Id]),
+            new AddPermissionsToRoleCommand(role.Id, [UserPermissions.UsersView, UserPermissions.UsersCreate]),
             CancellationToken.None);
 
         Assert.IsTrue(result.Succeeded);
@@ -27,22 +26,19 @@ public class AddPermissionsToRoleHandlerTests : RoleHandlerTestBase
         Context.ChangeTracker.Clear();
 
         var saved = await Context.roles.AsNoTracking()
-            .Include(r => r.RolePermissions)
             .SingleAsync(r => r.Id == role.Id);
 
-        Assert.HasCount(2, saved.RolePermissions);
+        Assert.HasCount(2, saved.Permissions);
         CollectionAssert.AreEquivalent(
-            new[] { first.Id, second.Id },
-            saved.RolePermissions.Select(rp => rp.PermissionId).ToArray());
+            new[] { UserPermissions.UsersView, UserPermissions.UsersCreate },
+            saved.Permissions.ToArray());
     }
 
     [TestMethod]
     public async Task Handle_WhenRoleDoesNotExist_ReturnsNotFound()
     {
-        var permission = await SeedPermissionAsync();
-
         var result = await CreateHandler().Handle(
-            new AddPermissionsToRoleCommand(Guid.NewGuid(), [permission.Id]),
+            new AddPermissionsToRoleCommand(Guid.NewGuid(), [UserPermissions.UsersView]),
             CancellationToken.None);
 
         Assert.IsFalse(result.Succeeded);
@@ -63,13 +59,12 @@ public class AddPermissionsToRoleHandlerTests : RoleHandlerTestBase
     }
 
     [TestMethod]
-    public async Task Handle_WhenDuplicatePermissionIdsProvided_ReturnsConflict()
+    public async Task Handle_WhenDuplicatePermissionNamesProvided_ReturnsConflict()
     {
         var role = await SeedRoleAsync();
-        var permission = await SeedPermissionAsync();
 
         var result = await CreateHandler().Handle(
-            new AddPermissionsToRoleCommand(role.Id, [permission.Id, permission.Id]),
+            new AddPermissionsToRoleCommand(role.Id, [UserPermissions.UsersView, UserPermissions.UsersView]),
             CancellationToken.None);
 
         Assert.IsFalse(result.Succeeded);
@@ -79,13 +74,10 @@ public class AddPermissionsToRoleHandlerTests : RoleHandlerTestBase
     [TestMethod]
     public async Task Handle_WhenAnyPermissionMissingOrAlreadyAssigned_ReturnsFailureWithoutPersistingPartialChanges()
     {
-        var existing = await SeedPermissionAsync();
-        var validNew = await SeedPermissionAsync();
-        var missingId = Guid.NewGuid();
-        var role = await SeedRoleAsync(permissionIds: existing.Id);
+        var role = await SeedRoleAsync(permissions: UserPermissions.UsersView);
 
         var result = await CreateHandler().Handle(
-            new AddPermissionsToRoleCommand(role.Id, [validNew.Id, existing.Id, missingId]),
+            new AddPermissionsToRoleCommand(role.Id, [UserPermissions.UsersCreate, UserPermissions.UsersView, "unknown.permission"]),
             CancellationToken.None);
 
         Assert.IsFalse(result.Succeeded);
@@ -95,25 +87,23 @@ public class AddPermissionsToRoleHandlerTests : RoleHandlerTestBase
         Context.ChangeTracker.Clear();
 
         var saved = await Context.roles.AsNoTracking()
-            .Include(r => r.RolePermissions)
             .SingleAsync(r => r.Id == role.Id);
 
-        Assert.HasCount(1, saved.RolePermissions);
-        Assert.AreEqual(existing.Id, saved.RolePermissions.Single().PermissionId);
+        Assert.HasCount(1, saved.Permissions);
+        Assert.AreEqual(UserPermissions.UsersView, saved.Permissions.Single());
     }
 
     [TestMethod]
     public async Task Handle_WhenCancellationRequested_ThrowsOperationCanceledException()
     {
         var role = await SeedRoleAsync();
-        var permission = await SeedPermissionAsync();
 
         using var cts = new CancellationTokenSource();
         await cts.CancelAsync();
 
         await Assert.ThrowsAsync<OperationCanceledException>(
             () => CreateHandler().Handle(
-                new AddPermissionsToRoleCommand(role.Id, [permission.Id]),
+                new AddPermissionsToRoleCommand(role.Id, [UserPermissions.UsersView]),
                 cts.Token));
     }
 }

@@ -18,11 +18,6 @@ public class RoleCommandRepositoryTests
     private static string UniqueTitle(string prefix = "Role") =>
         $"{prefix}_{Guid.NewGuid():N}";
 
-    private static Permission BuildPermission()
-    {
-        return new Permission(UniqueTitle("Permission"), "Integration test permission");
-    }
-
     private static async Task<Role> SeedRoleAsync(string? title = null)
     {
         await using var context = NewContext();
@@ -35,41 +30,11 @@ public class RoleCommandRepositoryTests
         return role;
     }
 
-    private static async Task<Permission> SeedPermissionAsync()
-    {
-        await using var context = NewContext();
-
-        var permission = BuildPermission();
-
-        context.Permissions.Add(permission);
-        await context.SaveChangesAsync();
-
-        return permission;
-    }
-
-    private static async Task<(Role Role, Permission Permission)> SeedRoleWithPermissionAsync()
-    {
-        await using var context = NewContext();
-
-        var permission = BuildPermission();
-        var role = new Role(UniqueTitle(), "Integration test role");
-
-        role.AddPermission(permission.Id);
-
-        context.Permissions.Add(permission);
-        context.roles.Add(role);
-
-        await context.SaveChangesAsync();
-
-        return (role, permission);
-    }
-
     private static async Task<Role?> LoadRoleAsync(Guid id)
     {
         await using var context = NewContext();
 
         return await context.roles
-            .Include(r => r.RolePermissions)
             .FirstOrDefaultAsync(r => r.Id == id);
     }
 

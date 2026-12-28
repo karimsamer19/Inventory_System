@@ -1,3 +1,4 @@
+using BuildingBlocks.Application.Authorization;
 using UserModule.Application.Common.Results.Enums;
 using UserModule.Application.Common.Results.Helpers;
 using UserModule.Application.Interfaces.Persistence.Repositories;
@@ -7,7 +8,7 @@ namespace UserModule.Application.Features.Roles.Commands.AddPermissionsToRole;
 
 public class AddPermissionsToRoleHandler(
     IRoleRepository roleRepository,
-    IPermissionRepository permissionRepository,
+    IEnumerable<IPermissionProvider> permissionProviders,
     ICommitChanges commitChanges)
 {
     public async Task<OpreationResult> Handle(
@@ -22,34 +23,34 @@ public class AddPermissionsToRoleHandler(
                 EnOpreationResults.NotFound,
                 ["Role not found."]);
 
-        var permissionIds = command.PermissionsId;
+        var permissions = command.Permissions;
 
-        if (permissionIds.Count == 0)
+        if (permissions.Count == 0)
             return OpreationResult.Failure(
                 EnOpreationResults.Failed,
                 ["At least one permission must be provided."]);
 
-        if (permissionIds.Distinct().Count() != permissionIds.Count)
+        if (permissions.Distinct(StringComparer.Ordinal).Count() != permissions.Count)
             return OpreationResult.Failure(
-                EnOpreationResults.Conflict,
-                ["Duplicate permission IDs are not allowed."]);
+                EnOpreationResults.Conflict,["Duplicate permission names are not allowed."]);
+
+        var allPermissions = permissionProviders
+            .SelectMany(p => p.Permissions)
+            .ToHashSet(StringComparer.Ordinal);
 
         var errors = new List<string>();
 
-        foreach (var permissionId in permissionIds)
+        foreach (var permission in permissions)
         {
-            if (!await permissionRepository.ExistsByIdAsync(
-                permissionId, cancellationToken))
+            if (string.IsNullOrWhiteSpace(permission) || !allPermissions.Contains(permission))
             {
-                errors.Add($"Permission with ID '{permissionId}' was not found.");
+                errors.Add($"Unknown permission '{permission}'.");
                 continue;
             }
 
-            if (role.RolePermissions.Any(
-                rp => rp.PermissionId == permissionId))
+            if (role.Permissions.Contains(permission, StringComparer.Ordinal))
             {
-                errors.Add(
-                    $"Permission '{permissionId}' is already assigned to this role.");
+                errors.Add($"Permission '{permission}' is already assigned to this role.");
             }
         }
 
@@ -57,8 +58,8 @@ public class AddPermissionsToRoleHandler(
             return OpreationResult.Failure(
                 EnOpreationResults.Failed, errors);
 
-        foreach (var permissionId in permissionIds)
-            role.AddPermission(permissionId);
+        foreach (var permission in permissions)
+            role.AddPermission(permission);
 
         var result = await commitChanges.SaveChangesAsync(cancellationToken);
 

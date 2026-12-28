@@ -36,11 +36,6 @@ public class TokenService(IOptions<JwtOptions> jwtOptions) : ITokenService
             new(ClaimTypes.Role, userData.Role),
             new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
         };
-        // Add Permission Claims
-        foreach (var permission in userData.Permissions)
-        {
-            claims.Add(new Claim("permission", permission));
-        }
 
         // Token
         JwtSecurityToken token = new(

@@ -23,8 +23,7 @@ public class RefreshTokenHandlerTests : AuthenticationHandlerTestBase
     [TestMethod]
     public async Task Handle_WhenRefreshTokenIsValid_RotatesTokenAndReturnsNewTokens()
     {
-        var permission = await SeedPermissionAsync("Orders.Write");
-        var role = await SeedRoleAsync(isActive: true, permissionIds: permission.Id);
+        var role = await SeedRoleAsync(isActive: true, permissions: "user.view");
         var user = await SeedUserWithPasswordAsync(isActive: true, roleId: role.Id);
         var (oldToken, rawOldToken) = await SeedRefreshTokenAsync(user.Id);
 
@@ -42,7 +41,7 @@ public class RefreshTokenHandlerTests : AuthenticationHandlerTestBase
         var jwt = new JwtSecurityTokenHandler().ReadJwtToken(result.Data.AccessToken);
         Assert.AreEqual(user.Id, jwt.Subject);
         Assert.AreEqual(role.Title, jwt.Claims.First(c => c.Type == ClaimTypes.Role).Value);
-        Assert.IsTrue(jwt.Claims.Any(c => c.Type == "permission" && c.Value == "Orders.Write"));
+        Assert.IsFalse(jwt.Claims.Any(c => c.Type == "permission"));
 
         Context.ChangeTracker.Clear();
 

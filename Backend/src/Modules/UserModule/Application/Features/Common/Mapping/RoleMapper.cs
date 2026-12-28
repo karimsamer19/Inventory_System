@@ -32,7 +32,7 @@ public static class RoleMapper
             role.Description,
             role.StatusString(),
             role.IsDefault,
-            role.RolePermissions.Select(rp => rp.Permission.Title).ToList()
+            role.Permissions.ToList()
         );
     }
     public static IReadOnlyList<GetRoleDto> ToRoleDtoList(IEnumerable<Role> roles)

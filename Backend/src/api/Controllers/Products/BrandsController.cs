@@ -1,4 +1,5 @@
 using api.Authorization;
+using ProductModule.Application.Authorization;
 using api.Extensions;
 using Ardalis.Result.AspNetCore;
 using Mediator;
@@ -25,7 +26,7 @@ namespace api.Controllers.Products;
 public class BrandsController(ISender sender) : ControllerBase
 {
     [HttpGet]
-    [Authorize(Policy = PermissionNames.Brands.View)]
+    [HasPermission(ProductPermissions.BrandsView)]
     public async Task<ActionResult<ICollection<BrandResponse>>> GetAllBrands(CancellationToken cancellationToken)
     {
         var result = await sender.Send(new GetAllBrandsQuery(), cancellationToken);
@@ -33,7 +34,7 @@ public class BrandsController(ISender sender) : ControllerBase
     }
 
     [HttpGet("{id:guid}")]
-    [Authorize(Policy = PermissionNames.Brands.View)]
+    [HasPermission(ProductPermissions.BrandsView)]
     public async Task<ActionResult<BrandDetailsResponse>> GetBrandById([FromRoute] Guid id, CancellationToken cancellationToken)
     {
         var result = await sender.Send(new GetBrandByIdQuery(id), cancellationToken);
@@ -41,7 +42,7 @@ public class BrandsController(ISender sender) : ControllerBase
     }
 
     [HttpGet("name")]
-    [Authorize(Policy = PermissionNames.Brands.View)]
+    [HasPermission(ProductPermissions.BrandsView)]
     public async Task<ActionResult<BrandDetailsResponse>> GetBrandByName([FromQuery] string name, CancellationToken cancellationToken)
     {
         var result = await sender.Send(new GetBrandByNameQuery(name), cancellationToken);
@@ -49,7 +50,7 @@ public class BrandsController(ISender sender) : ControllerBase
     }
 
     [HttpPost]
-    [Authorize(Policy = PermissionNames.Brands.Create)]
+    [HasPermission(ProductPermissions.BrandsCreate)]
     public async Task<ActionResult<BrandResponse>> CreateBrand(
         [FromBody] CreateBrandRequest request,
         CancellationToken cancellationToken)
@@ -64,7 +65,7 @@ public class BrandsController(ISender sender) : ControllerBase
     }
 
     [HttpPatch("{id:guid}")]
-    [Authorize(Policy = PermissionNames.Brands.Update)]
+    [HasPermission(ProductPermissions.BrandsUpdate)]
 
     public async Task<ActionResult<BrandResponse>> UpdateBrand(
         [FromRoute] Guid id,
@@ -81,7 +82,7 @@ public class BrandsController(ISender sender) : ControllerBase
     }
 
     [HttpPatch("{id:guid}/activate")]
-    [Authorize(Policy = PermissionNames.Brands.Update)]
+    [HasPermission(ProductPermissions.BrandsUpdate)]
     public async Task<IActionResult> ActivateBrand([FromRoute] Guid id, CancellationToken cancellationToken)
     {
         string? userId = User.GetCurrentUserId();
@@ -94,7 +95,7 @@ public class BrandsController(ISender sender) : ControllerBase
     }
 
     [HttpPatch("{id:guid}/deactivate")]
-    [Authorize(Policy = PermissionNames.Brands.Update)]
+    [HasPermission(ProductPermissions.BrandsUpdate)]
     public async Task<IActionResult> DeactivateBrand([FromRoute] Guid id, CancellationToken cancellationToken)
     {
         string? userId = User.GetCurrentUserId();
@@ -107,7 +108,7 @@ public class BrandsController(ISender sender) : ControllerBase
     }
 
     [HttpDelete("{id:guid}")]
-    [Authorize(Policy = PermissionNames.Brands.Delete)]
+    [HasPermission(ProductPermissions.BrandsDelete)]
     public async Task<IActionResult> RemoveBrand([FromRoute] Guid id, CancellationToken cancellationToken)
     {
         var result = await sender.Send(new RemoveBrandCommand(id), cancellationToken);
@@ -115,7 +116,7 @@ public class BrandsController(ISender sender) : ControllerBase
     }
 
     [HttpPost("{brandId:guid}/products/{productId:int}")]
-    [Authorize(Policy = PermissionNames.Brands.ManageProducts)]
+    [HasPermission(ProductPermissions.BrandsManageProducts)]
     public async Task<IActionResult> AddProductToBrand(
         [FromRoute] Guid brandId,
         [FromRoute] int productId,
@@ -131,7 +132,7 @@ public class BrandsController(ISender sender) : ControllerBase
     }
 
     [HttpDelete("{brandId:guid}/products/{productId:int}")]
-    [Authorize(Policy = PermissionNames.Brands.ManageProducts)]
+    [HasPermission(ProductPermissions.BrandsManageProducts)]
     public async Task<IActionResult> RemoveProductFromBrand(
         [FromRoute] Guid brandId,
         [FromRoute] int productId,

@@ -36,42 +36,26 @@ public abstract class RoleHandlerTestBase
     protected IRoleCommandRepository CreateRoleCommandRepository()
         => new RoleCommandRepository(Context);
 
-    protected IPermissionRepository CreatePermissionRepository()
-        => new PermissionRepository(Context);
-
     protected ICommitChanges CreateCommitChanges()
         => new CommitChanges(Context);
 
     protected static string UniqueTitle(string prefix = "Role")
         => $"{prefix}_{Guid.NewGuid():N}"[..24];
 
-    protected async Task<Permission> SeedPermissionAsync(string? title = null)
-    {
-        var permission = new Permission(
-            title ?? UniqueTitle("Perm"),
-            "Integration test permission");
-
-        await Context.Permissions.AddAsync(permission);
-        await Context.SaveChangesAsync();
-        Context.ChangeTracker.Clear();
-
-        return permission;
-    }
-
     protected async Task<Role> SeedRoleAsync(
         string? title = null,
         string description = "Integration test role",
         bool isActive = false,
         bool isDefault = false,
-        params Guid[] permissionIds)
+        params string[] permissions)
     {
         var role = new Role(title ?? UniqueTitle(), description, isDefault);
 
         if (isActive)
             role.Activate();
 
-        foreach (var permissionId in permissionIds)
-            role.AddPermission(permissionId);
+        foreach (var permission in permissions)
+            role.AddPermission(permission);
 
         await Context.roles.AddAsync(role);
         await Context.SaveChangesAsync();

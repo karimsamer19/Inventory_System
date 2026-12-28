@@ -10,8 +10,6 @@ public class UserDbContext : IdentityDbContext<User>
     {
     }
     public DbSet<Role> roles => Set<Role>();
-    public DbSet<Permission> Permissions => Set<Permission>();
-    public DbSet<RolePermission> RolesPemessions => Set<RolePermission>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
     // ? فنكشن جاهة من IdentityDbContext بتخليني اتحكم في Configration
@@ -23,6 +21,10 @@ public class UserDbContext : IdentityDbContext<User>
 
         builder.Entity<User>()
             .OwnsOne(user => user.Address);
+
+        builder.Entity<Role>()
+            .Property(role => role.Permissions)
+            .HasColumnType("text[]");
 
         builder.ApplyConfigurationsFromAssembly(
             typeof(UserDbContext).Assembly);

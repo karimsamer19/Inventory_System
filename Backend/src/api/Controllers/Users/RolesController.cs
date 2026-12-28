@@ -2,6 +2,7 @@ using api.Authorization;
 using api.Extensions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using UserModule.Application.Authorization;
 using UserModule.Application.Common.Results.Enums;
 using UserModule.Application.Common.Results.Helpers;
 using UserModule.Application.DTOs.RoleDTOs.Commands;
@@ -30,7 +31,7 @@ public class RolesController(
     ) : ControllerBase
 {
     [HttpGet]
-    [Authorize(PermissionNames.Roles.View)]
+    [HasPermission(UserPermissions.RolesView)]
     public async Task<IActionResult> GetRoles(CancellationToken cancellationToken)
     {
         GetAllRolesQuery query = new();
@@ -38,7 +39,7 @@ public class RolesController(
     }
 
     [HttpGet("{id:guid}")]
-    [Authorize(PermissionNames.Roles.View)]
+    [HasPermission(UserPermissions.RolesView)]
     public async Task<IActionResult> GetRoleById([FromRoute] Guid id, CancellationToken cancellationToken)
     {
         GetRoleByIdQuery query = new(id);
@@ -47,7 +48,7 @@ public class RolesController(
     }
 
     [HttpGet("exists")]
-    [Authorize(PermissionNames.Roles.View)]
+    [HasPermission(UserPermissions.RolesView)]
     public async Task<IActionResult> ExistsRoleByTitle([FromQuery] string title)
     {
         ExistsRoleByTitleQuery query = new(title);
@@ -55,7 +56,7 @@ public class RolesController(
     }
 
     [HttpGet("title")]
-    [Authorize(PermissionNames.Roles.View)]
+    [HasPermission(UserPermissions.RolesView)]
     public async Task<IActionResult> GetRoleByTitle([FromQuery] string title)
     {
         GetRoleByTitleQuery query = new(title);
@@ -64,7 +65,7 @@ public class RolesController(
     }
 
     [HttpPost]
-    [Authorize(PermissionNames.Roles.Create)]
+    [HasPermission(UserPermissions.RolesCreate)]
     public async Task<IActionResult> CreateRole(
         [FromBody] CreateRoleDto dto, CancellationToken cancellationToken)
     {
@@ -75,7 +76,7 @@ public class RolesController(
     }
 
     [HttpPut("{roleId}")]
-    [Authorize(PermissionNames.Roles.Update)]
+    [HasPermission(UserPermissions.RolesUpdate)]
     public async Task<IActionResult> UpdateRole(
         [FromRoute] Guid roleId, [FromBody] UpdateRoleDto dto, CancellationToken cancellationToken)
     {
@@ -85,7 +86,7 @@ public class RolesController(
     }
 
     [HttpDelete("{id:guid}")]
-    [Authorize(PermissionNames.Roles.Delete)]
+    [HasPermission(UserPermissions.RolesDelete)]
     public async Task<IActionResult> DeleteRole([FromRoute] Guid id, CancellationToken cancellationToken)
     {
 
@@ -96,33 +97,33 @@ public class RolesController(
 
     }
 
-    [HttpPost("{roleId:guid}/permissions/{permissionId:guid}")]
-    [Authorize(PermissionNames.Roles.ManagePermissions)]
+    [HttpPost("{roleId:guid}/permissions/{permission}")]
+    [HasPermission(UserPermissions.RolesManagePermissions)]
     public async Task<IActionResult> AddPermissionToRole(
-        [FromRoute] Guid roleId, [FromRoute] Guid permissionId, CancellationToken cancellationToken)
+        [FromRoute] Guid roleId, [FromRoute] string permission, CancellationToken cancellationToken)
     {
-        AddPermissionToRoleDto dto = new(roleId, permissionId);
+        AddPermissionToRoleDto dto = new(roleId, permission);
         AddPermissionToRoleCommand command = new(dto);
         var result = await addPermissionToRoleHandler.Handle(command, cancellationToken);
         return this.ToActionResult(result);
     }
 
     [HttpPost("{roleId:guid}/permissions")]
-    [Authorize(PermissionNames.Roles.ManagePermissions)]
+    [HasPermission(UserPermissions.RolesManagePermissions)]
     public async Task<IActionResult> AddPermissionsToRole([FromRoute] Guid roleId,
-        [FromBody] ICollection<Guid> permissionsId, CancellationToken cancellationToken)
+        [FromBody] ICollection<string> permissions, CancellationToken cancellationToken)
     {
-        var command = new AddPermissionsToRoleCommand(roleId, permissionsId);
+        var command = new AddPermissionsToRoleCommand(roleId, permissions);
         var result = await addPermissionsToRoleHandler.Handle(command, cancellationToken);
         return this.ToActionResult(result);
     }
 
-    [HttpDelete("{roleId:guid}/permissions/{permissionId:guid}")]
-    [Authorize(PermissionNames.Roles.ManagePermissions)]
+    [HttpDelete("{roleId:guid}/permissions/{permission}")]
+    [HasPermission(UserPermissions.RolesManagePermissions)]
     public async Task<IActionResult> DeletePermissionToRole(
-        [FromRoute] Guid roleId, [FromRoute] Guid permissionId, CancellationToken cancellationToken)
+        [FromRoute] Guid roleId, [FromRoute] string permission, CancellationToken cancellationToken)
     {
-        RemovePermissionToRoleDto dto = new(roleId, permissionId);
+        RemovePermissionToRoleDto dto = new(roleId, permission);
         RemovePermissionToRoleCommand command = new(dto);
         var result = await removePermissionToRoleHandler.Handle(command, cancellationToken);
         return this.ToActionResult(result);

@@ -19,8 +19,7 @@ public class Role
     public string Title { get; private set; } = null!;
     [MinLength(DescriptionMinLength), MaxLength(DescriptionMaxLength)]
     public string Description { get; private set; } = null!;
-    public ICollection<RolePermission> RolePermissions { get; private set; }
-        = new List<RolePermission>();
+    public List<string> Permissions { get; private set; } = new();
 
     public RoleStatus Status { get; private set; }
     public bool IsDefault { get; private set; }
@@ -61,36 +60,23 @@ public class Role
                 throw new ArgumentOutOfRangeException();
         }
     }
-    public void AddPermission(Guid permissionId)
+    public void AddPermission(string permission)
     {
-        if (permissionId == Guid.Empty)
-            throw PermissionErrors.InvalidId(permissionId);
+        if (string.IsNullOrWhiteSpace(permission))
+            throw new ArgumentException("Permission name cannot be empty.", nameof(permission));
 
-
-        bool alreadyExists = RolePermissions
-            .Any(rp => rp.PermissionId == permissionId);
-
-        if (alreadyExists)
+        if (Permissions.Contains(permission, StringComparer.Ordinal))
             throw PermissionErrors.PermissionAlreadyAssigned();
 
-        var rolePermission = new RolePermission(
-            Id,
-            permissionId
-        );
-
-        RolePermissions.Add(rolePermission);
+        Permissions.Add(permission);
     }
 
-    public void RemovePermission(Guid permissionId)
+    public void RemovePermission(string permission)
     {
-        if (permissionId == Guid.Empty)
-            throw PermissionErrors.InvalidId(permissionId);
+        if (string.IsNullOrWhiteSpace(permission))
+            throw new ArgumentException("Permission name cannot be empty.", nameof(permission));
 
-        var rolePermission = RolePermissions
-            .FirstOrDefault(rp => rp.PermissionId == permissionId);
-        if (rolePermission is null)
+        if (!Permissions.Remove(permission))
             throw PermissionErrors.PermissionNotAssigned();
-
-        RolePermissions.Remove(rolePermission);
     }
 }

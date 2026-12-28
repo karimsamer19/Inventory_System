@@ -17,4 +17,11 @@ public class EmployeeQueryRepository(WarehouseDbContext context) : IEmployeeQuer
             .Include(emp => emp.Position)
             .FirstOrDefaultAsync(emp => id == emp.Id, cancellationToken);
     }
+
+    public async Task<Employee?> FindEmployeeByUserId(string userId, CancellationToken cancellationToken = default)
+    {
+        return await context.Employees
+            .Include(emp => emp.Position)
+            .FirstOrDefaultAsync(emp => userId == emp.UserId, cancellationToken);
+    }
 }

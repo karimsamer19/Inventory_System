@@ -1,5 +1,4 @@
-using UserModuleTests.UnitTests.Features.Permissions;
-using UserModuleTests.UnitTests.Features.Roles;
+using UserModule.Application.Authorization;
 using UserModule.Application.Common.Results.Enums;
 using UserModule.Application.DTOs.RoleDTOs.Commands;
 using UserModule.Application.Features.Roles.Commands.RemovePermissionToRole;
@@ -13,24 +12,20 @@ public class RemovePermissionToRoleHandlerTests
     public async Task Handle_WhenRoleAndPermissionAreAssigned_RemovesPermissionAndCommits()
     {
         var role = RoleFeatureTestData.CreateRole();
-        var permissionId = Guid.NewGuid();
-        role.AddPermission(permissionId);
+        role.AddPermission(UserPermissions.UsersView);
         var roleRepository = new FakeRoleRepository { RoleById = role };
-        var permissionRepository = new FakePermissionRepository { PermissionExists = true };
         var commitChanges = new FakeCommitChanges();
-        var handler = new RemovePermissionToRoleHandler(roleRepository, permissionRepository, commitChanges);
+        var handler = new RemovePermissionToRoleHandler(roleRepository, commitChanges);
         using var cts = new CancellationTokenSource();
 
         var result = await handler.Handle(
-            new RemovePermissionToRoleCommand(new RemovePermissionToRoleDto(role.Id, permissionId)),
+            new RemovePermissionToRoleCommand(new RemovePermissionToRoleDto(role.Id, UserPermissions.UsersView)),
             cts.Token);
 
         Assert.AreEqual(EnOpreationResults.Success, result.Status);
-        Assert.IsEmpty(role.RolePermissions);
+        Assert.IsEmpty(role.Permissions);
         Assert.AreEqual(role.Id, roleRepository.RequestedId);
-        Assert.AreEqual(permissionId, permissionRepository.RequestedId);
         Assert.AreEqual(cts.Token, roleRepository.LastCancellationToken);
-        Assert.AreEqual(cts.Token, permissionRepository.LastCancellationToken);
         Assert.AreEqual(1, commitChanges.CallCount);
         Assert.AreEqual(cts.Token, commitChanges.LastCancellationToken);
     }
@@ -39,34 +34,14 @@ public class RemovePermissionToRoleHandlerTests
     public async Task Handle_WhenRoleDoesNotExist_ReturnsNotFoundWithoutSaving()
     {
         var roleRepository = new FakeRoleRepository();
-        var permissionRepository = new FakePermissionRepository { PermissionExists = true };
         var commitChanges = new FakeCommitChanges();
-        var handler = new RemovePermissionToRoleHandler(roleRepository, permissionRepository, commitChanges);
+        var handler = new RemovePermissionToRoleHandler(roleRepository, commitChanges);
 
         var result = await handler.Handle(
-            new RemovePermissionToRoleCommand(new RemovePermissionToRoleDto(Guid.NewGuid(), Guid.NewGuid())),
+            new RemovePermissionToRoleCommand(new RemovePermissionToRoleDto(Guid.NewGuid(), UserPermissions.UsersView)),
             CancellationToken.None);
 
         Assert.AreEqual(EnOpreationResults.NotFound, result.Status);
-        Assert.IsNull(permissionRepository.RequestedId);
-        Assert.AreEqual(0, commitChanges.CallCount);
-    }
-
-    [TestMethod]
-    public async Task Handle_WhenPermissionDoesNotExist_ReturnsNotFoundWithoutSaving()
-    {
-        var role = RoleFeatureTestData.CreateRole();
-        var roleRepository = new FakeRoleRepository { RoleById = role };
-        var permissionRepository = new FakePermissionRepository();
-        var commitChanges = new FakeCommitChanges();
-        var handler = new RemovePermissionToRoleHandler(roleRepository, permissionRepository, commitChanges);
-
-        var result = await handler.Handle(
-            new RemovePermissionToRoleCommand(new RemovePermissionToRoleDto(role.Id, Guid.NewGuid())),
-            CancellationToken.None);
-
-        Assert.AreEqual(EnOpreationResults.NotFound, result.Status);
-        Assert.IsEmpty(role.RolePermissions);
         Assert.AreEqual(0, commitChanges.CallCount);
     }
 
@@ -75,16 +50,15 @@ public class RemovePermissionToRoleHandlerTests
     {
         var role = RoleFeatureTestData.CreateRole();
         var roleRepository = new FakeRoleRepository { RoleById = role };
-        var permissionRepository = new FakePermissionRepository { PermissionExists = true };
         var commitChanges = new FakeCommitChanges();
-        var handler = new RemovePermissionToRoleHandler(roleRepository, permissionRepository, commitChanges);
+        var handler = new RemovePermissionToRoleHandler(roleRepository, commitChanges);
 
         var result = await handler.Handle(
-            new RemovePermissionToRoleCommand(new RemovePermissionToRoleDto(role.Id, Guid.NewGuid())),
+            new RemovePermissionToRoleCommand(new RemovePermissionToRoleDto(role.Id, UserPermissions.UsersView)),
             CancellationToken.None);
 
         Assert.AreEqual(EnOpreationResults.Conflict, result.Status);
-        Assert.IsEmpty(role.RolePermissions);
+        Assert.IsEmpty(role.Permissions);
         Assert.AreEqual(0, commitChanges.CallCount);
     }
 }

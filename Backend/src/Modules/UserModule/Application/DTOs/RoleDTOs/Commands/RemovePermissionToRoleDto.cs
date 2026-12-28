@@ -1,5 +1,6 @@
-using System;
-
 namespace UserModule.Application.DTOs.RoleDTOs.Commands;
 
-public record class RemovePermissionToRoleDto(Guid RoleId, Guid PermissionId);
+public record RemovePermissionToRoleDto(
+    Guid RoleId,
+    string Permission
+);

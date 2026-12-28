@@ -95,24 +95,11 @@ public abstract class AuthenticationHandlerTestBase
             NullLogger<UserManager<User>>.Instance);
     }
 
-    protected async Task<Permission> SeedPermissionAsync(string? title = null)
-    {
-        var permission = new Permission(
-            title ?? $"Perm_{Guid.NewGuid():N}"[..20],
-            "Integration test permission");
-
-        await Context.Permissions.AddAsync(permission);
-        await Context.SaveChangesAsync();
-        Context.ChangeTracker.Clear();
-
-        return permission;
-    }
-
     protected async Task<Role> SeedRoleAsync(
         bool isActive = true,
         bool isDefault = false,
         string? title = null,
-        params Guid[] permissionIds)
+        params string[] permissions)
     {
         var role = new Role(
             title ?? $"Role_{Guid.NewGuid():N}"[..20],
@@ -122,8 +109,8 @@ public abstract class AuthenticationHandlerTestBase
         if (isActive)
             role.Activate();
 
-        foreach (var permissionId in permissionIds)
-            role.AddPermission(permissionId);
+        foreach (var permission in permissions)
+            role.AddPermission(permission);
 
         await Context.roles.AddAsync(role);
         await Context.SaveChangesAsync();

@@ -1,5 +1,8 @@
-using System.Reflection;
 using api.Authorization;
+using BuildingBlocks.Application.Authorization;
+using Microsoft.AspNetCore.Authorization;
+using ProductModule.Application.Authorization;
+using UserModule.Application.Authorization;
 
 namespace api.Extensions;
 
@@ -8,21 +11,13 @@ public static class AuthorizationExtensions
     public static IServiceCollection AddCustomAuthorization(
         this IServiceCollection services)
     {
-        services.AddAuthorization(options =>
-        {
-            var permissions = typeof(PermissionNames)
-                .GetNestedTypes(BindingFlags.Public)
-                .SelectMany(type => type.GetFields(BindingFlags.Public | BindingFlags.Static))
-                .Where(field => field.IsLiteral && !field.IsInitOnly)
-                .Select(field => field.GetRawConstantValue()?.ToString())
-                .Where(permission => !string.IsNullOrWhiteSpace(permission));
+        services.AddSingleton<IAuthorizationPolicyProvider, PermissionPolicyProvider>();
+        services.AddScoped<IAuthorizationHandler, PermissionAuthorizationHandler>();
 
-            foreach (var permission in permissions)
-            {
-                options.AddPolicy(permission!, policy =>
-                    policy.RequireClaim("permission", permission!));
-            }
-        });
+        services.AddSingleton<IPermissionProvider, UserPermissionProvider>();
+        services.AddSingleton<IPermissionProvider, ProductPermissionProvider>();
+
+        services.AddAuthorization();
 
         return services;
     }

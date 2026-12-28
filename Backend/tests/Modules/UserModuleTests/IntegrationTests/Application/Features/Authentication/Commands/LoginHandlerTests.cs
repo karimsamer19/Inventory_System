@@ -24,8 +24,7 @@ public class LoginHandlerTests : AuthenticationHandlerTestBase
     [TestMethod]
     public async Task Handle_WhenEmailAndPasswordAreValidForActiveUser_ReturnsTokensAndPersistsRefreshToken()
     {
-        var permission = await SeedPermissionAsync("Inventory.Read");
-        var role = await SeedRoleAsync(isActive: true, permissionIds: permission.Id);
+        var role = await SeedRoleAsync(isActive: true, permissions: "user.view");
         var email = UserTestData.UniqueEmail();
         var user = await SeedUserWithPasswordAsync(isActive: true, email: email, roleId: role.Id);
 
@@ -42,7 +41,7 @@ public class LoginHandlerTests : AuthenticationHandlerTestBase
         var jwt = new JwtSecurityTokenHandler().ReadJwtToken(result.Data.AccessToken);
         Assert.AreEqual(user.Id, jwt.Subject);
         Assert.AreEqual(role.Title, jwt.Claims.First(c => c.Type == ClaimTypes.Role).Value);
-        Assert.IsTrue(jwt.Claims.Any(c => c.Type == "permission" && c.Value == "Inventory.Read"));
+        Assert.IsFalse(jwt.Claims.Any(c => c.Type == "permission"));
 
         Context.ChangeTracker.Clear();
 

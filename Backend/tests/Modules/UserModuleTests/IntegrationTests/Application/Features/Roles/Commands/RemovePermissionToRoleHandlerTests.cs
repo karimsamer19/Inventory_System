@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using UserModule.Application.Authorization;
 using UserModule.Application.Common.Results.Enums;
 using UserModule.Application.DTOs.RoleDTOs.Commands;
 using UserModule.Application.Features.Roles.Commands.RemovePermissionToRole;
@@ -9,18 +10,16 @@ namespace UserModuleTests.IntegrationTests.Application.Features.Roles.Commands;
 public class RemovePermissionToRoleHandlerTests : RoleHandlerTestBase
 {
     private RemovePermissionToRoleHandler CreateHandler()
-        => new(CreateRoleRepository(), CreatePermissionRepository(), CreateCommitChanges());
+        => new(CreateRoleRepository(), CreateCommitChanges());
 
     [TestMethod]
     public async Task Handle_WhenPermissionIsAssignedToRole_RemovesPermissionAndPersists()
     {
-        var targetPermission = await SeedPermissionAsync();
-        var keptPermission = await SeedPermissionAsync();
-        var role = await SeedRoleAsync(permissionIds: [targetPermission.Id, keptPermission.Id]);
+        var role = await SeedRoleAsync(permissions: [UserPermissions.UsersView, UserPermissions.UsersCreate]);
 
         var result = await CreateHandler().Handle(
             new RemovePermissionToRoleCommand(
-                new RemovePermissionToRoleDto(role.Id, targetPermission.Id)),
+                new RemovePermissionToRoleDto(role.Id, UserPermissions.UsersView)),
             CancellationToken.None);
 
         Assert.IsTrue(result.Succeeded);
@@ -29,35 +28,18 @@ public class RemovePermissionToRoleHandlerTests : RoleHandlerTestBase
         Context.ChangeTracker.Clear();
 
         var saved = await Context.roles.AsNoTracking()
-            .Include(r => r.RolePermissions)
             .SingleAsync(r => r.Id == role.Id);
 
-        Assert.HasCount(1, saved.RolePermissions);
-        Assert.AreEqual(keptPermission.Id, saved.RolePermissions.Single().PermissionId);
+        Assert.HasCount(1, saved.Permissions);
+        Assert.AreEqual(UserPermissions.UsersCreate, saved.Permissions.Single());
     }
 
     [TestMethod]
     public async Task Handle_WhenRoleDoesNotExist_ReturnsNotFound()
     {
-        var permission = await SeedPermissionAsync();
-
         var result = await CreateHandler().Handle(
             new RemovePermissionToRoleCommand(
-                new RemovePermissionToRoleDto(Guid.NewGuid(), permission.Id)),
-            CancellationToken.None);
-
-        Assert.IsFalse(result.Succeeded);
-        Assert.AreEqual(EnOpreationResults.NotFound, result.Status);
-    }
-
-    [TestMethod]
-    public async Task Handle_WhenPermissionDoesNotExist_ReturnsNotFound()
-    {
-        var role = await SeedRoleAsync();
-
-        var result = await CreateHandler().Handle(
-            new RemovePermissionToRoleCommand(
-                new RemovePermissionToRoleDto(role.Id, Guid.NewGuid())),
+                new RemovePermissionToRoleDto(Guid.NewGuid(), UserPermissions.UsersView)),
             CancellationToken.None);
 
         Assert.IsFalse(result.Succeeded);
@@ -68,11 +50,10 @@ public class RemovePermissionToRoleHandlerTests : RoleHandlerTestBase
     public async Task Handle_WhenPermissionIsNotAssignedToRole_ReturnsConflict()
     {
         var role = await SeedRoleAsync();
-        var unassignedPermission = await SeedPermissionAsync();
 
         var result = await CreateHandler().Handle(
             new RemovePermissionToRoleCommand(
-                new RemovePermissionToRoleDto(role.Id, unassignedPermission.Id)),
+                new RemovePermissionToRoleDto(role.Id, UserPermissions.UsersView)),
             CancellationToken.None);
 
         Assert.IsFalse(result.Succeeded);
@@ -82,8 +63,7 @@ public class RemovePermissionToRoleHandlerTests : RoleHandlerTestBase
     [TestMethod]
     public async Task Handle_WhenCancellationRequested_ThrowsOperationCanceledException()
     {
-        var permission = await SeedPermissionAsync();
-        var role = await SeedRoleAsync(permissionIds: permission.Id);
+        var role = await SeedRoleAsync(permissions: UserPermissions.UsersView);
 
         using var cts = new CancellationTokenSource();
         await cts.CancelAsync();
@@ -91,7 +71,7 @@ public class RemovePermissionToRoleHandlerTests : RoleHandlerTestBase
         await Assert.ThrowsAsync<OperationCanceledException>(
             () => CreateHandler().Handle(
                 new RemovePermissionToRoleCommand(
-                    new RemovePermissionToRoleDto(role.Id, permission.Id)),
+                    new RemovePermissionToRoleDto(role.Id, UserPermissions.UsersView)),
                 cts.Token));
     }
 }

@@ -1,4 +1,5 @@
 using api.Authorization;
+using ProductModule.Application.Authorization;
 using api.Extensions;
 using Ardalis.Result.AspNetCore;
 using Mediator;
@@ -31,7 +32,7 @@ namespace api.Controllers.Products;
 public class ProductsController(ISender sender) : ControllerBase
 {
     [HttpGet]
-    [Authorize(Policy = PermissionNames.Products.View)]
+    [HasPermission(ProductPermissions.ProductsView)]
     public async Task<ActionResult<ICollection<ProductResponse>>> GetAllProducts(CancellationToken cancellationToken)
     {
         var result = await sender.Send(new GetAllProductsQuery(), cancellationToken);
@@ -39,7 +40,7 @@ public class ProductsController(ISender sender) : ControllerBase
     }
 
     [HttpGet("{id:int}")]
-    [Authorize(Policy = PermissionNames.Products.View)]
+    [HasPermission(ProductPermissions.ProductsView)]
     public async Task<ActionResult<ProductDetailsResponse>> GetProductById([FromRoute] int id, CancellationToken cancellationToken)
     {
         var result = await sender.Send(new GetProductByIdQuery(id), cancellationToken);
@@ -47,7 +48,7 @@ public class ProductsController(ISender sender) : ControllerBase
     }
 
     [HttpGet("name")]
-    [Authorize(Policy = PermissionNames.Products.View)]
+    [HasPermission(ProductPermissions.ProductsView)]
     public async Task<ActionResult<ProductDetailsResponse>> GetProductByName([FromQuery] string name, CancellationToken cancellationToken)
     {
         var result = await sender.Send(new GetProductByNameQuery(name), cancellationToken);
@@ -55,7 +56,7 @@ public class ProductsController(ISender sender) : ControllerBase
     }
 
     [HttpGet("sku")]
-    [Authorize(Policy = PermissionNames.Products.View)]
+    [HasPermission(ProductPermissions.ProductsView)]
     public async Task<ActionResult<ProductDetailsResponse>> GetProductBySku([FromQuery] string sku, CancellationToken cancellationToken)
     {
         var result = await sender.Send(new GetProductBySkuQuery(sku), cancellationToken);
@@ -63,7 +64,7 @@ public class ProductsController(ISender sender) : ControllerBase
     }
 
     [HttpPost]
-    [Authorize(Policy = PermissionNames.Products.Create)]
+    [HasPermission(ProductPermissions.ProductsCreate)]
     public async Task<ActionResult<ProductResponse>> CreateProduct(
         [FromBody] CreateProductRequest request,
         CancellationToken cancellationToken)
@@ -78,7 +79,7 @@ public class ProductsController(ISender sender) : ControllerBase
     }
 
     [HttpPatch("{id:int}")]
-    [Authorize(Policy = PermissionNames.Products.Update)]
+    [HasPermission(ProductPermissions.ProductsUpdate)]
     public async Task<ActionResult<ProductResponse>> UpdateProduct(
         [FromRoute] int id,
         [FromBody] UpdateProductInfoRequest request,
@@ -94,7 +95,7 @@ public class ProductsController(ISender sender) : ControllerBase
     }
 
     [HttpPatch("{id:int}/activate")]
-    [Authorize(Policy = PermissionNames.Products.Update)]
+    [HasPermission(ProductPermissions.ProductsUpdate)]
     public async Task<IActionResult> ActivateProduct([FromRoute] int id, CancellationToken cancellationToken)
     {
         string? userId = User.GetCurrentUserId();
@@ -107,7 +108,7 @@ public class ProductsController(ISender sender) : ControllerBase
     }
 
     [HttpPatch("{id:int}/deactivate")]
-    [Authorize(Policy = PermissionNames.Products.Update)]
+    [HasPermission(ProductPermissions.ProductsUpdate)]
     public async Task<IActionResult> DeactivateProduct([FromRoute] int id, CancellationToken cancellationToken)
     {
         string? userId = User.GetCurrentUserId();
@@ -120,7 +121,7 @@ public class ProductsController(ISender sender) : ControllerBase
     }
 
     [HttpPatch("{id:int}/archive")]
-    [Authorize(Policy = PermissionNames.Products.Update)]
+    [HasPermission(ProductPermissions.ProductsUpdate)]
     public async Task<IActionResult> ArchiveProduct([FromRoute] int id, CancellationToken cancellationToken)
     {
         string? userId = User.GetCurrentUserId();
@@ -133,7 +134,7 @@ public class ProductsController(ISender sender) : ControllerBase
     }
 
     [HttpPatch("{id:int}/restore")]
-    [Authorize(Policy = PermissionNames.Products.Update)]
+    [HasPermission(ProductPermissions.ProductsUpdate)]
     public async Task<IActionResult> RestoreProduct([FromRoute] int id, CancellationToken cancellationToken)
     {
         string? userId = User.GetCurrentUserId();
@@ -146,7 +147,7 @@ public class ProductsController(ISender sender) : ControllerBase
     }
 
     [HttpPatch("{id:int}/barcode")]
-    [Authorize(Policy = PermissionNames.Products.Update)]
+    [HasPermission(ProductPermissions.ProductsUpdate)]
     public async Task<ActionResult<ProductResponse>> ChangeProductBarcode(
         [FromRoute] int id,
         [FromQuery] string? barcode,
@@ -162,7 +163,7 @@ public class ProductsController(ISender sender) : ControllerBase
     }
 
     [HttpPatch("{id:int}/sku")]
-    [Authorize(Policy = PermissionNames.Products.Update)]
+    [HasPermission(ProductPermissions.ProductsUpdate)]
     public async Task<ActionResult<ProductResponse>> ChangeProductSku(
         [FromRoute] int id,
         [FromQuery] string sku,
@@ -178,7 +179,7 @@ public class ProductsController(ISender sender) : ControllerBase
     }
 
     [HttpPatch("{id:int}/brand")]
-    [Authorize(Policy = PermissionNames.Products.Update)]
+    [HasPermission(ProductPermissions.ProductsUpdate)]
     public async Task<IActionResult> ChangeProductBrand(
         [FromRoute] int id,
         [FromQuery] Guid? brandId,
@@ -194,7 +195,7 @@ public class ProductsController(ISender sender) : ControllerBase
     }
 
     [HttpPatch("{id:int}/category/{categoryId:int}")]
-    [Authorize(Policy = PermissionNames.Products.Update)]
+    [HasPermission(ProductPermissions.ProductsUpdate)]
     public async Task<IActionResult> ChangeProductCategory(
         [FromRoute] int id,
         [FromRoute] int categoryId,
@@ -210,7 +211,7 @@ public class ProductsController(ISender sender) : ControllerBase
     }
 
     [HttpPatch("{id:int}/unit-of-measurement/{unitOfMeasurementId:guid}")]
-    [Authorize(Policy = PermissionNames.Products.Update)]
+    [HasPermission(ProductPermissions.ProductsUpdate)]
     public async Task<IActionResult> ChangeProductUnitOfMeasurement(
         [FromRoute] int id,
         [FromRoute] Guid unitOfMeasurementId,
@@ -226,7 +227,7 @@ public class ProductsController(ISender sender) : ControllerBase
     }
 
     [HttpDelete("{id:int}")]
-    [Authorize(Policy = PermissionNames.Products.Delete)]
+    [HasPermission(ProductPermissions.ProductsDelete)]
     public async Task<IActionResult> RemoveProduct([FromRoute] int id, CancellationToken cancellationToken)
     {
         var result = await sender.Send(new RemoveProductCommand(id), cancellationToken);

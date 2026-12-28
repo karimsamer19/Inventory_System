@@ -27,8 +27,8 @@ public class RoleEntityTests
         Assert.AreEqual(ValidTitle, role.Title);
         Assert.AreEqual(ValidDescription, role.Description);
         Assert.IsFalse(role.IsActive);
-        Assert.IsNotNull(role.RolePermissions);
-        Assert.IsEmpty(role.RolePermissions);
+        Assert.IsNotNull(role.Permissions);
+        Assert.IsEmpty(role.Permissions);
     }
 
     [TestMethod]
@@ -383,79 +383,57 @@ public class RoleEntityTests
     // -----------------------------------------
 
     [TestMethod]
-    public void AddPermission_ShouldAddPermission_WhenPermissionIdIsValid()
+    public void AddPermission_ShouldAddPermission_WhenPermissionIsValid()
     {
-        // Arrange
         var role = new Role(ValidTitle, ValidDescription);
-        Guid permissionId = Guid.NewGuid();
+        const string permission = "user.view";
 
-        // Act
-        role.AddPermission(permissionId);
+        role.AddPermission(permission);
 
-        // Assert
-        Assert.HasCount(1, role.RolePermissions);
-
-        var rolePermission = role.RolePermissions.First();
-
-        Assert.AreEqual(role.Id, rolePermission.RoleId);
-        Assert.AreEqual(permissionId, rolePermission.PermissionId);
+        Assert.HasCount(1, role.Permissions);
+        Assert.AreEqual(permission, role.Permissions.First());
     }
 
     [TestMethod]
-    public void AddPermission_ShouldThrowDomainException_WhenPermissionIdIsEmpty()
+    public void AddPermission_ShouldThrowArgumentException_WhenPermissionIsEmpty()
     {
-        // Arrange
         var role = new Role(ValidTitle, ValidDescription);
 
-        // Act & Assert
-        Assert.Throws<DomainException>(
-            () => role.AddPermission(Guid.Empty)
+        Assert.Throws<ArgumentException>(
+            () => role.AddPermission("")
         );
 
-        Assert.IsEmpty(role.RolePermissions);
+        Assert.IsEmpty(role.Permissions);
     }
 
     [TestMethod]
     public void AddPermission_ShouldThrowDomainException_WhenPermissionAlreadyExists()
     {
-        // Arrange
         var role = new Role(ValidTitle, ValidDescription);
-        Guid permissionId = Guid.NewGuid();
+        const string permission = "user.view";
 
-        role.AddPermission(permissionId);
+        role.AddPermission(permission);
 
-        // Act & Assert
         Assert.Throws<DomainException>(
-            () => role.AddPermission(permissionId)
+            () => role.AddPermission(permission)
         );
 
-        Assert.HasCount(1, role.RolePermissions);
+        Assert.HasCount(1, role.Permissions);
     }
 
     [TestMethod]
     public void AddPermission_ShouldAllowAddingDifferentPermissions()
     {
-        // Arrange
         var role = new Role(ValidTitle, ValidDescription);
-        Guid firstPermissionId = Guid.NewGuid();
-        Guid secondPermissionId = Guid.NewGuid();
+        const string firstPermission = "user.view";
+        const string secondPermission = "user.create";
 
-        // Act
-        role.AddPermission(firstPermissionId);
-        role.AddPermission(secondPermissionId);
+        role.AddPermission(firstPermission);
+        role.AddPermission(secondPermission);
 
-        // Assert
-        Assert.HasCount(2, role.RolePermissions);
-
-        Assert.IsTrue(
-            role.RolePermissions.Any(rp =>
-                rp.PermissionId == firstPermissionId)
-        );
-
-        Assert.IsTrue(
-            role.RolePermissions.Any(rp =>
-                rp.PermissionId == secondPermissionId)
-        );
+        Assert.HasCount(2, role.Permissions);
+        Assert.Contains(firstPermission, role.Permissions);
+        Assert.Contains(secondPermission, role.Permissions);
     }
 
     // -----------------------------------------
@@ -465,76 +443,50 @@ public class RoleEntityTests
     [TestMethod]
     public void RemovePermission_ShouldRemovePermission_WhenPermissionExists()
     {
-        // Arrange
         var role = new Role(ValidTitle, ValidDescription);
-        Guid permissionId = Guid.NewGuid();
+        const string permission = "user.view";
 
-        role.AddPermission(permissionId);
+        role.AddPermission(permission);
+        role.RemovePermission(permission);
 
-        // Act
-        role.RemovePermission(permissionId);
-
-        // Assert
-        Assert.IsEmpty(role.RolePermissions);
-
-        Assert.IsFalse(
-            role.RolePermissions.Any(rp =>
-                rp.PermissionId == permissionId)
-        );
+        Assert.IsEmpty(role.Permissions);
     }
 
     [TestMethod]
-    public void RemovePermission_ShouldThrowDomainException_WhenPermissionIdIsEmpty()
+    public void RemovePermission_ShouldThrowArgumentException_WhenPermissionIsEmpty()
     {
-        // Arrange
         var role = new Role(ValidTitle, ValidDescription);
 
-        // Act & Assert
-        Assert.Throws<DomainException>(
-            () => role.RemovePermission(Guid.Empty)
+        Assert.Throws<ArgumentException>(
+            () => role.RemovePermission("")
         );
     }
 
     [TestMethod]
     public void RemovePermission_ShouldThrowDomainException_WhenPermissionIsNotAssigned()
     {
-        // Arrange
         var role = new Role(ValidTitle, ValidDescription);
 
-        // Act & Assert
         Assert.Throws<DomainException>(
-            () => role.RemovePermission(Guid.NewGuid())
+            () => role.RemovePermission("user.delete")
         );
 
-        Assert.IsEmpty(role.RolePermissions);
+        Assert.IsEmpty(role.Permissions);
     }
 
     [TestMethod]
     public void RemovePermission_ShouldPreserveOtherPermissions()
     {
-        // Arrange
         var role = new Role(ValidTitle, ValidDescription);
+        const string firstPermission = "user.view";
+        const string secondPermission = "user.create";
 
-        Guid firstPermissionId = Guid.NewGuid();
-        Guid secondPermissionId = Guid.NewGuid();
+        role.AddPermission(firstPermission);
+        role.AddPermission(secondPermission);
+        role.RemovePermission(firstPermission);
 
-        role.AddPermission(firstPermissionId);
-        role.AddPermission(secondPermissionId);
-
-        // Act
-        role.RemovePermission(firstPermissionId);
-
-        // Assert
-        Assert.HasCount(1, role.RolePermissions);
-
-        Assert.IsFalse(
-            role.RolePermissions.Any(rp =>
-                rp.PermissionId == firstPermissionId)
-        );
-
-        Assert.IsTrue(
-            role.RolePermissions.Any(rp =>
-                rp.PermissionId == secondPermissionId)
-        );
+        Assert.HasCount(1, role.Permissions);
+        Assert.DoesNotContain(firstPermission, role.Permissions);
+        Assert.Contains(secondPermission, role.Permissions);
     }
 }

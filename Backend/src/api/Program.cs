@@ -6,16 +6,20 @@ using SalesModule.Infrastructure;
 using StockModule.Infrastructure;
 using TransferModule.Infrastructure;
 using UserModule.Infrastructure;
-using WarehouseModule.Infrastructure;
 using UserModule.Application;
 using api.Extensions;
 using ProductModule.Application.Configuration;
 using UserModule.Application.Interfaces.Identity;
+using WarehouseModule.Infrastructure.Configuration;
 
 // Load environment variables from the .env file
 EnvironmentConfiguration.LoadEnvVariables();
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Logging.ClearProviders();
+builder.Logging.AddConsole();
+builder.Logging.AddDebug();
 
 // Add User Module services to the container.
 builder.Services.AddUserApplication();
@@ -62,8 +66,10 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
-
-app.UseHttpsRedirection();
+else
+{
+    app.UseHttpsRedirection();
+}
 
 app.UseAuthentication();
 app.UseAuthorization();

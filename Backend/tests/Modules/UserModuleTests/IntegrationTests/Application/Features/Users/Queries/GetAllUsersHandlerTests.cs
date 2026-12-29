@@ -1,3 +1,4 @@
+using Ardalis.Result;
 using UserModule.Application.Features.Users.Queries.GetAllUsers;
 
 namespace UserModuleTests.IntegrationTests.Application.Features.Users.Queries;
@@ -11,10 +12,11 @@ public class GetAllUsersHandlerTests : UserHandlerTestBase
     [TestMethod]
     public async Task Handle_WhenNoUsersExist_ReturnsEmptyList()
     {
-        var result = await CreateHandler().Handle(CancellationToken.None);
+        var result = await CreateHandler().Handle(new GetAllUsersQuery(), CancellationToken.None);
 
-        Assert.IsNotNull(result);
-        Assert.IsEmpty(result);
+        Assert.AreEqual(ResultStatus.Ok, result.Status);
+        Assert.IsNotNull(result.Value);
+        Assert.IsEmpty(result.Value);
     }
 
     [TestMethod]
@@ -24,11 +26,13 @@ public class GetAllUsersHandlerTests : UserHandlerTestBase
         var activeUser = await SeedUserAsync(isActive: true, roleId: role.Id);
         var suspendedUser = await SeedUserAsync(isActive: false, roleId: role.Id);
 
-        var result = await CreateHandler().Handle(CancellationToken.None);
+        var result = await CreateHandler().Handle(new GetAllUsersQuery(), CancellationToken.None);
 
-        Assert.HasCount(2, result);
+        Assert.AreEqual(ResultStatus.Ok, result.Status);
+        Assert.IsNotNull(result.Value);
+        Assert.HasCount(2, result.Value);
 
-        var activeDto = result.SingleOrDefault(u => u.Id == activeUser.Id);
+        var activeDto = result.Value.SingleOrDefault(u => u.Id == activeUser.Id);
         Assert.IsNotNull(activeDto);
         Assert.AreEqual(activeUser.Email, activeDto.Email);
         Assert.AreEqual(activeUser.UserName, activeDto.UserName);
@@ -36,7 +40,7 @@ public class GetAllUsersHandlerTests : UserHandlerTestBase
         Assert.AreEqual(activeUser.LastName, activeDto.LastName);
         Assert.AreEqual("Active", activeDto.Status);
 
-        var suspendedDto = result.SingleOrDefault(u => u.Id == suspendedUser.Id);
+        var suspendedDto = result.Value.SingleOrDefault(u => u.Id == suspendedUser.Id);
         Assert.IsNotNull(suspendedDto);
         Assert.AreEqual(suspendedUser.Email, suspendedDto.Email);
         Assert.AreEqual("Suspended", suspendedDto.Status);
@@ -49,6 +53,6 @@ public class GetAllUsersHandlerTests : UserHandlerTestBase
         await cts.CancelAsync();
 
         await Assert.ThrowsAsync<OperationCanceledException>(
-            () => CreateHandler().Handle(cts.Token));
+            async () => await CreateHandler().Handle(new GetAllUsersQuery(), cts.Token));
     }
 }

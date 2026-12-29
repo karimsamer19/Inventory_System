@@ -1,6 +1,5 @@
 
 using Microsoft.EntityFrameworkCore;
-using UserModule.Application.Common.Results.Enums;
 using UserModule.Domain.Entities;
 using UserModule.Domain.Enums;
 using UserModule.Infrastructure.Persistence;

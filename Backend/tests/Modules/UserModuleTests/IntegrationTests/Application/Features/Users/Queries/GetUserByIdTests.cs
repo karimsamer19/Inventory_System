@@ -1,3 +1,4 @@
+using Ardalis.Result;
 using UserModule.Application.Features.Users.Queries.GetUserById;
 
 namespace UserModuleTests.IntegrationTests.Application.Features.Users.Queries;
@@ -17,13 +18,14 @@ public class GetUserByIdTests : UserHandlerTestBase
             new GetUserByIdQuery(user.Id),
             CancellationToken.None);
 
-        Assert.IsNotNull(result);
-        Assert.AreEqual(user.Id, result.Id);
-        Assert.AreEqual(user.UserName, result.UserName);
-        Assert.AreEqual(user.Email, result.Email);
-        Assert.AreEqual(user.FirstName, result.FirstName);
-        Assert.AreEqual(user.LastName, result.LastName);
-        Assert.AreEqual("Active", result.Status);
+        Assert.IsTrue(result.IsSuccess);
+        Assert.IsNotNull(result.Value);
+        Assert.AreEqual(user.Id, result.Value.Id);
+        Assert.AreEqual(user.UserName, result.Value.UserName);
+        Assert.AreEqual(user.Email, result.Value.Email);
+        Assert.AreEqual(user.FirstName, result.Value.FirstName);
+        Assert.AreEqual(user.LastName, result.Value.LastName);
+        Assert.AreEqual("Active", result.Value.Status);
     }
 
     [TestMethod]
@@ -36,20 +38,22 @@ public class GetUserByIdTests : UserHandlerTestBase
             new GetUserByIdQuery(target.Id),
             CancellationToken.None);
 
-        Assert.IsNotNull(result);
-        Assert.AreEqual(target.Id, result.Id);
-        Assert.AreEqual(target.Email, result.Email);
-        Assert.AreEqual("Suspended", result.Status);
+        Assert.IsTrue(result.IsSuccess);
+        Assert.IsNotNull(result.Value);
+        Assert.AreEqual(target.Id, result.Value.Id);
+        Assert.AreEqual(target.Email, result.Value.Email);
+        Assert.AreEqual("Suspended", result.Value.Status);
     }
 
     [TestMethod]
-    public async Task Handle_WhenUserDoesNotExist_ReturnsNull()
+    public async Task Handle_WhenUserDoesNotExist_ReturnsNotFound()
     {
         var result = await CreateHandler().Handle(
             new GetUserByIdQuery("missing-user-id"),
             CancellationToken.None);
 
-        Assert.IsNull(result);
+        Assert.AreEqual(ResultStatus.NotFound, result.Status);
+        Assert.IsFalse(result.IsSuccess);
     }
 
     [TestMethod]
@@ -60,6 +64,6 @@ public class GetUserByIdTests : UserHandlerTestBase
         await cts.CancelAsync();
 
         await Assert.ThrowsAsync<OperationCanceledException>(
-            () => CreateHandler().Handle(new GetUserByIdQuery(user.Id), cts.Token));
+            async () => await CreateHandler().Handle(new GetUserByIdQuery(user.Id), cts.Token));
     }
 }

@@ -1,4 +1,3 @@
-using UserModule.Application.Common.Results.Helpers;
 using UserModule.Domain.Entities;
 
 namespace UserModule.Application.Interfaces.Persistence.Repositories;

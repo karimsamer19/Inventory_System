@@ -1,5 +1,4 @@
-using UserModule.Application.Common.Results.Enums;
-using UserModule.Application.Common.Results.Helpers;
+using Ardalis.Result;
 using UserModule.Application.Features.Users.Commands.DeleteUser;
 
 namespace UserModuleTests.UnitTests.Features.Users.Commands;
@@ -14,7 +13,7 @@ public class DeleteUserHandlerTests
         var repository = new FakeUserRepository { UserById = user };
         var identityService = new FakeIdentityService
         {
-            DeleteResult = OpreationResult.Failure(EnOpreationResults.Failed, ["Delete rejected"])
+            DeleteResult = Result.Error("Delete rejected")
         };
         var handler = new DeleteUserHandler(identityService, repository);
         using var cts = new CancellationTokenSource();
@@ -34,9 +33,11 @@ public class DeleteUserHandlerTests
         var identityService = new FakeIdentityService();
         var handler = new DeleteUserHandler(identityService, repository);
 
-        var result = await handler.Handle(new DeleteUserCommand("missing-user"));
+        var result = await handler.Handle(
+            new DeleteUserCommand("missing-user"),
+            CancellationToken.None);
 
-        Assert.AreEqual(EnOpreationResults.NotFound, result.Status);
+        Assert.AreEqual(ResultStatus.NotFound, result.Status);
         Assert.AreEqual(0, identityService.DeleteCallCount);
     }
 }

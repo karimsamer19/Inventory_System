@@ -1,7 +1,6 @@
 using Ardalis.Result;
 using FluentValidation;
 using Mediator;
-using UserModule.Application.Common.Results.Enums;
 using UserModule.Application.Common.Mapping;
 using UserModule.Application.Interfaces.Identity;
 using UserModule.Application.Interfaces.Persistence.Repositories;
@@ -33,9 +32,6 @@ public class RegisterHandler(
 
         User user = UserMapper.ToUserEntity(dto, defaultRole.Id);
 
-        var opResult = await identityService.CreateAsync(user, dto.Password, cancellationToken);
-        return opResult.Status == EnOpreationResults.Success
-            ? Result.Success()
-            : Result.Error(new ErrorList(opResult.Errors));
+        return await identityService.CreateAsync(user, dto.Password, cancellationToken);
     }
 }

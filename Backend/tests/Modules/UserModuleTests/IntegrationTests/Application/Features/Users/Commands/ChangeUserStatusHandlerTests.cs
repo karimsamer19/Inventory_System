@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using UserModule.Application.Common.Results.Enums;
+using Ardalis.Result;
 using UserModule.Application.DTOs.UserDTOs.Commands;
 using UserModule.Application.Features.Users.Commands.ChangeUserStatus;
 using UserModule.Domain.Enums;
@@ -20,11 +20,11 @@ public class ChangeUserStatusHandlerTests : UserHandlerTestBase
         var user = await SeedUserAsync(isActive: false);
 
         var result = await CreateHandler().Handle(
-            user.Id,
-            new ChangeUserStatusCommand(new ChangeUserStatusDto(targetStatus)));
+            new ChangeUserStatusCommand(user.Id, new ChangeUserStatusDto(targetStatus)),
+            CancellationToken.None);
 
-        Assert.IsTrue(result.Succeeded);
-        Assert.AreEqual(EnOpreationResults.Success, result.Status);
+        Assert.IsTrue(result.IsSuccess);
+        Assert.AreEqual(ResultStatus.Ok, result.Status);
 
         Context.ChangeTracker.Clear();
 
@@ -37,11 +37,11 @@ public class ChangeUserStatusHandlerTests : UserHandlerTestBase
     public async Task Handle_WhenUserDoesNotExist_ReturnsNotFound()
     {
         var result = await CreateHandler().Handle(
-            "missing-user-id",
-            new ChangeUserStatusCommand(new ChangeUserStatusDto(UserStatus.Active)));
+            new ChangeUserStatusCommand("missing-user-id", new ChangeUserStatusDto(UserStatus.Active)),
+            CancellationToken.None);
 
-        Assert.IsFalse(result.Succeeded);
-        Assert.AreEqual(EnOpreationResults.NotFound, result.Status);
+        Assert.IsFalse(result.IsSuccess);
+        Assert.AreEqual(ResultStatus.NotFound, result.Status);
         Assert.IsNotEmpty(result.Errors);
     }
 
@@ -51,11 +51,11 @@ public class ChangeUserStatusHandlerTests : UserHandlerTestBase
         var user = await SeedUserAsync(isActive: false);
 
         var result = await CreateHandler().Handle(
-            user.Id,
-            new ChangeUserStatusCommand(new ChangeUserStatusDto((UserStatus)999)));
+            new ChangeUserStatusCommand(user.Id, new ChangeUserStatusDto((UserStatus)999)),
+            CancellationToken.None);
 
-        Assert.IsFalse(result.Succeeded);
-        Assert.AreEqual(EnOpreationResults.Failed, result.Status);
+        Assert.IsFalse(result.IsSuccess);
+        Assert.AreEqual(ResultStatus.Invalid, result.Status);
 
         Context.ChangeTracker.Clear();
 
@@ -70,11 +70,11 @@ public class ChangeUserStatusHandlerTests : UserHandlerTestBase
         var user = await SeedUserAsync(isActive: true);
 
         var result = await CreateHandler().Handle(
-            user.Id,
-            new ChangeUserStatusCommand(new ChangeUserStatusDto(UserStatus.Active)));
+            new ChangeUserStatusCommand(user.Id, new ChangeUserStatusDto(UserStatus.Active)),
+            CancellationToken.None);
 
-        Assert.IsTrue(result.Succeeded);
-        Assert.AreEqual(EnOpreationResults.Success, result.Status);
+        Assert.IsTrue(result.IsSuccess);
+        Assert.AreEqual(ResultStatus.Ok, result.Status);
 
         Context.ChangeTracker.Clear();
 
@@ -92,9 +92,8 @@ public class ChangeUserStatusHandlerTests : UserHandlerTestBase
         await cts.CancelAsync();
 
         await Assert.ThrowsAsync<OperationCanceledException>(
-            () => CreateHandler().Handle(
-                user.Id,
-                new ChangeUserStatusCommand(new ChangeUserStatusDto(UserStatus.Active)),
+            async () => await CreateHandler().Handle(
+                new ChangeUserStatusCommand(user.Id, new ChangeUserStatusDto(UserStatus.Active)),
                 cts.Token));
     }
 }

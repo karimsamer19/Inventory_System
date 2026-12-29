@@ -1,6 +1,4 @@
 using Ardalis.Result;
-using UserModule.Application.Common.Results.Enums;
-using UserModule.Application.Common.Results.Helpers;
 using UserModule.Application.DTOs.Authentication.Commands.Register;
 using UserModule.Application.Features.Authentication.Commands.Register;
 using UserModule.Domain.Entities;
@@ -28,7 +26,7 @@ public class RegisterHandlerTests
         var roleRepository = new FakeAuthenticationRoleRepository { DefaultRole = role };
         var identityService = new FakeAuthenticationIdentityService
         {
-            CreateResult = OpreationResult.Failure(EnOpreationResults.Conflict, ["Email already exists"])
+            CreateResult = Result.Error("Email already exists")
         };
         using var cts = new CancellationTokenSource();
         var handler = new RegisterHandler(

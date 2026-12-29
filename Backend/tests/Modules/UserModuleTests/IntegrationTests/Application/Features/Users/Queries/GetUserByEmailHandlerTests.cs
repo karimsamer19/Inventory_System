@@ -1,4 +1,5 @@
 using UserModuleTests.Data;
+using Ardalis.Result;
 using UserModule.Application.Features.Users.Queries.GetUserByEmail;
 
 namespace UserModuleTests.IntegrationTests.Application.Features.Users.Queries;
@@ -19,13 +20,14 @@ public class GetUserByEmailHandlerTests : UserHandlerTestBase
             new GetUserByEmailQuery(email),
             CancellationToken.None);
 
-        Assert.IsNotNull(result);
-        Assert.AreEqual(user.Id, result.Id);
-        Assert.AreEqual(user.UserName, result.UserName);
-        Assert.AreEqual(email, result.Email);
-        Assert.AreEqual(user.FirstName, result.FirstName);
-        Assert.AreEqual(user.LastName, result.LastName);
-        Assert.AreEqual("Active", result.Status);
+        Assert.IsTrue(result.IsSuccess);
+        Assert.IsNotNull(result.Value);
+        Assert.AreEqual(user.Id, result.Value.Id);
+        Assert.AreEqual(user.UserName, result.Value.UserName);
+        Assert.AreEqual(email, result.Value.Email);
+        Assert.AreEqual(user.FirstName, result.Value.FirstName);
+        Assert.AreEqual(user.LastName, result.Value.LastName);
+        Assert.AreEqual("Active", result.Value.Status);
     }
 
     [TestMethod]
@@ -38,13 +40,14 @@ public class GetUserByEmailHandlerTests : UserHandlerTestBase
             new GetUserByEmailQuery(email.ToLowerInvariant()),
             CancellationToken.None);
 
-        Assert.IsNotNull(result);
-        Assert.AreEqual(user.Id, result.Id);
-        Assert.AreEqual(email, result.Email);
+        Assert.IsTrue(result.IsSuccess);
+        Assert.IsNotNull(result.Value);
+        Assert.AreEqual(user.Id, result.Value.Id);
+        Assert.AreEqual(email, result.Value.Email);
     }
 
     [TestMethod]
-    public async Task Handle_WhenUserDoesNotExist_ReturnsNull()
+    public async Task Handle_WhenUserDoesNotExist_ReturnsNotFound()
     {
         await SeedUserAsync();
 
@@ -52,7 +55,8 @@ public class GetUserByEmailHandlerTests : UserHandlerTestBase
             new GetUserByEmailQuery(UserTestData.UniqueEmail()),
             CancellationToken.None);
 
-        Assert.IsNull(result);
+        Assert.AreEqual(ResultStatus.NotFound, result.Status);
+        Assert.IsFalse(result.IsSuccess);
     }
 
     [TestMethod]
@@ -65,6 +69,6 @@ public class GetUserByEmailHandlerTests : UserHandlerTestBase
         await cts.CancelAsync();
 
         await Assert.ThrowsAsync<OperationCanceledException>(
-            () => CreateHandler().Handle(new GetUserByEmailQuery(email), cts.Token));
+            async () => await CreateHandler().Handle(new GetUserByEmailQuery(email), cts.Token));
     }
 }

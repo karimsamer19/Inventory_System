@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using UserModule.Application.Common.Results.Enums;
+using Ardalis.Result;
 using UserModule.Application.DTOs.UserDTOs.Commands;
 using UserModule.Application.Features.Users.Commands.UpdateUser;
 using UserModule.Domain.Entities;
@@ -20,10 +20,10 @@ public class UpdateUserHandlerTests : UserHandlerTestBase
         var newAddress = new Address("Egypt", "Alexandria", "Corniche Rd", "45", "12", "21500");
         var dto = new UpdateUserDto("Ahmed", "Mostafa", newBirthday, newAddress);
 
-        var result = await CreateHandler().Handle(new UpdateUserCommand(user.Id, dto));
+        var result = await CreateHandler().Handle(new UpdateUserCommand(user.Id, dto), CancellationToken.None);
 
-        Assert.IsTrue(result.Succeeded);
-        Assert.AreEqual(EnOpreationResults.Success, result.Status);
+        Assert.IsTrue(result.IsSuccess);
+        Assert.AreEqual(ResultStatus.Ok, result.Status);
 
         Context.ChangeTracker.Clear();
 
@@ -44,9 +44,9 @@ public class UpdateUserHandlerTests : UserHandlerTestBase
         var originalBirthday = user.DateOfBirth;
         var dto = new UpdateUserDto("Youssef", null, null, null);
 
-        var result = await CreateHandler().Handle(new UpdateUserCommand(user.Id, dto));
+        var result = await CreateHandler().Handle(new UpdateUserCommand(user.Id, dto), CancellationToken.None);
 
-        Assert.IsTrue(result.Succeeded);
+        Assert.IsTrue(result.IsSuccess);
 
         Context.ChangeTracker.Clear();
 
@@ -66,9 +66,10 @@ public class UpdateUserHandlerTests : UserHandlerTestBase
         var updatedAddress = new Address("Egypt", "Giza", "New St", "99", "3", "12511");
 
         var result = await CreateHandler().Handle(
-            new UpdateUserCommand(user.Id, new UpdateUserDto(null, null, null, updatedAddress)));
+            new UpdateUserCommand(user.Id, new UpdateUserDto(null, null, null, updatedAddress)),
+            CancellationToken.None);
 
-        Assert.IsTrue(result.Succeeded);
+        Assert.IsTrue(result.IsSuccess);
 
         Context.ChangeTracker.Clear();
 
@@ -83,10 +84,10 @@ public class UpdateUserHandlerTests : UserHandlerTestBase
     {
         var dto = new UpdateUserDto("Ahmed", "Mostafa", null, null);
 
-        var result = await CreateHandler().Handle(new UpdateUserCommand("missing-user-id", dto));
+        var result = await CreateHandler().Handle(new UpdateUserCommand("missing-user-id", dto), CancellationToken.None);
 
-        Assert.IsFalse(result.Succeeded);
-        Assert.AreEqual(EnOpreationResults.NotFound, result.Status);
+        Assert.IsFalse(result.IsSuccess);
+        Assert.AreEqual(ResultStatus.NotFound, result.Status);
         Assert.IsNotEmpty(result.Errors);
     }
 
@@ -101,7 +102,7 @@ public class UpdateUserHandlerTests : UserHandlerTestBase
         await cts.CancelAsync();
 
         await Assert.ThrowsAsync<OperationCanceledException>(
-            () => CreateHandler().Handle(new UpdateUserCommand(user.Id, dto), cts.Token));
+            async () => await CreateHandler().Handle(new UpdateUserCommand(user.Id, dto), cts.Token));
 
         Context.ChangeTracker.Clear();
 

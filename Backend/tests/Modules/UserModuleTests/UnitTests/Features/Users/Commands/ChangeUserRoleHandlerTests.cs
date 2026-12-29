@@ -1,5 +1,5 @@
 using UserModuleTests.UnitTests.Features.Roles;
-using UserModule.Application.Common.Results.Enums;
+using Ardalis.Result;
 using UserModule.Application.DTOs.UserDTOs.Commands;
 using UserModule.Application.Features.Users.Commands.ChangeUserRole;
 
@@ -29,11 +29,10 @@ public class ChangeUserRoleHandlerTests
         using var cts = new CancellationTokenSource();
 
         var result = await handler.Handle(
-            user.Id,
-            new ChangeUserRoleCommand(new ChangeUserRoleDto(role.Id)),
+            new ChangeUserRoleCommand(user.Id, new ChangeUserRoleDto(role.Id)),
             cts.Token);
 
-        Assert.AreEqual(EnOpreationResults.Success, result.Status);
+        Assert.AreEqual(ResultStatus.Ok, result.Status);
         Assert.AreEqual(role.Id, user.RoleId);
         Assert.AreEqual(user.Id, userRepository.RequestedId);
         Assert.AreEqual(role.Id, roleRepository.RequestedId);
@@ -56,11 +55,10 @@ public class ChangeUserRoleHandlerTests
             commitChanges);
 
         var result = await handler.Handle(
-            "missing-user",
-            new ChangeUserRoleCommand(new ChangeUserRoleDto(Guid.NewGuid())),
+            new ChangeUserRoleCommand("missing-user", new ChangeUserRoleDto(Guid.NewGuid())),
             CancellationToken.None);
 
-        Assert.AreEqual(EnOpreationResults.NotFound, result.Status);
+        Assert.AreEqual(ResultStatus.NotFound, result.Status);
         Assert.IsNull(roleRepository.RequestedId);
         Assert.AreEqual(0, commitChanges.CallCount);
     }
@@ -83,11 +81,10 @@ public class ChangeUserRoleHandlerTests
             commitChanges);
 
         var result = await handler.Handle(
-            user.Id,
-            new ChangeUserRoleCommand(new ChangeUserRoleDto(Guid.NewGuid())),
+            new ChangeUserRoleCommand(user.Id, new ChangeUserRoleDto(Guid.NewGuid())),
             CancellationToken.None);
 
-        Assert.AreEqual(EnOpreationResults.NotFound, result.Status);
+        Assert.AreEqual(ResultStatus.NotFound, result.Status);
         Assert.AreEqual(originalRoleId, user.RoleId);
         Assert.IsNotNull(roleRepository.RequestedId);
         Assert.AreEqual(0, commitChanges.CallCount);
@@ -108,11 +105,10 @@ public class ChangeUserRoleHandlerTests
             commitChanges);
 
         var result = await handler.Handle(
-            user.Id,
-            new ChangeUserRoleCommand(new ChangeUserRoleDto(Guid.NewGuid())),
+            new ChangeUserRoleCommand(user.Id, new ChangeUserRoleDto(Guid.NewGuid())),
             CancellationToken.None);
 
-        Assert.AreEqual(EnOpreationResults.Failed, result.Status);
+        Assert.AreEqual(ResultStatus.Conflict, result.Status);
         Assert.IsNull(roleRepository.RequestedId);
         Assert.AreEqual(0, commitChanges.CallCount);
     }
@@ -135,11 +131,10 @@ public class ChangeUserRoleHandlerTests
             commitChanges);
 
         var result = await handler.Handle(
-            user.Id,
-            new ChangeUserRoleCommand(new ChangeUserRoleDto(role.Id)),
+            new ChangeUserRoleCommand(user.Id, new ChangeUserRoleDto(role.Id)),
             CancellationToken.None);
 
-        Assert.AreEqual(EnOpreationResults.Failed, result.Status);
+        Assert.AreEqual(ResultStatus.Conflict, result.Status);
         Assert.AreEqual(user.Id, userRepository.RequestedId);
         Assert.AreEqual(role.Id, roleRepository.RequestedId);
         Assert.AreEqual(0, commitChanges.CallCount);
@@ -166,11 +161,10 @@ public class ChangeUserRoleHandlerTests
             commitChanges);
 
         var result = await handler.Handle(
-            user.Id,
-            new ChangeUserRoleCommand(new ChangeUserRoleDto(role.Id)),
+            new ChangeUserRoleCommand(user.Id, new ChangeUserRoleDto(role.Id)),
             CancellationToken.None);
 
-        Assert.AreEqual(EnOpreationResults.Success, result.Status);
+        Assert.AreEqual(ResultStatus.Ok, result.Status);
         Assert.AreEqual(0, commitChanges.CallCount);
     }
 }

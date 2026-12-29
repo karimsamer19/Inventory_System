@@ -1,4 +1,5 @@
 using UserModuleTests.Data;
+using Ardalis.Result;
 using UserModule.Application.Features.Users.Queries.CheckUserEmailExists;
 
 namespace UserModuleTests.IntegrationTests.Application.Features.Users.Queries;
@@ -19,7 +20,8 @@ public class CheckUserEmailExistsHandlerTests : UserHandlerTestBase
             new CheckUserEmailExistsQuery(email),
             CancellationToken.None);
 
-        Assert.IsTrue(result);
+        Assert.AreEqual(ResultStatus.Ok, result.Status);
+        Assert.IsTrue(result.Value);
     }
 
     [TestMethod]
@@ -32,7 +34,8 @@ public class CheckUserEmailExistsHandlerTests : UserHandlerTestBase
             new CheckUserEmailExistsQuery(email.ToUpperInvariant()),
             CancellationToken.None);
 
-        Assert.IsTrue(result);
+        Assert.AreEqual(ResultStatus.Ok, result.Status);
+        Assert.IsTrue(result.Value);
     }
 
     [TestMethod]
@@ -44,7 +47,8 @@ public class CheckUserEmailExistsHandlerTests : UserHandlerTestBase
             new CheckUserEmailExistsQuery(UserTestData.UniqueEmail()),
             CancellationToken.None);
 
-        Assert.IsFalse(result);
+        Assert.AreEqual(ResultStatus.Ok, result.Status);
+        Assert.IsFalse(result.Value);
     }
 
     [TestMethod]
@@ -54,7 +58,7 @@ public class CheckUserEmailExistsHandlerTests : UserHandlerTestBase
         await cts.CancelAsync();
 
         await Assert.ThrowsAsync<OperationCanceledException>(
-            () => CreateHandler().Handle(
+            async () => await CreateHandler().Handle(
                 new CheckUserEmailExistsQuery(UserTestData.UniqueEmail()),
                 cts.Token));
     }

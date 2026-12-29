@@ -1,5 +1,5 @@
 using UserModuleTests.UnitTests.Features.Roles;
-using UserModule.Application.Common.Results.Enums;
+using Ardalis.Result;
 using UserModule.Application.DTOs.UserDTOs.Commands;
 using UserModule.Application.Features.Users.Commands.ChangeUserStatus;
 using UserModule.Domain.Enums;
@@ -19,11 +19,10 @@ public class ChangeUserStatusHandlerTests
         using var cts = new CancellationTokenSource();
 
         var result = await handler.Handle(
-            user.Id,
-            new ChangeUserStatusCommand(new ChangeUserStatusDto(UserStatus.Active)),
+            new ChangeUserStatusCommand(user.Id, new ChangeUserStatusDto(UserStatus.Active)),
             cts.Token);
 
-        Assert.AreEqual(EnOpreationResults.Success, result.Status);
+        Assert.AreEqual(ResultStatus.Ok, result.Status);
         Assert.AreEqual(UserStatus.Active, user.Status);
         Assert.AreEqual(user.Id, userRepository.RequestedId);
         Assert.AreEqual(cts.Token, userRepository.LastCancellationToken);
@@ -39,11 +38,10 @@ public class ChangeUserStatusHandlerTests
         var handler = new ChangeUserStatusHandler(userRepository, commitChanges);
 
         var result = await handler.Handle(
-            "missing-user",
-            new ChangeUserStatusCommand(new ChangeUserStatusDto(UserStatus.Active)),
+            new ChangeUserStatusCommand("missing-user", new ChangeUserStatusDto(UserStatus.Active)),
             CancellationToken.None);
 
-        Assert.AreEqual(EnOpreationResults.NotFound, result.Status);
+        Assert.AreEqual(ResultStatus.NotFound, result.Status);
         Assert.AreEqual(0, commitChanges.CallCount);
     }
 
@@ -56,11 +54,10 @@ public class ChangeUserStatusHandlerTests
         var handler = new ChangeUserStatusHandler(userRepository, commitChanges);
 
         var result = await handler.Handle(
-            user.Id,
-            new ChangeUserStatusCommand(new ChangeUserStatusDto((UserStatus)int.MaxValue)),
+            new ChangeUserStatusCommand(user.Id, new ChangeUserStatusDto((UserStatus)int.MaxValue)),
             CancellationToken.None);
 
-        Assert.AreEqual(EnOpreationResults.Failed, result.Status);
+        Assert.AreEqual(ResultStatus.Invalid, result.Status);
         Assert.AreEqual(UserStatus.Suspended, user.Status);
         Assert.AreEqual(0, commitChanges.CallCount);
     }
@@ -74,11 +71,10 @@ public class ChangeUserStatusHandlerTests
         var handler = new ChangeUserStatusHandler(userRepository, commitChanges);
 
         var result = await handler.Handle(
-            user.Id,
-            new ChangeUserStatusCommand(new ChangeUserStatusDto(UserStatus.Suspended)),
+            new ChangeUserStatusCommand(user.Id, new ChangeUserStatusDto(UserStatus.Suspended)),
             CancellationToken.None);
 
-        Assert.AreEqual(EnOpreationResults.Success, result.Status);
+        Assert.AreEqual(ResultStatus.Ok, result.Status);
         Assert.AreEqual(0, commitChanges.CallCount);
     }
 }

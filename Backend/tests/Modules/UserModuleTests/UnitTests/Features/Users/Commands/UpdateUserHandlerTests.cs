@@ -1,5 +1,4 @@
-using UserModule.Application.Common.Results.Enums;
-using UserModule.Application.Common.Results.Helpers;
+using Ardalis.Result;
 using UserModule.Application.DTOs.UserDTOs.Commands;
 using UserModule.Application.Features.Users.Commands.UpdateUser;
 using UserModule.Domain.Entities;
@@ -16,7 +15,7 @@ public class UpdateUserHandlerTests
         var repository = new FakeUserRepository { UserById = user };
         var identityService = new FakeIdentityService
         {
-            UpdateResult = OpreationResult.Failure(EnOpreationResults.Failed, ["Update rejected"])
+            UpdateResult = Result.Error("Update rejected")
         };
         var handler = new UpdateUserHandler(identityService, repository);
         using var cts = new CancellationTokenSource();
@@ -43,9 +42,10 @@ public class UpdateUserHandlerTests
         var result = await handler.Handle(
             new UpdateUserCommand(
                 "missing-user",
-                new UpdateUserDto("Updated", "User", null, null)));
+                new UpdateUserDto("Updated", "User", null, null)),
+            CancellationToken.None);
 
-        Assert.AreEqual(EnOpreationResults.NotFound, result.Status);
+        Assert.AreEqual(ResultStatus.NotFound, result.Status);
         Assert.AreEqual(0, identityService.UpdateCallCount);
     }
 
@@ -62,9 +62,10 @@ public class UpdateUserHandlerTests
         var result = await handler.Handle(
             new UpdateUserCommand(
                 user.Id,
-                new UpdateUserDto("Updated", "User", newDateOfBirth, null)));
+                new UpdateUserDto("Updated", "User", newDateOfBirth, null)),
+            CancellationToken.None);
 
-        Assert.AreEqual(EnOpreationResults.Success, result.Status);
+        Assert.AreEqual(ResultStatus.Ok, result.Status);
         Assert.AreEqual(newDateOfBirth, user.DateOfBirth);
         Assert.AreSame(user, identityService.UpdatedUser);
         Assert.AreEqual(1, identityService.UpdateCallCount);
@@ -87,9 +88,10 @@ public class UpdateUserHandlerTests
         var result = await handler.Handle(
             new UpdateUserCommand(
                 user.Id,
-                new UpdateUserDto("Updated", "User", null, newAddress)));
+                new UpdateUserDto("Updated", "User", null, newAddress)),
+            CancellationToken.None);
 
-        Assert.AreEqual(EnOpreationResults.Success, result.Status);
+        Assert.AreEqual(ResultStatus.Ok, result.Status);
         Assert.AreEqual(newAddress, user.Address);
         Assert.AreSame(user, identityService.UpdatedUser);
         Assert.AreEqual(1, identityService.UpdateCallCount);

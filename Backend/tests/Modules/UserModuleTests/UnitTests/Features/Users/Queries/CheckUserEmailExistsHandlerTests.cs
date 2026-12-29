@@ -1,3 +1,4 @@
+using Ardalis.Result;
 using UserModule.Application.Features.Users.Queries.CheckUserEmailExists;
 
 namespace UserModuleTests.UnitTests.Features.Users.Queries;
@@ -17,7 +18,8 @@ public class CheckUserEmailExistsHandlerTests
 
         var result = await handler.Handle(new CheckUserEmailExistsQuery(email), cts.Token);
 
-        Assert.AreEqual(exists, result);
+        Assert.AreEqual(ResultStatus.Ok, result.Status);
+        Assert.AreEqual(exists, result.Value);
         Assert.AreEqual(email, repository.RequestedEmail);
         Assert.AreEqual(cts.Token, repository.LastCancellationToken);
     }

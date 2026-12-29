@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using UserModuleTests.Data;
-using UserModule.Application.Common.Results.Enums;
+using Ardalis.Result;
 using UserModule.Application.DTOs.UserDTOs.Commands;
 using UserModule.Application.Features.Users.Commands.CreateUser;
 using UserModule.Domain.Entities;
@@ -32,10 +32,12 @@ public class CreateUserHandlerTests : UserHandlerTestBase
             address);
 
         var handler = CreateHandler();
-        var result = await handler.Handle(new CreateUserCommand(dto));
+        var result = await handler.Handle(
+            new CreateUserCommand(dto),
+            CancellationToken.None);
 
-        Assert.IsTrue(result.Succeeded);
-        Assert.AreEqual(EnOpreationResults.Success, result.Status);
+        Assert.IsTrue(result.IsSuccess);
+        Assert.AreEqual(ResultStatus.Ok, result.Status);
         Assert.IsEmpty(result.Errors);
 
         Context.ChangeTracker.Clear();
@@ -72,9 +74,11 @@ public class CreateUserHandlerTests : UserHandlerTestBase
             null,
             null);
 
-        var result = await CreateHandler().Handle(new CreateUserCommand(dto));
+        var result = await CreateHandler().Handle(
+            new CreateUserCommand(dto),
+            CancellationToken.None);
 
-        Assert.IsTrue(result.Succeeded);
+        Assert.IsTrue(result.IsSuccess);
 
         Context.ChangeTracker.Clear();
 
@@ -103,10 +107,12 @@ public class CreateUserHandlerTests : UserHandlerTestBase
             null,
             null);
 
-        var result = await CreateHandler().Handle(new CreateUserCommand(dto));
+        var result = await CreateHandler().Handle(
+            new CreateUserCommand(dto),
+            CancellationToken.None);
 
-        Assert.IsFalse(result.Succeeded);
-        Assert.AreEqual(EnOpreationResults.Failed, result.Status);
+        Assert.IsFalse(result.IsSuccess);
+        Assert.AreEqual(ResultStatus.Error, result.Status);
         Assert.IsNotEmpty(result.Errors);
 
         var count = await Context.Users.CountAsync(
@@ -132,10 +138,12 @@ public class CreateUserHandlerTests : UserHandlerTestBase
             null,
             null);
 
-        var result = await CreateHandler().Handle(new CreateUserCommand(dto));
+        var result = await CreateHandler().Handle(
+            new CreateUserCommand(dto),
+            CancellationToken.None);
 
-        Assert.IsFalse(result.Succeeded);
-        Assert.AreEqual(EnOpreationResults.Failed, result.Status);
+        Assert.IsFalse(result.IsSuccess);
+        Assert.AreEqual(ResultStatus.Error, result.Status);
         Assert.IsNotEmpty(result.Errors);
 
         var exists = await Context.Users.AnyAsync(u => u.Email == newEmail);
@@ -157,10 +165,12 @@ public class CreateUserHandlerTests : UserHandlerTestBase
             null,
             null);
 
-        var result = await CreateHandler().Handle(new CreateUserCommand(dto));
+        var result = await CreateHandler().Handle(
+            new CreateUserCommand(dto),
+            CancellationToken.None);
 
-        Assert.IsFalse(result.Succeeded);
-        Assert.AreEqual(EnOpreationResults.Failed, result.Status);
+        Assert.IsFalse(result.IsSuccess);
+        Assert.AreEqual(ResultStatus.Error, result.Status);
         Assert.IsTrue(result.Errors.Any(
             error => error.Contains("Password", StringComparison.OrdinalIgnoreCase)));
 
@@ -187,7 +197,7 @@ public class CreateUserHandlerTests : UserHandlerTestBase
         await cts.CancelAsync();
 
         await Assert.ThrowsAsync<OperationCanceledException>(
-            () => CreateHandler().Handle(new CreateUserCommand(dto), cts.Token));
+            async () => await CreateHandler().Handle(new CreateUserCommand(dto), cts.Token));
 
         var exists = await Context.Users.AnyAsync(u => u.Email == email);
         Assert.IsFalse(exists);

@@ -1,5 +1,5 @@
-using UserModule.Application.Common.Results.Enums;
-using UserModule.Application.Common.Results.Helpers;
+using Ardalis.Result;
+using Mediator;
 using UserModule.Application.Interfaces.Identity;
 using UserModule.Application.Interfaces.Persistence.Repositories;
 using UserModule.Domain.Entities;
@@ -7,14 +7,15 @@ using UserModule.Domain.Entities;
 namespace UserModule.Application.Features.Users.Commands.UpdateUser;
 
 public class UpdateUserHandler(IIdentityService IdentityService, IUserRepository Repository)
+    : IRequestHandler<UpdateUserCommand, Result>
 {
-    public async Task<OpreationResult> Handle(
-        UpdateUserCommand command, CancellationToken cancellationToken = default)
+    public async ValueTask<Result> Handle(
+        UpdateUserCommand command, CancellationToken cancellationToken)
     {
         User? user = await Repository.GetByIdAsync(command.UserId, cancellationToken);
 
         if (user is null)
-            return OpreationResult.Failure(EnOpreationResults.NotFound, ["User not found."]);
+            return Result.NotFound("User not found.");
 
         var dto = command.UpdateUserDto;
 

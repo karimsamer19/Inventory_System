@@ -1,3 +1,4 @@
+using Ardalis.Result;
 using UserModule.Application.Features.Users.Queries.GetUserByEmail;
 
 namespace UserModuleTests.UnitTests.Features.Users.Queries;
@@ -16,16 +17,17 @@ public class GetUserByEmailHandlerTests
 
         var result = await handler.Handle(new GetUserByEmailQuery(email), cts.Token);
 
-        Assert.IsNotNull(result);
-        Assert.AreEqual(user.Id, result.Id);
-        Assert.AreEqual(email, result.Email);
-        Assert.AreEqual("Suspended", result.Status);
+        Assert.IsTrue(result.IsSuccess);
+        Assert.IsNotNull(result.Value);
+        Assert.AreEqual(user.Id, result.Value.Id);
+        Assert.AreEqual(email, result.Value.Email);
+        Assert.AreEqual("Suspended", result.Value.Status);
         Assert.AreEqual(email, repository.RequestedEmail);
         Assert.AreEqual(cts.Token, repository.LastCancellationToken);
     }
 
     [TestMethod]
-    public async Task Handle_WhenUserDoesNotExist_ReturnsNull()
+    public async Task Handle_WhenUserDoesNotExist_ReturnsNotFound()
     {
         var handler = new GetUserbyEmailHandler(new FakeUserRepository());
 
@@ -33,6 +35,7 @@ public class GetUserByEmailHandlerTests
             new GetUserByEmailQuery("missing@example.com"),
             CancellationToken.None);
 
-        Assert.IsNull(result);
+        Assert.AreEqual(ResultStatus.NotFound, result.Status);
+        Assert.IsFalse(result.IsSuccess);
     }
 }

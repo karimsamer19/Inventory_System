@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using UserModule.Application.Common.Results.Helpers;
 using UserModule.Application.Interfaces.Persistence.Repositories;
 using UserModule.Domain.Entities;
 using UserModule.Infrastructure.Persistence;

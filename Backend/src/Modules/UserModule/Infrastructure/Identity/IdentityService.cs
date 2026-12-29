@@ -1,6 +1,5 @@
+using Ardalis.Result;
 using Microsoft.AspNetCore.Identity;
-using UserModule.Application.Common.Results.Enums;
-using UserModule.Application.Common.Results.Helpers;
 using UserModule.Application.Interfaces.Identity;
 using UserModule.Domain.Entities;
 
@@ -15,7 +14,7 @@ public class IdentityService : IIdentityService
         _userManager = userManager;
     }
 
-    public async Task<OpreationResult> CreateAsync(
+    public async Task<Result> CreateAsync(
         User user, string password, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -25,7 +24,7 @@ public class IdentityService : IIdentityService
         return ReturnResult(result);
     }
 
-    public async Task<OpreationResult> DeleteAsync(
+    public async Task<Result> DeleteAsync(
         User user, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -35,7 +34,7 @@ public class IdentityService : IIdentityService
         return ReturnResult(result);
     }
 
-    public async Task<OpreationResult> UpdateAsync(
+    public async Task<Result> UpdateAsync(
         User user, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -50,17 +49,15 @@ public class IdentityService : IIdentityService
     }
 
     //? ---------- Private Methods ---------- ?//
-    private static OpreationResult ReturnResult(IdentityResult result)
+    private static Result ReturnResult(IdentityResult result)
     {
         if (result.Succeeded)
-            return OpreationResult.Success();
+            return Result.Success();
 
         var errors = result.Errors
             .Select(error => $"{error.Code}: {error.Description}");
 
-        return OpreationResult.Failure(
-            EnOpreationResults.Failed,
-            errors);
+        return Result.Error(new ErrorList(errors));
     }
 
 

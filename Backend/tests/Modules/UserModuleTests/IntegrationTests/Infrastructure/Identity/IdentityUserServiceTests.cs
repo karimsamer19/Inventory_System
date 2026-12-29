@@ -47,7 +47,7 @@ public class IdentityServiceTests
         var user = await NewUserAsync(_context, email);
         var result = await _service.CreateAsync(user, ValidPassword);
 
-        Assert.IsTrue(result.Succeeded);
+        Assert.IsTrue(result.IsSuccess);
 
         _context.ChangeTracker.Clear();
 
@@ -81,7 +81,7 @@ public class IdentityServiceTests
 
         var result = await _service.CreateAsync(user, ValidPassword);
 
-        Assert.IsTrue(result.Succeeded);
+        Assert.IsTrue(result.IsSuccess);
         Assert.IsEmpty(result.Errors);
     }
 
@@ -127,7 +127,7 @@ public class IdentityServiceTests
 
         var result = await _service.CreateAsync(duplicate, ValidPassword);
 
-        Assert.IsFalse(result.Succeeded);
+        Assert.IsFalse(result.IsSuccess);
         Assert.IsNotEmpty(result.Errors);
     }
 
@@ -139,7 +139,7 @@ public class IdentityServiceTests
 
         var result = await _service.CreateAsync(user, ValidPassword);
 
-        Assert.IsFalse(result.Succeeded);
+        Assert.IsFalse(result.IsSuccess);
         Assert.IsNotEmpty(result.Errors);
     }
 
@@ -150,7 +150,7 @@ public class IdentityServiceTests
 
         var result = await _service.CreateAsync(user, "123");
 
-        Assert.IsFalse(result.Succeeded);
+        Assert.IsFalse(result.IsSuccess);
         Assert.IsNotEmpty(result.Errors);
     }
 
@@ -161,7 +161,7 @@ public class IdentityServiceTests
 
         var result = await _service.CreateAsync(user, "123");
 
-        Assert.IsFalse(result.Succeeded);
+        Assert.IsFalse(result.IsSuccess);
         Assert.IsTrue(result.Errors.Any(
             error => error.Contains("Password", StringComparison.OrdinalIgnoreCase)));
     }
@@ -199,7 +199,7 @@ public class IdentityServiceTests
         var saved = await _context.Users.AsNoTracking()
             .SingleAsync(u => u.Id == user.Id);
 
-        Assert.IsTrue(result.Succeeded);
+        Assert.IsTrue(result.IsSuccess);
         Assert.IsEmpty(result.Errors);
         Assert.AreEqual("Ahmed", saved.FirstName);
     }
@@ -216,7 +216,7 @@ public class IdentityServiceTests
 
         var result = await _service.UpdateAsync(second);
 
-        Assert.IsFalse(result.Succeeded);
+        Assert.IsFalse(result.IsSuccess);
         Assert.IsNotEmpty(result.Errors);
     }
 
@@ -253,7 +253,7 @@ public class IdentityServiceTests
 
         var exists = await _context.Users.AnyAsync(u => u.Id == user.Id);
 
-        Assert.IsTrue(result.Succeeded);
+        Assert.IsTrue(result.IsSuccess);
         Assert.IsEmpty(result.Errors);
         Assert.IsFalse(exists);
     }
@@ -265,7 +265,7 @@ public class IdentityServiceTests
 
         var result = await _service.DeleteAsync(user);
 
-        Assert.IsFalse(result.Succeeded);
+        Assert.IsFalse(result.IsSuccess);
         Assert.IsNotEmpty(result.Errors);
     }
 

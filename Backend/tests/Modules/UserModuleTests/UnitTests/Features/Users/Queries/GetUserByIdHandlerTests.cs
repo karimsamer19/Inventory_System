@@ -1,3 +1,4 @@
+using Ardalis.Result;
 using UserModule.Application.Features.Users.Queries.GetUserById;
 
 namespace UserModuleTests.UnitTests.Features.Users.Queries;
@@ -15,22 +16,24 @@ public class GetUserByIdHandlerTests
 
         var result = await handler.Handle(new GetUserByIdQuery(user.Id), cts.Token);
 
-        Assert.IsNotNull(result);
-        Assert.AreEqual(user.Id, result.Id);
-        Assert.AreEqual(user.UserName, result.UserName);
-        Assert.AreEqual(user.Email, result.Email);
-        Assert.AreEqual("Suspended", result.Status);
+        Assert.IsTrue(result.IsSuccess);
+        Assert.IsNotNull(result.Value);
+        Assert.AreEqual(user.Id, result.Value.Id);
+        Assert.AreEqual(user.UserName, result.Value.UserName);
+        Assert.AreEqual(user.Email, result.Value.Email);
+        Assert.AreEqual("Suspended", result.Value.Status);
         Assert.AreEqual(user.Id, repository.RequestedId);
         Assert.AreEqual(cts.Token, repository.LastCancellationToken);
     }
 
     [TestMethod]
-    public async Task Handle_WhenUserDoesNotExist_ReturnsNull()
+    public async Task Handle_WhenUserDoesNotExist_ReturnsNotFound()
     {
         var handler = new GetUserByIdHandler(new FakeUserRepository());
 
         var result = await handler.Handle(new GetUserByIdQuery("missing-user"), CancellationToken.None);
 
-        Assert.IsNull(result);
+        Assert.AreEqual(ResultStatus.NotFound, result.Status);
+        Assert.IsFalse(result.IsSuccess);
     }
 }

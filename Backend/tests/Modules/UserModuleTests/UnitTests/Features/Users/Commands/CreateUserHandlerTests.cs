@@ -1,5 +1,4 @@
-using UserModule.Application.Common.Results.Enums;
-using UserModule.Application.Common.Results.Helpers;
+using Ardalis.Result;
 using UserModule.Application.DTOs.UserDTOs.Commands;
 using UserModule.Application.Features.Users.Commands.CreateUser;
 
@@ -13,7 +12,7 @@ public class CreateUserHandlerTests
     {
         var identityService = new FakeIdentityService
         {
-            CreateResult = OpreationResult.Failure(EnOpreationResults.Conflict, ["Email already exists"])
+            CreateResult = Result.Error("Email already exists")
         };
         var handler = new CreateUserHandler(identityService);
         var roleId = Guid.NewGuid();

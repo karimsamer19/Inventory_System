@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using UserModule.Application.Common.Results.Enums;
+using Ardalis.Result;
 using UserModule.Application.DTOs.UserDTOs.Commands;
 using UserModule.Application.Features.Users.Commands.ChangeUserRole;
 
@@ -19,11 +19,11 @@ public class ChangeUserRoleHandlerTests : UserHandlerTestBase
         var user = await SeedUserAsync(isActive: true, roleId: initialRole.Id);
 
         var result = await CreateHandler().Handle(
-            user.Id,
-            new ChangeUserRoleCommand(new ChangeUserRoleDto(newRole.Id)));
+            new ChangeUserRoleCommand(user.Id, new ChangeUserRoleDto(newRole.Id)),
+            CancellationToken.None);
 
-        Assert.IsTrue(result.Succeeded);
-        Assert.AreEqual(EnOpreationResults.Success, result.Status);
+        Assert.IsTrue(result.IsSuccess);
+        Assert.AreEqual(ResultStatus.Ok, result.Status);
 
         Context.ChangeTracker.Clear();
 
@@ -38,11 +38,11 @@ public class ChangeUserRoleHandlerTests : UserHandlerTestBase
         var role = await SeedRoleAsync(isActive: true);
 
         var result = await CreateHandler().Handle(
-            "missing-user-id",
-            new ChangeUserRoleCommand(new ChangeUserRoleDto(role.Id)));
+            new ChangeUserRoleCommand("missing-user-id", new ChangeUserRoleDto(role.Id)),
+            CancellationToken.None);
 
-        Assert.IsFalse(result.Succeeded);
-        Assert.AreEqual(EnOpreationResults.NotFound, result.Status);
+        Assert.IsFalse(result.IsSuccess);
+        Assert.AreEqual(ResultStatus.NotFound, result.Status);
         Assert.IsNotEmpty(result.Errors);
     }
 
@@ -54,11 +54,11 @@ public class ChangeUserRoleHandlerTests : UserHandlerTestBase
         var user = await SeedUserAsync(isActive: false, roleId: initialRole.Id);
 
         var result = await CreateHandler().Handle(
-            user.Id,
-            new ChangeUserRoleCommand(new ChangeUserRoleDto(newRole.Id)));
+            new ChangeUserRoleCommand(user.Id, new ChangeUserRoleDto(newRole.Id)),
+            CancellationToken.None);
 
-        Assert.IsFalse(result.Succeeded);
-        Assert.AreEqual(EnOpreationResults.Failed, result.Status);
+        Assert.IsFalse(result.IsSuccess);
+        Assert.AreEqual(ResultStatus.Conflict, result.Status);
 
         Context.ChangeTracker.Clear();
 
@@ -74,11 +74,11 @@ public class ChangeUserRoleHandlerTests : UserHandlerTestBase
         var user = await SeedUserAsync(isActive: true, roleId: initialRole.Id);
 
         var result = await CreateHandler().Handle(
-            user.Id,
-            new ChangeUserRoleCommand(new ChangeUserRoleDto(Guid.NewGuid())));
+            new ChangeUserRoleCommand(user.Id, new ChangeUserRoleDto(Guid.NewGuid())),
+            CancellationToken.None);
 
-        Assert.IsFalse(result.Succeeded);
-        Assert.AreEqual(EnOpreationResults.NotFound, result.Status);
+        Assert.IsFalse(result.IsSuccess);
+        Assert.AreEqual(ResultStatus.NotFound, result.Status);
 
         Context.ChangeTracker.Clear();
 
@@ -95,11 +95,11 @@ public class ChangeUserRoleHandlerTests : UserHandlerTestBase
         var user = await SeedUserAsync(isActive: true, roleId: initialRole.Id);
 
         var result = await CreateHandler().Handle(
-            user.Id,
-            new ChangeUserRoleCommand(new ChangeUserRoleDto(inactiveRole.Id)));
+            new ChangeUserRoleCommand(user.Id, new ChangeUserRoleDto(inactiveRole.Id)),
+            CancellationToken.None);
 
-        Assert.IsFalse(result.Succeeded);
-        Assert.AreEqual(EnOpreationResults.Failed, result.Status);
+        Assert.IsFalse(result.IsSuccess);
+        Assert.AreEqual(ResultStatus.Conflict, result.Status);
 
         Context.ChangeTracker.Clear();
 
@@ -115,11 +115,11 @@ public class ChangeUserRoleHandlerTests : UserHandlerTestBase
         var user = await SeedUserAsync(isActive: true, roleId: role.Id);
 
         var result = await CreateHandler().Handle(
-            user.Id,
-            new ChangeUserRoleCommand(new ChangeUserRoleDto(role.Id)));
+            new ChangeUserRoleCommand(user.Id, new ChangeUserRoleDto(role.Id)),
+            CancellationToken.None);
 
-        Assert.IsTrue(result.Succeeded);
-        Assert.AreEqual(EnOpreationResults.Success, result.Status);
+        Assert.IsTrue(result.IsSuccess);
+        Assert.AreEqual(ResultStatus.Ok, result.Status);
 
         Context.ChangeTracker.Clear();
 
@@ -139,9 +139,8 @@ public class ChangeUserRoleHandlerTests : UserHandlerTestBase
         await cts.CancelAsync();
 
         await Assert.ThrowsAsync<OperationCanceledException>(
-            () => CreateHandler().Handle(
-                user.Id,
-                new ChangeUserRoleCommand(new ChangeUserRoleDto(newRole.Id)),
+            async () => await CreateHandler().Handle(
+                new ChangeUserRoleCommand(user.Id, new ChangeUserRoleDto(newRole.Id)),
                 cts.Token));
     }
 }

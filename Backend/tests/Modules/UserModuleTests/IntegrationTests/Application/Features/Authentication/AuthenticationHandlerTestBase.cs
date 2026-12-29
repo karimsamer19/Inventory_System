@@ -138,7 +138,7 @@ public abstract class AuthenticationHandlerTestBase
             user.Activate();
 
         var result = await CreateIdentityService().CreateAsync(user, password);
-        Assert.IsTrue(result.Succeeded, string.Join(", ", result.Errors));
+        Assert.IsTrue(result.IsSuccess, string.Join(", ", result.Errors));
 
         Context.ChangeTracker.Clear();
 

@@ -1,4 +1,4 @@
-using UserModule.Application.Common.Results.Helpers;
+using Ardalis.Result;
 using UserModule.Application.Interfaces.Identity;
 using UserModule.Application.Interfaces.Persistence.Repositories;
 using UserModule.Domain.Entities;
@@ -51,9 +51,9 @@ internal sealed class FakeUserRepository : IUserRepository
 
 internal sealed class FakeIdentityService : IIdentityService
 {
-    public OpreationResult CreateResult { get; set; } = OpreationResult.Success();
-    public OpreationResult UpdateResult { get; set; } = OpreationResult.Success();
-    public OpreationResult DeleteResult { get; set; } = OpreationResult.Success();
+    public Result CreateResult { get; set; } = Result.Success();
+    public Result UpdateResult { get; set; } = Result.Success();
+    public Result DeleteResult { get; set; } = Result.Success();
     public User? CreatedUser { get; private set; }
     public User? UpdatedUser { get; private set; }
     public User? DeletedUser { get; private set; }
@@ -62,7 +62,7 @@ internal sealed class FakeIdentityService : IIdentityService
     public int DeleteCallCount { get; private set; }
     public CancellationToken LastCancellationToken { get; private set; }
 
-    public Task<OpreationResult> CreateAsync(
+    public Task<Result> CreateAsync(
         User user,
         string password,
         CancellationToken cancellationToken = default)
@@ -73,7 +73,7 @@ internal sealed class FakeIdentityService : IIdentityService
         return Task.FromResult(CreateResult);
     }
 
-    public Task<OpreationResult> UpdateAsync(User user, CancellationToken cancellationToken = default)
+    public Task<Result> UpdateAsync(User user, CancellationToken cancellationToken = default)
     {
         UpdatedUser = user;
         UpdateCallCount++;
@@ -81,7 +81,7 @@ internal sealed class FakeIdentityService : IIdentityService
         return Task.FromResult(UpdateResult);
     }
 
-    public Task<OpreationResult> DeleteAsync(User user, CancellationToken cancellationToken = default)
+    public Task<Result> DeleteAsync(User user, CancellationToken cancellationToken = default)
     {
         DeletedUser = user;
         DeleteCallCount++;

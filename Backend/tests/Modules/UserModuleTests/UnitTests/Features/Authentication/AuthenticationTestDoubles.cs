@@ -1,4 +1,4 @@
-using UserModule.Application.Common.Results.Helpers;
+using Ardalis.Result;
 using UserModule.Application.DTOs.Authentication.Tokens;
 using UserModule.Application.Interfaces.Configuration;
 using UserModule.Application.Interfaces.Identity;
@@ -13,13 +13,13 @@ namespace UserModuleTests.UnitTests.Features.Authentication;
 internal sealed class FakeAuthenticationIdentityService : IIdentityService
 {
     public bool PasswordIsValid { get; set; }
-    public OpreationResult CreateResult { get; set; } = OpreationResult.Success();
+    public Result CreateResult { get; set; } = Result.Success();
     public User? CreatedUser { get; private set; }
     public User? CheckedUser { get; private set; }
     public string? CreatedPassword { get; private set; }
     public int CreateCallCount { get; private set; }
 
-    public Task<OpreationResult> CreateAsync(
+    public Task<Result> CreateAsync(
         User user,
         string password,
         CancellationToken cancellationToken = default)
@@ -30,11 +30,11 @@ internal sealed class FakeAuthenticationIdentityService : IIdentityService
         return Task.FromResult(CreateResult);
     }
 
-    public Task<OpreationResult> UpdateAsync(User user, CancellationToken cancellationToken = default)
-        => Task.FromResult(OpreationResult.Success());
+    public Task<Result> UpdateAsync(User user, CancellationToken cancellationToken = default)
+        => Task.FromResult(Result.Success());
 
-    public Task<OpreationResult> DeleteAsync(User user, CancellationToken cancellationToken = default)
-        => Task.FromResult(OpreationResult.Success());
+    public Task<Result> DeleteAsync(User user, CancellationToken cancellationToken = default)
+        => Task.FromResult(Result.Success());
 
     public Task<bool> CheckPasswordAsync(User user, string password)
     {

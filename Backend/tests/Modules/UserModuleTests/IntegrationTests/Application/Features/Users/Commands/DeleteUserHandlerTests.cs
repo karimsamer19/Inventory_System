@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using UserModule.Application.Common.Results.Enums;
+using Ardalis.Result;
 using UserModule.Application.Features.Users.Commands.DeleteUser;
 
 namespace UserModuleTests.IntegrationTests.Application.Features.Users.Commands;
@@ -16,10 +16,12 @@ public class DeleteUserHandlerTests : UserHandlerTestBase
         var target = await SeedUserAsync();
         var other = await SeedUserAsync();
 
-        var result = await CreateHandler().Handle(new DeleteUserCommand(target.Id));
+        var result = await CreateHandler().Handle(
+            new DeleteUserCommand(target.Id),
+            CancellationToken.None);
 
-        Assert.IsTrue(result.Succeeded);
-        Assert.AreEqual(EnOpreationResults.Success, result.Status);
+        Assert.IsTrue(result.IsSuccess);
+        Assert.AreEqual(ResultStatus.Ok, result.Status);
 
         Context.ChangeTracker.Clear();
 
@@ -35,10 +37,12 @@ public class DeleteUserHandlerTests : UserHandlerTestBase
     {
         var existing = await SeedUserAsync();
 
-        var result = await CreateHandler().Handle(new DeleteUserCommand("missing-user-id"));
+        var result = await CreateHandler().Handle(
+            new DeleteUserCommand("missing-user-id"),
+            CancellationToken.None);
 
-        Assert.IsFalse(result.Succeeded);
-        Assert.AreEqual(EnOpreationResults.NotFound, result.Status);
+        Assert.IsFalse(result.IsSuccess);
+        Assert.AreEqual(ResultStatus.NotFound, result.Status);
         Assert.IsNotEmpty(result.Errors);
 
         var existingStillPresent = await Context.Users.AnyAsync(u => u.Id == existing.Id);
@@ -54,7 +58,7 @@ public class DeleteUserHandlerTests : UserHandlerTestBase
         await cts.CancelAsync();
 
         await Assert.ThrowsAsync<OperationCanceledException>(
-            () => CreateHandler().Handle(new DeleteUserCommand(user.Id), cts.Token));
+            async () => await CreateHandler().Handle(new DeleteUserCommand(user.Id), cts.Token));
 
         Context.ChangeTracker.Clear();
 

@@ -37,6 +37,7 @@ public class Position
     }
 
     public bool IsActive() => Status == PositionStatus.Active;
+    public bool IsInactive() => Status == PositionStatus.Inactive;
 
     public void UpdateName(string name, string updatedById)
     {

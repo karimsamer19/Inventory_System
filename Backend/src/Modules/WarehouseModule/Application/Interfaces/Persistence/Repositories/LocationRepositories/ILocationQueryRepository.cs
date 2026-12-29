@@ -9,4 +9,7 @@ public interface ILocationQueryRepository
     Task<Location?> FindLocationById(Guid id, CancellationToken cancellationToken = default);
     Task<Location?> FindLocationByName(string name, CancellationToken cancellationToken = default);
     Task<Location?> FindLocationByCode(string code, CancellationToken cancellationToken = default);
+    Task<bool> ExistsLocationById(Guid id, CancellationToken cancellationToken = default);
+    Task<bool> ExistsLocationByName(string name, CancellationToken cancellationToken = default);
+    Task<bool> ExistsLocationByCode(string code, CancellationToken cancellationToken = default);
 }

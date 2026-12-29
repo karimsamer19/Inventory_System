@@ -11,6 +11,7 @@ using api.Extensions;
 using ProductModule.Application.Configuration;
 using UserModule.Application.Interfaces.Identity;
 using WarehouseModule.Infrastructure.Configuration;
+using WarehouseModule.Application.Configuration;
 
 // Load environment variables from the .env file
 EnvironmentConfiguration.LoadEnvVariables();
@@ -30,6 +31,7 @@ builder.Services.AddProductApplication();
 builder.Services.AddProductInfrastructure(builder.Configuration);
 
 // Add Warehouse Module Services to the container
+builder.Services.AddWarehouseApplication();
 builder.Services.AddWarehouseInfrastructure(builder.Configuration);
 
 // Add Stock Module Services to the container

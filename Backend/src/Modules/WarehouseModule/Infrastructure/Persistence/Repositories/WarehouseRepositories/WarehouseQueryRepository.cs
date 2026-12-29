@@ -25,4 +25,25 @@ public class WarehouseQueryRepository(WarehouseDbContext context) : IWarehouseQu
         return await context.Warehouses
             .FirstOrDefaultAsync(w => w.Code == code, cancellationToken);
     }
+
+    public async Task<bool> ExistsWarehouseById(Guid id, CancellationToken cancellationToken = default)
+    {
+        
+        return await context.Warehouses
+            .AnyAsync(w => w.Id == id, cancellationToken);
+    }
+
+    public async Task<bool> ExistsWarehouseByName(string name, CancellationToken cancellationToken = default)
+    {
+        
+        return await context.Warehouses
+            .AnyAsync(w => w.Name == name, cancellationToken);
+    }
+
+    public async Task<bool> ExistsWarehouseByCode(string code, CancellationToken cancellationToken = default)
+    {
+        
+        return await context.Warehouses
+            .AnyAsync(w => w.Code == code, cancellationToken);
+    }
 }

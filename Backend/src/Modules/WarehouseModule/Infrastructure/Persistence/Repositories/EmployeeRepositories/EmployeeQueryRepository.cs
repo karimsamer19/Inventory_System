@@ -11,6 +11,18 @@ public class EmployeeQueryRepository(WarehouseDbContext context) : IEmployeeQuer
         return await context.Employees.Include(emp => emp.Position).ToListAsync(cancellationToken);
     }
 
+    public async Task<bool> ExistsEmployeeById(Guid id, CancellationToken cancellationToken = default)
+    {
+
+        return await context.Employees.AsNoTracking().AnyAsync(emp => id == emp.Id, cancellationToken);
+    }
+
+    public async Task<bool> ExistsEmployeeByUserId(string userId, CancellationToken cancellationToken = default)
+    {
+
+        return await context.Employees.AsNoTracking().AnyAsync(emp => userId == emp.UserId, cancellationToken);
+    }
+
     public async Task<Employee?> FindEmployeeById(Guid id, CancellationToken cancellationToken = default)
     {
         return await context.Employees

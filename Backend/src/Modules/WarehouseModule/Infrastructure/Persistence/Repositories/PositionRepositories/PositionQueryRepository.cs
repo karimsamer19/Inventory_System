@@ -23,5 +23,17 @@ public class PositionQueryRepository(WarehouseDbContext context) : IPositionQuer
             .FirstOrDefaultAsync(p => p.Name == name, cancellationToken);
     }
 
+    public async Task<bool> ExistsPositionById(Guid id, CancellationToken cancellationToken = default)
+    {
+        return await context.Positions
+            .AsNoTracking()
+            .AnyAsync(p => p.Id == id, cancellationToken);
+    }
 
+    public async Task<bool> ExistsPositionByName(string name, CancellationToken cancellationToken = default)
+    {
+        return await context.Positions
+            .AsNoTracking()
+            .AnyAsync(p => p.Name == name, cancellationToken);
+    }
 }

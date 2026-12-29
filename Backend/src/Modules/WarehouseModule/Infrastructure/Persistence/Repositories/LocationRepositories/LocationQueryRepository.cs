@@ -14,7 +14,7 @@ public class LocationQueryRepository(WarehouseDbContext context) : ILocationQuer
     public async Task<Location?> FindLocationById(Guid id, CancellationToken cancellationToken = default)
     {
         return await context.Locations
-            
+
             .Include(l => l.Children)
             .Include(l => l.Warehouse)
             .FirstOrDefaultAsync(l => l.Id == id, cancellationToken);
@@ -34,5 +34,20 @@ public class LocationQueryRepository(WarehouseDbContext context) : ILocationQuer
             .Include(l => l.Children)
             .Include(l => l.Warehouse)
             .FirstOrDefaultAsync(l => l.Code == code, cancellationToken);
+    }
+
+    public async Task<bool> ExistsLocationById(Guid id, CancellationToken cancellationToken = default)
+    {
+        return await context.Locations.AsNoTracking().AnyAsync(l => l.Id == id, cancellationToken);
+    }
+
+    public async Task<bool> ExistsLocationByName(string name, CancellationToken cancellationToken = default)
+    {
+        return await context.Locations.AsNoTracking().AnyAsync(l => l.Name == name, cancellationToken);
+    }
+
+    public async Task<bool> ExistsLocationByCode(string code, CancellationToken cancellationToken = default)
+    {
+        return await context.Locations.AsNoTracking().AnyAsync(l => l.Code == code, cancellationToken);
     }
 }

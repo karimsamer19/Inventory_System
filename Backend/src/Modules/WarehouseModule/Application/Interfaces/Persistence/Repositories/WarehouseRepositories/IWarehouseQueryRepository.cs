@@ -9,4 +9,7 @@ public interface IWarehouseQueryRepository
     Task<Warehouse?> FindWarehouseById(Guid id, CancellationToken cancellationToken = default);
     Task<Warehouse?> FindWarehouseByName(string name, CancellationToken cancellationToken = default);
     Task<Warehouse?> FindWarehouseByCode(string code, CancellationToken cancellationToken = default);
+    Task<bool> ExistsWarehouseById(Guid id, CancellationToken cancellationToken = default);
+    Task<bool> ExistsWarehouseByName(string name, CancellationToken cancellationToken = default);
+    Task<bool> ExistsWarehouseByCode(string code, CancellationToken cancellationToken = default);
 }

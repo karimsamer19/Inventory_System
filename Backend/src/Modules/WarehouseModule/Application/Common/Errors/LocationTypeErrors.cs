@@ -5,11 +5,19 @@ namespace WarehouseModule.Application.Common.Errors;
 
 public static class LocationTypeErrors
 {
-    public static Result LocationTypeNotFound(Guid id) => Result.NotFound($"LocationType with Id:{id} Not Found :(");
-    public static Result LocationTypeNotFound(string name) => Result.NotFound($"LocationType with Name:{name} Not Found :(");
-    public static Result LocationTypeIsAlreadyExists(string name) => Result.Conflict($"LocationType with Name:{name} Already Exists");
-    public static Result LocationTypeIsAlreadyActive(Guid id) => Result.Conflict($"LocationType with Id:{id} Already Active");
-    public static Result LocationTypeIsAlreadyInactive(Guid id) => Result.Conflict($"LocationType with Id:{id} Already Inacitve");
+    public static Result LocationTypeNotFound(Guid id) => Result.NotFound($"Location Type with Id:{id} Not Found :(");
+    public static Result LocationTypeNotFound(string name) => Result.NotFound($"Location Type with Name:{name} Not Found :(");
+    public static Result LocationTypeIsAlreadyExists(string name) => Result.Conflict($"Location Type with Name:{name} Already Exists");
+    public static Result LocationTypeIsAlreadyActive(Guid id) => Result.Conflict($"Location Type with Id:{id} Already Active");
+    public static Result LocationTypeIsAlreadyInactive(Guid id) => Result.Conflict($"Location Type with Id:{id} Already Inacitve");
     public static Result CannotDeleteActiveLocationType(Guid id) =>
-        Result.Conflict($"LocationType with id:{id} is active", "You cannot delete LocationType active ");
+        Result.Conflict($"Location Type with id:{id} is active", "You cannot delete LocationType active ");
+    public static Result CannotDeleteInactiveLocationType(Guid id) =>
+        Result.Conflict($"Location Type with id:{id} is active", "You cannot delete LocationType inactive ");
+    public static Result CannotDeleteLocationTypeHasChildren(Guid id) =>
+        Result.Conflict($"Location Type with id:{id} has children", "You cannot delete LocationType has children");
+    public static Result CannotDeleteLocationTypeInUse(Guid id) =>
+        Result.Conflict($"Location Type with id:{id} is in use", "You cannot delete LocationType is currently using");
+    public static Result CannotDeleteLocationTypeUsedAsChild(Guid id) =>
+        Result.Conflict($"Location Type with id:{id} is in use as a child", "You cannot delete Location Type is used as a child");
 }

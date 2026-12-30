@@ -36,18 +36,23 @@ public class LocationQueryRepository(WarehouseDbContext context) : ILocationQuer
             .FirstOrDefaultAsync(l => l.Code == code, cancellationToken);
     }
 
-    public async Task<bool> ExistsLocationById(Guid id, CancellationToken cancellationToken = default)
+    public async Task<bool> AnyLocationById(Guid id, CancellationToken cancellationToken = default)
     {
-        return await context.Locations.AsNoTracking().AnyAsync(l => l.Id == id, cancellationToken);
+        return await context.Locations.AnyAsync(l => l.Id == id, cancellationToken);
     }
 
-    public async Task<bool> ExistsLocationByName(string name, CancellationToken cancellationToken = default)
+    public async Task<bool> AnyLocationByName(string name, CancellationToken cancellationToken = default)
     {
-        return await context.Locations.AsNoTracking().AnyAsync(l => l.Name == name, cancellationToken);
+        return await context.Locations.AnyAsync(l => l.Name == name, cancellationToken);
     }
 
-    public async Task<bool> ExistsLocationByCode(string code, CancellationToken cancellationToken = default)
+    public async Task<bool> AnyLocationByCode(string code, CancellationToken cancellationToken = default)
     {
-        return await context.Locations.AsNoTracking().AnyAsync(l => l.Code == code, cancellationToken);
+        return await context.Locations.AnyAsync(l => l.Code == code, cancellationToken);
+    }
+
+    public async Task<bool> AnyWithTypeIdAsync(Guid locationTypeId, CancellationToken cancellationToken = default)
+    {
+        return await context.Locations.AnyAsync(l => l.LocationTypeId == locationTypeId, cancellationToken);
     }
 }

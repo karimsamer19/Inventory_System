@@ -24,17 +24,23 @@ public class LocationTypeQueryRepository(WarehouseDbContext context) : ILocation
             .FirstOrDefaultAsync(lt => lt.Name == name, cancellationToken);
     }
 
-    public async Task<bool> ExistsLocationTypeById(Guid id, CancellationToken cancellationToken = default)
+    public async Task<bool> AnyLocationTypeById(Guid id, CancellationToken cancellationToken = default)
     {
         return await context.LocationTypes
             .AsNoTracking()
             .AnyAsync(lt => lt.Id == id, cancellationToken);
     }
 
-    public async Task<bool> ExistsLocationTypeByName(string name, CancellationToken cancellationToken = default)
+    public async Task<bool> AnyLocationTypeByName(string name, CancellationToken cancellationToken = default)
     {
         return await context.LocationTypes
             .AsNoTracking()
             .AnyAsync(lt => lt.Name == name, cancellationToken);
+    }
+
+    public Task<bool> IsUsedAsChildAsync(Guid typeId, CancellationToken cancellationToken = default)
+    {
+        return context.LocationTypes.AnyAsync(
+            lt => lt.AllowedChildren.Any(r => r.ChildTypeId == typeId), cancellationToken);
     }
 }

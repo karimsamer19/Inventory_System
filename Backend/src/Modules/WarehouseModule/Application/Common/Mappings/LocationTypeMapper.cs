@@ -11,10 +11,6 @@ public static class LocationTypeMapper
     {
         return new(request.Name, request.CanStoreStock, CreatedBy);
     }
-    public static LocationType ToLocationType(UpdateLocationTypeRequest request, string UpdatedBy)
-    {
-        return new(request.Name, request.CanStoreStock, UpdatedBy);
-    }
     public static LocationTypeResponse ToLocationTypeResponse(LocationType locationType)
     {
         return new(

@@ -46,7 +46,7 @@ public class LocationType
     public bool IsArchived() => Status == LocationTypeStatus.Archived;
     public bool IsDraft() => Status == LocationTypeStatus.Draft;
 
-    public void UpdateDetails(string name, bool canStoreStock, string updatedById)
+    public void UpdateDetails(string name, string updatedById)
     {
         EnsureCanModify(updatedById);
         EnsureNotArchived();
@@ -54,7 +54,6 @@ public class LocationType
         if (!LocationTypeValidator.IsNameValid(name)) throw LocationTypeErrors.InvalidName();
 
         Name = name.Trim();
-        CanStoreStock = canStoreStock;
         Touch(updatedById);
     }
 
@@ -122,14 +121,32 @@ public class LocationType
     public void Restore(string updatedById)
     {
         EnsureCanModify(updatedById);
-        
+
         if (!IsArchived())
             throw LocationTypeErrors.InvalidStatusTransition();
-        
+
         Status = LocationTypeStatus.Draft;
         Touch(updatedById);
     }
 
+    // Stock
+    public void EnableStockStorage(string updatedById)
+    {
+        EnsureCanModify(updatedById);
+        EnsureNotArchived();
+
+        CanStoreStock = true;
+        Touch(updatedById);
+    }
+
+    public void DisableStockStorage(string updatedById)
+    {
+        EnsureCanModify(updatedById);
+        EnsureNotArchived();
+
+        CanStoreStock = false;
+        Touch(updatedById);
+    }
     private void EnsureCanModify(string updatedById)
     {
         if (string.IsNullOrWhiteSpace(updatedById)) throw LocationTypeErrors.InvalidUpdatedBy();

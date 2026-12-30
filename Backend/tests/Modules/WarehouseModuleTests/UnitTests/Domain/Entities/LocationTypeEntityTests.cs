@@ -33,11 +33,28 @@ public class LocationTypeEntityTests
     {
         var type = CreateLocationType();
 
-        type.UpdateDetails("  Shelf  ", false, ValidUpdaterId);
+        type.UpdateDetails("  Shelf  ", ValidUpdaterId);
 
         Assert.AreEqual("Shelf", type.Name);
-        Assert.IsFalse(type.CanStoreStock);
         Assert.AreEqual(ValidUpdaterId, type.UpdatedById);
+    }
+    [TestMethod]
+    public void DisableStoreStock_ShowBeTrue()
+    {
+        var type = CreateLocationType();
+
+        type.DisableStockStorage( ValidUpdaterId);
+
+        Assert.IsFalse(type.CanStoreStock);
+    }
+    [TestMethod]
+    public void EnableStoreStock_ShowBeTrue()
+    {
+        var type = CreateLocationType();
+
+        type.EnableStockStorage( ValidUpdaterId);
+
+        Assert.IsTrue(type.CanStoreStock);
     }
 
     [TestMethod]

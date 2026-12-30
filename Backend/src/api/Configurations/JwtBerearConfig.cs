@@ -1,6 +1,8 @@
+using System.Security.Claims;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using UserModule.Application.Interfaces.Security;
 
 namespace api.Configurations;
 
@@ -44,6 +46,27 @@ public static class JwtBerearConfig
                     Encoding.UTF8.GetBytes(secretKey)),
 
                 ValidateLifetime = true
+            };
+            options.Events = new JwtBearerEvents
+            {
+                OnTokenValidated = async context =>
+                {
+                    Claim? claim = context.Principal?.FindFirst(ClaimTypes.NameIdentifier);
+
+                    if (claim == null)
+                    {
+                        context.Fail("Invalid user id.");
+                        return;
+                    }
+
+                    var checker = context.HttpContext.RequestServices
+                        .GetRequiredService<IUserStatusChecker>();
+
+                    if (!await checker.IsActiveAsync(claim.Value, context.HttpContext.RequestAborted))
+                    {
+                        context.Fail("User is inactive.");
+                    }
+                }
             };
         });
     }

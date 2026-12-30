@@ -16,7 +16,6 @@ public static class DependencyInjection
         {
             options.ServiceLifetime = ServiceLifetime.Scoped;
         });
-
         return services;
     }
 }

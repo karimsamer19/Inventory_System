@@ -62,6 +62,9 @@ public static class DependencyInjection
         services.AddJwtOptions(configuration);
         services.AddScoped<ITokenSettings, TokenSettings>();
 
+        // Security
+        services.AddScoped<IUserStatusChecker, UserStatusChecker>();
+
         return services;
     }
 }

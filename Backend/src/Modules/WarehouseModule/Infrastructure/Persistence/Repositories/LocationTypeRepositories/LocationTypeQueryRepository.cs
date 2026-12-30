@@ -10,13 +10,13 @@ public class LocationTypeQueryRepository(WarehouseDbContext context) : ILocation
     {
         return await context.LocationTypes.AsNoTracking().ToListAsync(cancellationToken);
     }
-    public async Task<LocationType?> FindLocationTypeById(Guid id, CancellationToken cancellationToken = default)
+    public async Task<LocationType?> FindById(Guid id, CancellationToken cancellationToken = default)
     {
         return await context.LocationTypes
             .Include(lt => lt.AllowedChildren)
             .FirstOrDefaultAsync(lt => lt.Id == id, cancellationToken);
     }
-    public async Task<LocationType?> FindLocationTypeByName(string name, CancellationToken cancellationToken = default)
+    public async Task<LocationType?> FindByName(string name, CancellationToken cancellationToken = default)
     {
         return await context.LocationTypes
             .AsNoTracking()
@@ -24,14 +24,14 @@ public class LocationTypeQueryRepository(WarehouseDbContext context) : ILocation
             .FirstOrDefaultAsync(lt => lt.Name == name, cancellationToken);
     }
 
-    public async Task<bool> AnyLocationTypeById(Guid id, CancellationToken cancellationToken = default)
+    public async Task<bool> AnyById(Guid id, CancellationToken cancellationToken = default)
     {
         return await context.LocationTypes
             .AsNoTracking()
             .AnyAsync(lt => lt.Id == id, cancellationToken);
     }
 
-    public async Task<bool> AnyLocationTypeByName(string name, CancellationToken cancellationToken = default)
+    public async Task<bool> AnyByName(string name, CancellationToken cancellationToken = default)
     {
         return await context.LocationTypes
             .AsNoTracking()

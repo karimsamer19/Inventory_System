@@ -27,5 +27,10 @@ public static class LocationTypeErrors
         Result.Conflict("Same Name ");
     public static Result CannotDisableStorageWithStock(Guid id) =>
         Result.Conflict($"Location type with ID: {id} has stock", "Cannot disable storage with stock");
+    public static Result LocationTypeNotDraft(Guid id) =>
+        Result.Conflict($"Location Type with ID: {id} is not in draft state", "Cannot deactivate location type that is not in draft state");
+
+    public static Result LocationIsActive(Guid id) =>
+        Result.Conflict($"Location Type with ID: {id} is active", "Cannot Archive a location type that is active state");
 
 }

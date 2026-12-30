@@ -18,23 +18,23 @@ public class DeleteLocationTypeHandler(
     public async ValueTask<Result> Handle(DeleteLocationTypeCommand request, CancellationToken cancellationToken)
     {
         // Find Location Type
-        LocationType? locationType = await locationTypeQueryRepository.FindLocationTypeById(request.Id, cancellationToken);
+        LocationType? locationType = await locationTypeQueryRepository.FindById(request.Id, cancellationToken);
 
         if (locationType == null)
             return LocationTypeErrors.LocationTypeNotFound(request.Id);
-        
+
         // Check Status
         if (locationType.IsActive())
             return LocationTypeErrors.CannotDeleteActiveLocationType(locationType.Id);
 
         if (locationType.IsInactive())
             return LocationTypeErrors.CannotDeleteInactiveLocationType(locationType.Id);
-        
+
         // Check location type has child
         if (locationType.AllowedChildren.Count > 0)
             return LocationTypeErrors.CannotDeleteLocationTypeHasChildren(locationType.Id);
 
-        
+
         // Check is Location Type used in Location Entity
         bool existsLocation = await locationQueryRepository.AnyWithTypeIdAsync(locationType.Id, cancellationToken);
 

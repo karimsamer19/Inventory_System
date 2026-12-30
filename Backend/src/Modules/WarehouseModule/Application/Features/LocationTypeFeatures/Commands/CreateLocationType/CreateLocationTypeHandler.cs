@@ -21,7 +21,7 @@ public class CreateLocationTypeHandler(
     {
         // Validate Locaiton Type
         CreateLocationTypeRequest dto = request.DTO;
-        bool exists = await locationTypeQueryRepository.AnyLocationTypeByName(dto.Name, cancellationToken);
+        bool exists = await locationTypeQueryRepository.AnyByName(dto.Name, cancellationToken);
 
         if (exists)
             return LocationTypeErrors.LocationTypeIsAlreadyExists(dto.Name);

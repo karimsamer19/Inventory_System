@@ -17,7 +17,7 @@ public class EnableStorageStockHandler(
 {
     public async ValueTask<Result<LocationTypeResponse>> Handle(EnableStorageStockCommand request, CancellationToken cancellationToken)
     {
-        LocationType? locationType = await locationTypeQueryRepository.FindLocationTypeById(request.Id, cancellationToken);
+        LocationType? locationType = await locationTypeQueryRepository.FindById(request.Id, cancellationToken);
 
         if (locationType == null)
             return LocationTypeErrors.LocationTypeNotFound(request.Id);

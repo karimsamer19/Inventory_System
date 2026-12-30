@@ -14,7 +14,7 @@ public class GetLocationTypeByNameHandler(ILocationTypeQueryRepository locationT
     public async ValueTask<Result<LocationTypeDetailsResponse>> Handle(GetLocationTypeByNameQuery request, CancellationToken cancellationToken)
     {
         // Find Location Type
-        LocationType? lc = await locationTypeQueryRepository.FindLocationTypeByName(request.Name, cancellationToken);
+        LocationType? lc = await locationTypeQueryRepository.FindByName(request.Name, cancellationToken);
 
         if (lc == null)
             return LocationTypeErrors.LocationTypeNotFound(request.Name);

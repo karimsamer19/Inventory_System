@@ -21,7 +21,7 @@ public class UpdateLocationTypeHandler(
     {
         UpdateLocationTypeRequest dto = request.DTO;
         LocationType? locationType = await locationTypeQueryRepository
-            .FindLocationTypeById(request.Id, cancellationToken);
+            .FindById(request.Id, cancellationToken);
 
         if (locationType == null)
             return LocationTypeErrors.LocationTypeNotFound(request.Id);
@@ -40,7 +40,7 @@ public class UpdateLocationTypeHandler(
 
         bool onlyCaseChanged = string.Equals(name, locationType.Name, StringComparison.OrdinalIgnoreCase);
 
-        if (!onlyCaseChanged && await locationTypeQueryRepository.AnyLocationTypeByName(name, cancellationToken))
+        if (!onlyCaseChanged && await locationTypeQueryRepository.AnyByName(name, cancellationToken))
             return LocationTypeErrors.LocationTypeIsAlreadyExists(name);
 
         locationType.UpdateDetails(name, request.UpdateBy);

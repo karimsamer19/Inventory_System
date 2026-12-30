@@ -2,6 +2,7 @@ using BuildingBlocks.Infrastructure.Configrations;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using WarehouseModule.Application.Interfaces.Contracts;
 using WarehouseModule.Application.Interfaces.Persistence.Repositories.EmployeeRepositories;
 using WarehouseModule.Application.Interfaces.Persistence.Repositories.LocationRepositories;
 using WarehouseModule.Application.Interfaces.Persistence.Repositories.LocationTypeRepositories;
@@ -44,6 +45,8 @@ public static class DependencyInjection
         services.AddScoped<IPositionQueryRepository, PositionQueryRepository>();
         services.AddScoped<IPositionCommandRepository, PositionCommandRepository>();
 
+        // todo we will change it when we strat stock module
+        services.AddScoped<ILocationStockChecker, TemporaryLocationStockChecker>();
         services.AddMediator(options =>
         {
             options.ServiceLifetime = ServiceLifetime.Scoped;

@@ -20,10 +20,12 @@ public static class LocationTypeErrors
     public static Result CannotDeleteLocationTypeInUse(Guid id) =>
         Result.Conflict($"Location Type with id:{id} is in use", "You cannot delete LocationType is currently using");
     public static Result CannotDeleteLocationTypeUsedAsChild(Guid id) =>
-        Result.Conflict($"Location Type with id:{id} is in use as a child", "You cannot delete Location Type is used as a child");    
+        Result.Conflict($"Location Type with id:{id} is in use as a child", "You cannot delete Location Type is used as a child");
     public static Result InvalidName() =>
         Result.Conflict("Invalid Name ");
     public static Result SameName() =>
         Result.Conflict("Same Name ");
+    public static Result CannotDisableStorageWithStock(Guid id) =>
+        Result.Conflict($"Location type with ID: {id} has stock", "Cannot disable storage with stock");
 
 }

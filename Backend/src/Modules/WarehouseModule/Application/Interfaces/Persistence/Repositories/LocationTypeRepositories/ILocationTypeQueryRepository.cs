@@ -10,4 +10,5 @@ public interface ILocationTypeQueryRepository
     Task<bool> AnyById(Guid id, CancellationToken cancellationToken = default);
     Task<bool> AnyByName(string name, CancellationToken cancellationToken = default);
     Task<bool> IsUsedAsChildAsync(Guid typeId, CancellationToken cancellationToken = default);
+    Task<bool> IsDescendantAsync(Guid ancestorId, Guid targetId, CancellationToken cancellationToken);
 }

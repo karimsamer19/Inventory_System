@@ -33,4 +33,15 @@ public static class LocationTypeErrors
     public static Result LocationIsActive(Guid id) =>
         Result.Conflict($"Location Type with ID: {id} is active", "Cannot Archive a location type that is active state");
 
+    public static Result CannotAddSelfAsAllowedChild(Guid id) =>
+        Result.Conflict($"Location Type with ID: {id} cannot add itself as an allowed child", "Cannot add self as allowed child");
+
+    public static Result CannotAddDescendantAsAllowedChild(Guid parentId, Guid childId) =>
+        Result.Conflict($"Location Type with ID: {parentId} cannot add its descendant with ID: {childId} as an allowed child", "Cannot add descendant as allowed child");
+    public static Result AllowedChildAlreadyExists(Guid childId) =>
+        Result.Conflict($"Allowed Child with ID: {childId} already exists", "Cannot add allowed child that already exists");
+    public static Result AllowedChildInUse(Guid childId) =>
+        Result.Conflict($"Allowed Child with ID: {childId} is in use", "Cannot remove allowed child that is currently in use");
+    public static Result AllowedChildNotFound(Guid childId) =>
+        Result.NotFound($"Allowed Child with ID: {childId} Not Found :(");
 }

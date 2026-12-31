@@ -43,4 +43,31 @@ public class LocationTypeQueryRepository(WarehouseDbContext context) : ILocation
         return context.LocationTypes.AnyAsync(
             lt => lt.AllowedChildren.Any(r => r.ChildTypeId == typeId), cancellationToken);
     }
+
+    // Check if the targetId is a descendant of ancestorId
+    public async Task<bool> IsDescendantAsync(Guid ancestorId, Guid targetId, CancellationToken cancellationToken)
+    {
+        HashSet<Guid> visited = [ancestorId];
+        List<Guid> currentLevel = [ancestorId];
+
+        while (currentLevel.Count > 0)
+        {
+            // Find all children of the current level
+            List<Guid> children = await context.LocationTypeRules
+                .AsNoTracking()
+                .Where(r => currentLevel.Contains(r.ParentTypeId))
+                .Select(r => r.ChildTypeId)
+                .ToListAsync(cancellationToken);
+
+            // Check if the targetId is in the children of the current level
+            if (children.Contains(targetId))
+                return true;
+
+            // Add children to the visited set and current level
+            // Returns false if the Id was already visited
+            currentLevel = [.. children.Where(visited.Add)];
+        }
+
+        return false;
+    }
 }

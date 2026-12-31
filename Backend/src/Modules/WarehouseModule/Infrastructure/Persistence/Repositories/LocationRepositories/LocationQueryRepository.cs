@@ -55,4 +55,13 @@ public class LocationQueryRepository(WarehouseDbContext context) : ILocationQuer
     {
         return await context.Locations.AnyAsync(l => l.LocationTypeId == locationTypeId, cancellationToken);
     }
+    public Task<bool> AnyChildOfTypeAsync(Guid parentTypeId, Guid childTypeId, CancellationToken cancellationToken = default)
+    {
+        return context.Locations.AnyAsync(
+            l => l.LocationTypeId == childTypeId
+                && l.ParentLocation != null
+                && l.ParentLocation.LocationTypeId == parentTypeId,
+            cancellationToken
+        );
+    }
 }

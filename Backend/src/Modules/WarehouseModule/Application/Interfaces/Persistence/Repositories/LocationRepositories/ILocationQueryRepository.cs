@@ -13,4 +13,5 @@ public interface ILocationQueryRepository
     Task<bool> AnyLocationByName(string name, CancellationToken cancellationToken = default);
     Task<bool> AnyLocationByCode(string code, CancellationToken cancellationToken = default);
     Task<bool> AnyWithTypeIdAsync(Guid id, CancellationToken cancellationToken = default);
+    Task<bool> AnyChildOfTypeAsync(Guid parentTypeId, Guid childTypeId, CancellationToken cancellationToken = default);
 }

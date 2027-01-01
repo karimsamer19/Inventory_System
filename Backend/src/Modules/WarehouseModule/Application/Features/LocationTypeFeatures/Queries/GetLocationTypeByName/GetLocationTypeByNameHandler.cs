@@ -13,11 +13,13 @@ public class GetLocationTypeByNameHandler(ILocationTypeQueryRepository locationT
 {
     public async ValueTask<Result<LocationTypeDetailsResponse>> Handle(GetLocationTypeByNameQuery request, CancellationToken cancellationToken)
     {
+        string normalizedName = request.Name.Trim();
+
         // Find Location Type
-        LocationType? lc = await locationTypeQueryRepository.FindByName(request.Name, cancellationToken);
+        LocationType? lc = await locationTypeQueryRepository.FindByName(normalizedName, cancellationToken);
 
         if (lc == null)
-            return LocationTypeErrors.LocationTypeNotFound(request.Name);
+            return LocationTypeErrors.LocationTypeNotFound(normalizedName);
 
         // Return Result
         return Result.Success(LocationTypeMapper.ToLocationDetailsType(lc));

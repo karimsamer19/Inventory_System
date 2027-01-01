@@ -5,8 +5,11 @@ namespace WarehouseModule.Application.Interfaces.Persistence.Repositories.Employ
 public interface IEmployeeQueryRepository
 {
     Task<ICollection<Employee>> Employees(CancellationToken cancellationToken = default);
+    Task<ICollection<Employee>> GetEmployeesByWarehouseId(Guid warehouseId, CancellationToken cancellationToken = default);
+    Task<ICollection<Employee>> GetEmployeesByPositionId(Guid positionId, CancellationToken cancellationToken = default);
     Task<Employee?> FindEmployeeById(Guid Id, CancellationToken cancellationToken = default);
     Task<Employee?> FindEmployeeByUserId(string userId, CancellationToken cancellationToken = default);
     Task<bool> ExistsEmployeeById(Guid Id, CancellationToken cancellationToken = default);
     Task<bool> ExistsEmployeeByUserId(string userId, CancellationToken cancellationToken = default);
+    Task<bool> ExistsActiveAssignmentAsync(string userId, Guid warehouseId, CancellationToken cancellationToken = default);
 }

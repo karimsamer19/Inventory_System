@@ -8,6 +8,7 @@ public interface ILocationQueryRepository
     Task<ICollection<Location>> Locations(CancellationToken cancellationToken = default);
     Task<ICollection<Location>> GetLocationsByWarehouseId(Guid warehouseId, CancellationToken cancellationToken = default);
     Task<ICollection<Location>> GetChildrenByParentId(Guid parentLocationId, CancellationToken cancellationToken = default);
+    Task<ICollection<Location>> GetLocationsByTypeId(Guid locationTypeId, CancellationToken cancellationToken = default);
     Task<Location?> FindLocationById(Guid id, CancellationToken cancellationToken = default);
     Task<Location?> FindLocationByName(string name, CancellationToken cancellationToken = default);
     Task<Location?> FindLocationByCode(string code, CancellationToken cancellationToken = default);

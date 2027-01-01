@@ -8,12 +8,14 @@ using WarehouseModule.Application.Interfaces.Persistence.Repositories.LocationRe
 using WarehouseModule.Application.Interfaces.Persistence.Repositories.LocationTypeRepositories;
 using WarehouseModule.Application.Interfaces.Persistence.Repositories.PositionRepositories;
 using WarehouseModule.Application.Interfaces.Persistence.Repositories.WarehouseRepositories;
+using WarehouseModule.Application.Interfaces.Persistence.UnitOfWork;
 using WarehouseModule.Infrastructure.Persistence;
 using WarehouseModule.Infrastructure.Persistence.Repositories.EmployeeRepositories;
 using WarehouseModule.Infrastructure.Persistence.Repositories.LocationRepositories;
 using WarehouseModule.Infrastructure.Persistence.Repositories.LocationTypeRepositories;
 using WarehouseModule.Infrastructure.Persistence.Repositories.PositionRepositories;
 using WarehouseModule.Infrastructure.Persistence.Repositories.WarehouseRepositories;
+using WarehouseModule.Infrastructure.Persistence.UnitOfWork;
 
 namespace WarehouseModule.Infrastructure.Configuration;
 
@@ -45,13 +47,10 @@ public static class DependencyInjection
         services.AddScoped<IPositionQueryRepository, PositionQueryRepository>();
         services.AddScoped<IPositionCommandRepository, PositionCommandRepository>();
 
+        services.AddScoped<ICommitChanges, CommitChanges>();
+
         // todo we will change it when we strat stock module
         services.AddScoped<ILocationStockChecker, TemporaryLocationStockChecker>();
-        services.AddMediator(options =>
-        {
-            options.ServiceLifetime = ServiceLifetime.Scoped;
-        });
-
 
         return services;
     }

@@ -3,6 +3,7 @@ using BuildingBlocks.Application.Authorization;
 using Microsoft.AspNetCore.Authorization;
 using ProductModule.Application.Authorization;
 using UserModule.Application.Authorization;
+using WarehouseModule.Application.Authorization;
 
 namespace api.Extensions;
 
@@ -16,6 +17,7 @@ public static class AuthorizationExtensions
 
         services.AddSingleton<IPermissionProvider, UserPermissionProvider>();
         services.AddSingleton<IPermissionProvider, ProductPermissionProvider>();
+        services.AddSingleton<IPermissionProvider, WarehousePermissionProvider>();
 
         services.AddAuthorization();
 

@@ -8,8 +8,7 @@ using Mediator;
 namespace WarehouseModule.Application.Behaviors;
 
 public sealed class ValidationBehavior<TMessage, TResponse>(
-    IEnumerable<IValidator<TMessage>> validators)
-    : IPipelineBehavior<TMessage, TResponse>
+    IEnumerable<IValidator<TMessage>> validators) : IPipelineBehavior<TMessage, TResponse>
     where TMessage : IMessage
 {
     private static readonly ConcurrentDictionary<Type, Func<List<ValidationError>, object>> InvalidResultFactories = new();
@@ -62,7 +61,7 @@ public sealed class ValidationBehavior<TMessage, TResponse>(
                 static type =>
                 {
                     MethodInfo invalidMethod = type.GetMethod(
-                        nameof(Result<object>.Invalid),
+                        nameof(Result<>.Invalid),
                         BindingFlags.Public | BindingFlags.Static,
                         [typeof(List<ValidationError>)])
                         ?? throw new InvalidOperationException(

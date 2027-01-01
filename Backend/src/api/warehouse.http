@@ -1,0 +1,558 @@
+@api_HostAddress = http://localhost:5000
+
+###############################################################################
+# 0. AUTHENTICATION (Run Login first to populate @token and @currentUserId)
+###############################################################################
+
+# @name login
+POST {{api_HostAddress}}/api/Auth/login
+Content-Type: application/json
+
+{
+  "identifier": "karim@example.com",
+  "password": "StrongPass123!"
+}
+
+###
+@token = {{login.response.body.accessToken}}
+
+# @name getMe
+GET {{api_HostAddress}}/api/Auth/me
+Authorization: Bearer {{token}}
+
+###
+@currentUserId = {{getMe.response.body.id}}
+
+
+###############################################################################
+# 1. POSITIONS (Create initial positions first for Employee assignments)
+###############################################################################
+
+# @name createManagerPosition
+POST {{api_HostAddress}}/api/Positions
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Warehouse Manager"
+}
+
+###
+@managerPositionId = {{createManagerPosition.response.body.id}}
+
+# @name createPickerPosition
+POST {{api_HostAddress}}/api/Positions
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Inventory Picker"
+}
+
+###
+@pickerPositionId = {{createPickerPosition.response.body.id}}
+
+### Get all positions
+GET {{api_HostAddress}}/api/Positions
+Authorization: Bearer {{token}}
+
+### Get position by id
+GET {{api_HostAddress}}/api/Positions/{{managerPositionId}}
+Authorization: Bearer {{token}}
+
+### Get position by name
+GET {{api_HostAddress}}/api/Positions/name?name=Warehouse%20Manager
+Authorization: Bearer {{token}}
+
+### Update position name
+PATCH {{api_HostAddress}}/api/Positions/{{pickerPositionId}}/name?name=Senior%20Inventory%20Picker
+Authorization: Bearer {{token}}
+
+### Deactivate position
+PATCH {{api_HostAddress}}/api/Positions/{{pickerPositionId}}/deactivate
+Authorization: Bearer {{token}}
+
+### Activate position
+PATCH {{api_HostAddress}}/api/Positions/{{pickerPositionId}}/activate
+Authorization: Bearer {{token}}
+
+### Create temporary position to test Delete (must be deactivated first)
+# @name createTempPosition
+POST {{api_HostAddress}}/api/Positions
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Temp Forklift Operator"
+}
+
+###
+@tempPositionId = {{createTempPosition.response.body.id}}
+
+### Deactivate temp position before delete
+PATCH {{api_HostAddress}}/api/Positions/{{tempPositionId}}/deactivate
+Authorization: Bearer {{token}}
+
+### Delete temp position
+DELETE {{api_HostAddress}}/api/Positions/{{tempPositionId}}
+Authorization: Bearer {{token}}
+
+
+###############################################################################
+# 2. LOCATION TYPES (Hierarchy: Zone -> Rack -> Bin)
+###############################################################################
+
+# @name createZoneType
+POST {{api_HostAddress}}/api/LocationTypes
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Zone",
+  "canStoreStock": false
+}
+
+###
+@zoneTypeId = {{createZoneType.response.body.id}}
+
+# @name createRackType
+POST {{api_HostAddress}}/api/LocationTypes
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Rack",
+  "canStoreStock": false
+}
+
+###
+@rackTypeId = {{createRackType.response.body.id}}
+
+# @name createBinType
+POST {{api_HostAddress}}/api/LocationTypes
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Bin",
+  "canStoreStock": true
+}
+
+###
+@binTypeId = {{createBinType.response.body.id}}
+
+### Add Allowed Child: Zone -> Rack
+POST {{api_HostAddress}}/api/LocationTypes/{{zoneTypeId}}/allowed-children/{{rackTypeId}}
+Authorization: Bearer {{token}}
+
+### Add Allowed Child: Rack -> Bin
+POST {{api_HostAddress}}/api/LocationTypes/{{rackTypeId}}/allowed-children/{{binTypeId}}
+Authorization: Bearer {{token}}
+
+### Activate Zone, Rack, Bin Location Types (must be Active to create Locations)
+PATCH {{api_HostAddress}}/api/LocationTypes/{{zoneTypeId}}/activate
+Authorization: Bearer {{token}}
+
+###
+PATCH {{api_HostAddress}}/api/LocationTypes/{{rackTypeId}}/activate
+Authorization: Bearer {{token}}
+
+###
+PATCH {{api_HostAddress}}/api/LocationTypes/{{binTypeId}}/activate
+Authorization: Bearer {{token}}
+
+### Get all location types
+GET {{api_HostAddress}}/api/LocationTypes
+Authorization: Bearer {{token}}
+
+### Get location type by id
+GET {{api_HostAddress}}/api/LocationTypes/{{zoneTypeId}}
+Authorization: Bearer {{token}}
+
+### Get location type by name
+GET {{api_HostAddress}}/api/LocationTypes/name?name=Zone
+Authorization: Bearer {{token}}
+
+### Update location type name
+PATCH {{api_HostAddress}}/api/LocationTypes/{{binTypeId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Storage Bin"
+}
+
+### Disable storage stock on Bin
+PATCH {{api_HostAddress}}/api/LocationTypes/{{binTypeId}}/disable-storage-stock
+Authorization: Bearer {{token}}
+
+### Enable storage stock on Bin
+PATCH {{api_HostAddress}}/api/LocationTypes/{{binTypeId}}/enable-storage-stock
+Authorization: Bearer {{token}}
+
+### Create temp location type to test Deactivate / Archive / Delete
+# @name createTempLocationType
+POST {{api_HostAddress}}/api/LocationTypes
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Temporary Pallet Area",
+  "canStoreStock": true
+}
+
+###
+@tempLocationTypeId = {{createTempLocationType.response.body.id}}
+
+### Archive temp location type (Draft -> Archived)
+PATCH {{api_HostAddress}}/api/LocationTypes/{{tempLocationTypeId}}/archive
+Authorization: Bearer {{token}}
+
+### Delete temp location type
+DELETE {{api_HostAddress}}/api/LocationTypes/{{tempLocationTypeId}}
+Authorization: Bearer {{token}}
+
+
+###############################################################################
+# 3. WAREHOUSES
+###############################################################################
+
+# @name createCairoWarehouse
+POST {{api_HostAddress}}/api/Warehouses
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Cairo Main Warehouse",
+  "code": "WH-CAI-01",
+  "address": {
+    "street": "15 Industrial Zone Road, 10th of Ramadan",
+    "city": "Cairo",
+    "state": "Cairo Governorate",
+    "country": "Egypt",
+    "postalCode": "11511"
+  }
+}
+
+###
+@warehouseId = {{createCairoWarehouse.response.body.id}}
+
+# @name createAlexWarehouse
+POST {{api_HostAddress}}/api/Warehouses
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Alexandria Port Warehouse",
+  "code": "WH-ALX-01",
+  "address": {
+    "street": "42 Borg El Arab Industrial Park",
+    "city": "Alexandria",
+    "state": "Alexandria Governorate",
+    "country": "Egypt",
+    "postalCode": "21934"
+  }
+}
+
+###
+@alexWarehouseId = {{createAlexWarehouse.response.body.id}}
+
+### Get all warehouses
+GET {{api_HostAddress}}/api/Warehouses
+Authorization: Bearer {{token}}
+
+### Get warehouse by id
+GET {{api_HostAddress}}/api/Warehouses/{{warehouseId}}
+Authorization: Bearer {{token}}
+
+### Get warehouse by name
+GET {{api_HostAddress}}/api/Warehouses/name?name=Cairo%20Main%20Warehouse
+Authorization: Bearer {{token}}
+
+### Get warehouse by code
+GET {{api_HostAddress}}/api/Warehouses/code?code=WH-CAI-01
+Authorization: Bearer {{token}}
+
+### Update warehouse name
+PATCH {{api_HostAddress}}/api/Warehouses/{{warehouseId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Cairo Central Distribution Hub"
+}
+
+### Change warehouse address
+PATCH {{api_HostAddress}}/api/Warehouses/{{warehouseId}}/address
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "street": "88 New Administrative Capital Logistics Park",
+  "city": "New Cairo",
+  "state": "Cairo Governorate",
+  "country": "Egypt",
+  "postalCode": "11835"
+}
+
+### Activate Cairo warehouse
+PATCH {{api_HostAddress}}/api/Warehouses/{{warehouseId}}/activate
+Authorization: Bearer {{token}}
+
+### Lifecycle test on Alex warehouse: Activate -> Deactivate -> Archive -> Restore -> Delete
+PATCH {{api_HostAddress}}/api/Warehouses/{{alexWarehouseId}}/activate
+Authorization: Bearer {{token}}
+
+###
+PATCH {{api_HostAddress}}/api/Warehouses/{{alexWarehouseId}}/deactivate
+Authorization: Bearer {{token}}
+
+###
+PATCH {{api_HostAddress}}/api/Warehouses/{{alexWarehouseId}}/archive
+Authorization: Bearer {{token}}
+
+###
+PATCH {{api_HostAddress}}/api/Warehouses/{{alexWarehouseId}}/restore
+Authorization: Bearer {{token}}
+
+### Delete Alex warehouse (Draft state, no locations/employees)
+DELETE {{api_HostAddress}}/api/Warehouses/{{alexWarehouseId}}
+Authorization: Bearer {{token}}
+
+
+###############################################################################
+# 4. LOCATIONS (LocationPurpose: 0=Storage, 1=Receiving, 2=Picking, 3=Packing,
+#               4=Shipping, 5=Staging, 6=Returns, 7=Quarantine)
+###############################################################################
+
+# @name createZoneALocation
+POST {{api_HostAddress}}/api/Locations
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Zone A - Cold Storage",
+  "code": "CAI-Z-A",
+  "warehouseId": "{{warehouseId}}",
+  "locationTypeId": "{{zoneTypeId}}",
+  "locationPurpose": 0,
+  "parentLocationId": null
+}
+
+###
+@zoneLocationId = {{createZoneALocation.response.body.id}}
+
+# @name createRackA1Location
+POST {{api_HostAddress}}/api/Locations
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Rack A1",
+  "code": "CAI-Z-A-R1",
+  "warehouseId": "{{warehouseId}}",
+  "locationTypeId": "{{rackTypeId}}",
+  "locationPurpose": 0,
+  "parentLocationId": "{{zoneLocationId}}"
+}
+
+###
+@rackLocationId = {{createRackA1Location.response.body.id}}
+
+# @name createBinA101Location
+POST {{api_HostAddress}}/api/Locations
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Bin A1-01",
+  "code": "CAI-Z-A-R1-B01",
+  "warehouseId": "{{warehouseId}}",
+  "locationTypeId": "{{binTypeId}}",
+  "locationPurpose": 2,
+  "parentLocationId": "{{rackLocationId}}"
+}
+
+###
+@binLocationId = {{createBinA101Location.response.body.id}}
+
+### Get all locations
+GET {{api_HostAddress}}/api/Locations
+Authorization: Bearer {{token}}
+
+### Get location by id
+GET {{api_HostAddress}}/api/Locations/{{zoneLocationId}}
+Authorization: Bearer {{token}}
+
+### Get location by name
+GET {{api_HostAddress}}/api/Locations/name?name=Rack%20A1
+Authorization: Bearer {{token}}
+
+### Get location by code
+GET {{api_HostAddress}}/api/Locations/code?code=CAI-Z-A-R1-B01
+Authorization: Bearer {{token}}
+
+### Get locations by warehouse id
+GET {{api_HostAddress}}/api/Locations/warehouse/{{warehouseId}}
+Authorization: Bearer {{token}}
+
+### Get direct children of Zone A
+GET {{api_HostAddress}}/api/Locations/{{zoneLocationId}}/children
+Authorization: Bearer {{token}}
+
+### Get locations by location type id
+GET {{api_HostAddress}}/api/Locations/type/{{binTypeId}}
+Authorization: Bearer {{token}}
+
+### Update location details (name & purpose)
+PATCH {{api_HostAddress}}/api/Locations/{{binLocationId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Bin A1-01 Fast Picking",
+  "locationPurpose": 2
+}
+
+### Activate parent before child: Zone A -> Rack A1 -> Bin A1-01
+PATCH {{api_HostAddress}}/api/Locations/{{zoneLocationId}}/activate
+Authorization: Bearer {{token}}
+
+###
+PATCH {{api_HostAddress}}/api/Locations/{{rackLocationId}}/activate
+Authorization: Bearer {{token}}
+
+###
+PATCH {{api_HostAddress}}/api/Locations/{{binLocationId}}/activate
+Authorization: Bearer {{token}}
+
+### Lifecycle test on Bin A1-01: Deactivate -> Archive -> Restore
+PATCH {{api_HostAddress}}/api/Locations/{{binLocationId}}/deactivate
+Authorization: Bearer {{token}}
+
+###
+PATCH {{api_HostAddress}}/api/Locations/{{binLocationId}}/archive
+Authorization: Bearer {{token}}
+
+###
+PATCH {{api_HostAddress}}/api/Locations/{{binLocationId}}/restore
+Authorization: Bearer {{token}}
+
+### Detach Bin A1-01 from parent (set parentLocationId to null)
+PATCH {{api_HostAddress}}/api/Locations/{{binLocationId}}/parent
+Authorization: Bearer {{token}}
+
+### Re-attach Bin A1-01 back under Rack A1
+PATCH {{api_HostAddress}}/api/Locations/{{binLocationId}}/parent?parentLocationId={{rackLocationId}}
+Authorization: Bearer {{token}}
+
+### Delete Bin A1-01 (currently in Draft state after Restore)
+DELETE {{api_HostAddress}}/api/Locations/{{binLocationId}}
+Authorization: Bearer {{token}}
+
+
+###############################################################################
+# 5. EMPLOYEES
+###############################################################################
+
+# @name assignEmployee
+POST {{api_HostAddress}}/api/Employees
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "userId": "{{currentUserId}}",
+  "warehouseId": "{{warehouseId}}",
+  "warehousePositionId": "{{managerPositionId}}",
+  "endAt": "2028-12-31T23:59:59Z"
+}
+
+###
+@employeeId = {{assignEmployee.response.body.id}}
+
+### Get all employees
+GET {{api_HostAddress}}/api/Employees
+Authorization: Bearer {{token}}
+
+### Get employee by id
+GET {{api_HostAddress}}/api/Employees/{{employeeId}}
+Authorization: Bearer {{token}}
+
+### Get employee by userId
+GET {{api_HostAddress}}/api/Employees/user/{{currentUserId}}
+Authorization: Bearer {{token}}
+
+### Get employees by warehouseId
+GET {{api_HostAddress}}/api/Employees/warehouse/{{warehouseId}}
+Authorization: Bearer {{token}}
+
+### Get employees by positionId
+GET {{api_HostAddress}}/api/Employees/position/{{managerPositionId}}
+Authorization: Bearer {{token}}
+
+### Change employee position (Manager -> Picker)
+PATCH {{api_HostAddress}}/api/Employees/{{employeeId}}/position/{{pickerPositionId}}
+Authorization: Bearer {{token}}
+
+### Extend employee assignment end date
+PATCH {{api_HostAddress}}/api/Employees/{{employeeId}}/extend?newEndAt=2029-12-31T23:59:59Z
+Authorization: Bearer {{token}}
+
+### Suspend employee
+PATCH {{api_HostAddress}}/api/Employees/{{employeeId}}/suspend
+Authorization: Bearer {{token}}
+
+### Reactivate employee
+PATCH {{api_HostAddress}}/api/Employees/{{employeeId}}/reactivate
+Authorization: Bearer {{token}}
+
+### End employee assignment
+PATCH {{api_HostAddress}}/api/Employees/{{employeeId}}/end
+Authorization: Bearer {{token}}
+
+### Delete ended employee assignment
+DELETE {{api_HostAddress}}/api/Employees/{{employeeId}}
+Authorization: Bearer {{token}}
+
+
+###############################################################################
+# 6. VALIDATION & EDGE-CASE TESTS (Expect 400 Bad Request / 404 / 409)
+###############################################################################
+
+### Invalid Warehouse (short name, short code, empty address fields -> 400)
+POST {{api_HostAddress}}/api/Warehouses
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "A",
+  "code": "X",
+  "address": {
+    "street": "",
+    "city": "C",
+    "state": "",
+    "country": "",
+    "postalCode": "1"
+  }
+}
+
+### Invalid Guid on Location query -> 400
+GET {{api_HostAddress}}/api/Locations/00000000-0000-0000-0000-000000000000
+Authorization: Bearer {{token}}
+
+### Invalid Location Purpose enum -> 400
+POST {{api_HostAddress}}/api/Locations
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Invalid Purpose Loc",
+  "code": "INV-LOC-01",
+  "warehouseId": "{{warehouseId}}",
+  "locationTypeId": "{{zoneTypeId}}",
+  "locationPurpose": 99
+}
+
+### Non-existent Warehouse -> 404
+GET {{api_HostAddress}}/api/Warehouses/11111111-1111-1111-1111-111111111111
+Authorization: Bearer {{token}}

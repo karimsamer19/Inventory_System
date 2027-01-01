@@ -2,6 +2,7 @@ using System;
 using Microsoft.EntityFrameworkCore;
 using WarehouseModule.Application.Interfaces.Persistence.Repositories.LocationRepositories;
 using WarehouseModule.Domain.Entities;
+using WarehouseModule.Domain.Enums;
 
 namespace WarehouseModule.Infrastructure.Persistence.Repositories.LocationRepositories;
 
@@ -85,6 +86,25 @@ public class LocationQueryRepository(WarehouseDbContext context) : ILocationQuer
     public Task<bool> AnyLocationOfTypeAsync(Guid locationTypeId, CancellationToken cancellationToken = default)
     {
         return context.Locations.AnyAsync(l => l.LocationTypeId == locationTypeId, cancellationToken);
+    }
+
+    public Task<bool> AnyLocationInWarehouseAsync(Guid warehouseId, CancellationToken cancellationToken = default)
+    {
+        return context.Locations.AsNoTracking().AnyAsync(l => l.WarehouseId == warehouseId, cancellationToken);
+    }
+
+    public Task<bool> AnyActiveLocationInWarehouseAsync(Guid warehouseId, CancellationToken cancellationToken = default)
+    {
+        return context.Locations.AsNoTracking().AnyAsync(
+            l => l.WarehouseId == warehouseId && l.Status == LocationStatus.Active,
+            cancellationToken);
+    }
+
+    public Task<bool> AnyNonArchivedLocationInWarehouseAsync(Guid warehouseId, CancellationToken cancellationToken = default)
+    {
+        return context.Locations.AsNoTracking().AnyAsync(
+            l => l.WarehouseId == warehouseId && l.Status != LocationStatus.Archived,
+            cancellationToken);
     }
 
     public async Task<bool> IsDescendantAsync(Guid ancestorId, Guid targetId, CancellationToken cancellationToken = default)

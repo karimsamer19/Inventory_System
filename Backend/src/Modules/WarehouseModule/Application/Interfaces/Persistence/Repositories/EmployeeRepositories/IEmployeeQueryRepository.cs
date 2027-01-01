@@ -12,4 +12,6 @@ public interface IEmployeeQueryRepository
     Task<bool> ExistsEmployeeById(Guid Id, CancellationToken cancellationToken = default);
     Task<bool> ExistsEmployeeByUserId(string userId, CancellationToken cancellationToken = default);
     Task<bool> ExistsActiveAssignmentAsync(string userId, Guid warehouseId, CancellationToken cancellationToken = default);
+    Task<bool> AnyEmployeeInWarehouseAsync(Guid warehouseId, CancellationToken cancellationToken = default);
+    Task<bool> AnyActiveEmployeeInWarehouseAsync(Guid warehouseId, CancellationToken cancellationToken = default);
 }

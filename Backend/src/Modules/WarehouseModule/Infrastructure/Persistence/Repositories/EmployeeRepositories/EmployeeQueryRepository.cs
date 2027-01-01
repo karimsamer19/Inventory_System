@@ -54,6 +54,18 @@ public class EmployeeQueryRepository(WarehouseDbContext context) : IEmployeeQuer
                 cancellationToken);
     }
 
+    public Task<bool> AnyEmployeeInWarehouseAsync(Guid warehouseId, CancellationToken cancellationToken = default)
+    {
+        return context.Employees.AsNoTracking().AnyAsync(emp => emp.WarehouseId == warehouseId, cancellationToken);
+    }
+
+    public Task<bool> AnyActiveEmployeeInWarehouseAsync(Guid warehouseId, CancellationToken cancellationToken = default)
+    {
+        return context.Employees.AsNoTracking().AnyAsync(
+            emp => emp.WarehouseId == warehouseId && emp.Status != EmployeeStatus.Ended,
+            cancellationToken);
+    }
+
     public async Task<Employee?> FindEmployeeById(Guid id, CancellationToken cancellationToken = default)
     {
         return await context.Employees

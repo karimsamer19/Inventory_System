@@ -1,18 +1,17 @@
-using System;
 using WarehouseModule.Application.Interfaces.Persistence.Repositories.PositionRepositories;
 using WarehouseModule.Domain.Entities;
 
 namespace WarehouseModule.Infrastructure.Persistence.Repositories.PositionRepositories;
 
-public class PositionCommandRepository : IPositionCommandRepository
+public class PositionCommandRepository(WarehouseDbContext context) : IPositionCommandRepository
 {
-    public Task AddAsync(Position position, CancellationToken cancellationToken = default)
+    public async Task AddAsync(Position position, CancellationToken cancellationToken = default)
     {
-        throw new NotImplementedException();
+        await context.Positions.AddAsync(position, cancellationToken);
     }
 
     public void Remove(Position position)
     {
-        throw new NotImplementedException();
+        context.Positions.Remove(position);
     }
 }

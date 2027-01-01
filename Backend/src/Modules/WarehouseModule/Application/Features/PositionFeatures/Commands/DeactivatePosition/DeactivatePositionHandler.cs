@@ -20,7 +20,7 @@ public class DeactivatePositionHandler(
             return PositionErrors.PositionNotFound(request.PositionId);
 
         // Deactivate Position 
-        if (!position.IsInactive())
+        if (position.IsInactive())
             return PositionErrors.PositionIsAlreadyInactive(position.Id);
         
         position.Deactivate(request.UpdatedById);

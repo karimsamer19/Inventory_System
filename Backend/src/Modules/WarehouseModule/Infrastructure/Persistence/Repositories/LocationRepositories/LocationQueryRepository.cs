@@ -86,4 +86,26 @@ public class LocationQueryRepository(WarehouseDbContext context) : ILocationQuer
     {
         return context.Locations.AnyAsync(l => l.LocationTypeId == locationTypeId, cancellationToken);
     }
+
+    public async Task<bool> IsDescendantAsync(Guid ancestorId, Guid targetId, CancellationToken cancellationToken = default)
+    {
+        HashSet<Guid> visited = [ancestorId];
+        List<Guid> currentLevel = [ancestorId];
+
+        while (currentLevel.Count > 0)
+        {
+            List<Guid> children = await context.Locations
+                .AsNoTracking()
+                .Where(l => l.ParentLocationId != null && currentLevel.Contains(l.ParentLocationId.Value))
+                .Select(l => l.Id)
+                .ToListAsync(cancellationToken);
+
+            if (children.Contains(targetId))
+                return true;
+
+            currentLevel = [.. children.Where(visited.Add)];
+        }
+
+        return false;
+    }
 }

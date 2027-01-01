@@ -1,3 +1,4 @@
+using WarehouseModule.Application.DTOs.LocationDTOs.Requests;
 using WarehouseModule.Application.DTOs.LocationDTOs.Responses;
 using WarehouseModule.Domain.Entities;
 
@@ -5,6 +6,19 @@ namespace WarehouseModule.Application.Common.Mappings;
 
 public static class LocationMapper
 {
+    public static Location ToLocation(CreateLocationRequest request, string createdById)
+    {
+        return new(
+            request.Name,
+            request.Code,
+            request.WarehouseId,
+            request.LocationTypeId,
+            request.LocationPurpose,
+            createdById,
+            request.ParentLocationId
+        );
+    }
+
     public static LocationResponse ToLocationResponse(Location location)
     {
         return new(

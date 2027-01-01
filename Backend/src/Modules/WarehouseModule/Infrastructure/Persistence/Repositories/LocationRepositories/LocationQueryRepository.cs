@@ -18,6 +18,13 @@ public class LocationQueryRepository(WarehouseDbContext context) : ILocationQuer
             .Where(l => l.WarehouseId == warehouseId)
             .ToListAsync(cancellationToken);
     }
+    public async Task<ICollection<Location>> GetChildrenByParentId(Guid parentLocationId, CancellationToken cancellationToken = default)
+    {
+        return await context.Locations
+            .AsNoTracking()
+            .Where(l => l.ParentLocationId == parentLocationId)
+            .ToListAsync(cancellationToken);
+    }
     public async Task<Location?> FindLocationById(Guid id, CancellationToken cancellationToken = default)
     {
         return await context.Locations

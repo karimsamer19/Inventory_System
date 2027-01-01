@@ -7,4 +7,9 @@
   <ItemGroup>
     <ProjectReference Include="..\Domain\BuildingBlocks.Domain.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Ardalis.Result" Version="10.1.0" />
+    <PackageReference Include="FluentValidation" Version="12.2.0" />
+    <PackageReference Include="Mediator.Abstractions" Version="3.0.2" />
+  </ItemGroup>
 </Project>

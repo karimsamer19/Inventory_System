@@ -5,7 +5,7 @@ using FluentValidation;
 using FluentValidation.Results;
 using Mediator;
 
-namespace WarehouseModule.Application.Behaviors;
+namespace BuildingBlocks.Application.Behaviors;
 
 public sealed class ValidationBehavior<TMessage, TResponse>(
     IEnumerable<IValidator<TMessage>> validators) : IPipelineBehavior<TMessage, TResponse>
@@ -22,14 +22,14 @@ public sealed class ValidationBehavior<TMessage, TResponse>(
             return await next(message, cancellationToken);
 
         var context = new ValidationContext<TMessage>(message);
+        List<ValidationFailure> failures = [];
 
-        ValidationResult[] validationResults = await Task.WhenAll(
-            validators.Select(v => v.ValidateAsync(context, cancellationToken)));
-
-        List<ValidationFailure> failures = validationResults
-            .SelectMany(r => r.Errors)
-            .Where(f => f is not null)
-            .ToList();
+        foreach (IValidator<TMessage> validator in validators)
+        {
+            ValidationResult result = await validator.ValidateAsync(context, cancellationToken);
+            if (!result.IsValid)
+                failures.AddRange(result.Errors);
+        }
 
         if (failures.Count == 0)
             return await next(message, cancellationToken);

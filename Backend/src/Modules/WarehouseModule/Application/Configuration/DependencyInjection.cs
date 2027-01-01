@@ -1,6 +1,6 @@
+using BuildingBlocks.Application.Behaviors;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
-using WarehouseModule.Application.Behaviors;
 
 namespace WarehouseModule.Application.Configuration;
 

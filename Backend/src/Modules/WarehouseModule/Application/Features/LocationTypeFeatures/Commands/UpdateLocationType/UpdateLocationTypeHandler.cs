@@ -30,10 +30,7 @@ public class UpdateLocationTypeHandler(
             return LocationTypeErrors.LocationTypeArchived(locationType.Id);
 
         // Update Data
-        if (string.IsNullOrWhiteSpace(dto.Name))
-            return LocationTypeErrors.InvalidName();
-
-        string name = dto.Name.Trim();
+        string name = dto.Name!.Trim();
 
         if (name == locationType.Name)
             return LocationTypeMapper.ToLocationTypeResponse(locationType);

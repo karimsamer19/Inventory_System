@@ -11,6 +11,13 @@ public class LocationQueryRepository(WarehouseDbContext context) : ILocationQuer
     {
         return await context.Locations.AsNoTracking().ToListAsync(cancellationToken);
     }
+    public async Task<ICollection<Location>> GetLocationsByWarehouseId(Guid warehouseId, CancellationToken cancellationToken = default)
+    {
+        return await context.Locations
+            .AsNoTracking()
+            .Where(l => l.WarehouseId == warehouseId)
+            .ToListAsync(cancellationToken);
+    }
     public async Task<Location?> FindLocationById(Guid id, CancellationToken cancellationToken = default)
     {
         return await context.Locations
@@ -35,22 +42,18 @@ public class LocationQueryRepository(WarehouseDbContext context) : ILocationQuer
             .Include(l => l.Warehouse)
             .FirstOrDefaultAsync(l => l.Code == code, cancellationToken);
     }
-
     public async Task<bool> AnyLocationById(Guid id, CancellationToken cancellationToken = default)
     {
         return await context.Locations.AnyAsync(l => l.Id == id, cancellationToken);
     }
-
     public async Task<bool> AnyLocationByName(string name, CancellationToken cancellationToken = default)
     {
         return await context.Locations.AnyAsync(l => l.Name == name, cancellationToken);
     }
-
     public async Task<bool> AnyLocationByCode(string code, CancellationToken cancellationToken = default)
     {
         return await context.Locations.AnyAsync(l => l.Code == code, cancellationToken);
     }
-
     public async Task<bool> AnyWithTypeIdAsync(Guid locationTypeId, CancellationToken cancellationToken = default)
     {
         return await context.Locations.AnyAsync(l => l.LocationTypeId == locationTypeId, cancellationToken);
@@ -63,5 +66,10 @@ public class LocationQueryRepository(WarehouseDbContext context) : ILocationQuer
                 && l.ParentLocation.LocationTypeId == parentTypeId,
             cancellationToken
         );
+    }
+
+    public Task<bool> AnyLocationOfTypeAsync(Guid locationTypeId, CancellationToken cancellationToken = default)
+    {
+        return context.Locations.AnyAsync(l => l.LocationTypeId == locationTypeId, cancellationToken);
     }
 }

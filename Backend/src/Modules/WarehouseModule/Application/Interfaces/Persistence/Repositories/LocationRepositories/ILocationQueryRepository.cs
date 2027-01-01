@@ -6,6 +6,7 @@ namespace WarehouseModule.Application.Interfaces.Persistence.Repositories.Locati
 public interface ILocationQueryRepository
 {
     Task<ICollection<Location>> Locations(CancellationToken cancellationToken = default);
+    Task<ICollection<Location>> GetLocationsByWarehouseId(Guid warehouseId, CancellationToken cancellationToken = default);
     Task<Location?> FindLocationById(Guid id, CancellationToken cancellationToken = default);
     Task<Location?> FindLocationByName(string name, CancellationToken cancellationToken = default);
     Task<Location?> FindLocationByCode(string code, CancellationToken cancellationToken = default);
@@ -14,4 +15,5 @@ public interface ILocationQueryRepository
     Task<bool> AnyLocationByCode(string code, CancellationToken cancellationToken = default);
     Task<bool> AnyWithTypeIdAsync(Guid id, CancellationToken cancellationToken = default);
     Task<bool> AnyChildOfTypeAsync(Guid parentTypeId, Guid childTypeId, CancellationToken cancellationToken = default);
+    Task<bool> AnyLocationOfTypeAsync(Guid locationTypeId, CancellationToken cancellationToken = default);
 }

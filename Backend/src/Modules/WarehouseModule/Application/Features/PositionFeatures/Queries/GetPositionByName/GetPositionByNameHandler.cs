@@ -14,11 +14,13 @@ public class GetPositionByNameHandler(IPositionQueryRepository positionQueryRepo
 {
     public async ValueTask<Result<PositionDetailsResponse>> Handle(GetPositionByNameQuery request, CancellationToken cancellationToken)
     {
+        string normalizedName = request.Name.Trim();
+
         // Find Position 
-        Position? position = await positionQueryRepository.FindPositionByName(request.Name, cancellationToken);
+        Position? position = await positionQueryRepository.FindPositionByName(normalizedName, cancellationToken);
 
         if (position == null)
-            return PositionErrors.PositionNotFound(request.Name);
+            return PositionErrors.PositionNotFound(normalizedName);
 
         return PositionMapper.ToPositionDetailsResponse(position);
     }

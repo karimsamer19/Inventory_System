@@ -1,3 +1,4 @@
+using BuildingBlocks.Application.Behaviors;
 using BuildingBlocks.Infrastructure.Configrations;
 using api.Configurations;
 using ProductModule.Infrastructure.Configuration;
@@ -45,6 +46,13 @@ builder.Services.AddSalesInfrastructure(builder.Configuration);
 
 // Add Transfer Module Services to the container
 builder.Services.AddTransferInfrastructure(builder.Configuration);
+
+// Register Mediator once at the composition root so SourceGenerator discovers all module handlers
+builder.Services.AddMediator(options =>
+{
+    options.ServiceLifetime = ServiceLifetime.Scoped;
+    options.PipelineBehaviors = [typeof(ValidationBehavior<,>)];
+});
 
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();

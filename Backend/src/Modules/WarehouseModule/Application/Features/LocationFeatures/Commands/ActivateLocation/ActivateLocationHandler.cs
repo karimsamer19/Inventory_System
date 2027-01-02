@@ -2,6 +2,7 @@ using Ardalis.Result;
 using Mediator;
 using WarehouseModule.Application.Common.Errors;
 using WarehouseModule.Application.Interfaces.Persistence.Repositories.LocationRepositories;
+using WarehouseModule.Application.Interfaces.Persistence.Repositories.WarehouseRepositories;
 using WarehouseModule.Application.Interfaces.Persistence.UnitOfWork;
 using WarehouseModule.Domain.Entities;
 
@@ -9,6 +10,7 @@ namespace WarehouseModule.Application.Features.LocationFeatures.Commands.Activat
 
 public class ActivateLocationHandler(
     ILocationQueryRepository locationQueryRepository,
+    IWarehouseQueryRepository warehouseQueryRepository,
     ICommitChanges commitChanges)
     : IRequestHandler<ActivateLocationCommand, Result>
 {
@@ -25,6 +27,15 @@ public class ActivateLocationHandler(
 
         if (location.IsArchived())
             return LocationErrors.LocationArchived(location.Id);
+
+        Warehouse? warehouse = await warehouseQueryRepository.FindWarehouseById(
+            location.WarehouseId,
+            cancellationToken);
+        if (warehouse is null)
+            return LocationErrors.WarehouseNotFound(location.WarehouseId);
+
+        if (!warehouse.IsActive())
+            return LocationErrors.WarehouseNotActive(warehouse.Id);
 
         if (location.ParentLocationId.HasValue)
         {

@@ -34,6 +34,7 @@ using WarehouseModule.Application.Interfaces.Persistence.Repositories.LocationTy
 using WarehouseModule.Application.Interfaces.Persistence.Repositories.PositionRepositories;
 using WarehouseModule.Application.Interfaces.Persistence.Repositories.WarehouseRepositories;
 using WarehouseModule.Application.Interfaces.Persistence.UnitOfWork;
+using WarehouseModule.Domain.Entities;
 using WarehouseModule.Domain.Enums;
 using WarehouseModule.Infrastructure.Persistence;
 using WarehouseModule.Infrastructure.Persistence.Repositories.EmployeeRepositories;
@@ -42,6 +43,7 @@ using WarehouseModule.Infrastructure.Persistence.Repositories.LocationTypeReposi
 using WarehouseModule.Infrastructure.Persistence.Repositories.PositionRepositories;
 using WarehouseModule.Infrastructure.Persistence.Repositories.WarehouseRepositories;
 using WarehouseModule.Infrastructure.Persistence.UnitOfWork;
+using WarehouseModuleTests.Data;
 using WarehouseModuleTests.IntegrationTests.Fixtures;
 
 namespace WarehouseModuleTests.IntegrationTests.Application;
@@ -148,7 +150,10 @@ public class WarehouseModuleIntegrationTests
             var changeParent = new ChangeLocationParentHandler(locQuery, ltQuery, uow);
             Assert.AreEqual(ResultStatus.Conflict, (await changeParent.Handle(new ChangeLocationParentCommand(zoneId, rackId, "u2"), CancellationToken.None)).Status);
 
-            var activate = new ActivateLocationHandler(locQuery, uow);
+            var activate = new ActivateLocationHandler(
+                locQuery,
+                s.GetRequiredService<IWarehouseQueryRepository>(),
+                uow);
             var deactivate = new DeactivateLocationHandler(locQuery, uow);
             var archive = new ArchiveLocationHandler(locQuery, stock, uow);
             var restore = new RestoreLocationHandler(locQuery, uow);
@@ -236,6 +241,56 @@ public class WarehouseModuleIntegrationTests
         using (var scope = sp.CreateScope())
         {
             Assert.IsNull(await scope.ServiceProvider.GetRequiredService<IEmployeeQueryRepository>().FindEmployeeById(empId, CancellationToken.None));
+        }
+    }
+
+    [TestMethod]
+    public async Task FindEmployeeByUserId_WithEndedAndCurrentAssignments_ShouldReturnCurrentAssignment()
+    {
+        await using var sp = BuildProvider();
+        var userId = Unique("employee");
+        var endedWarehouse = WarehouseTestData.CreateWarehouse(
+            name: Unique("EndedWarehouse"),
+            code: Unique("EndedCode"));
+        var currentWarehouse = WarehouseTestData.CreateWarehouse(
+            name: Unique("CurrentWarehouse"),
+            code: Unique("CurrentCode"));
+        var endedPosition = WarehousePositionTestData.CreatePosition(Unique("EndedPosition"));
+        var currentPosition = WarehousePositionTestData.CreatePosition(Unique("CurrentPosition"));
+        var endedEmployee = new Employee(
+            userId,
+            endedWarehouse.Id,
+            endedPosition.Id,
+            "admin",
+            DateTime.UtcNow.AddDays(30));
+        endedEmployee.EndAssignment("admin");
+        var currentEmployee = new Employee(
+            userId,
+            currentWarehouse.Id,
+            currentPosition.Id,
+            "admin",
+            DateTime.UtcNow.AddDays(30));
+
+        using (var scope = sp.CreateScope())
+        {
+            var context = scope.ServiceProvider.GetRequiredService<WarehouseDbContext>();
+            context.AddRange(
+                endedWarehouse,
+                currentWarehouse,
+                endedPosition,
+                currentPosition,
+                endedEmployee,
+                currentEmployee);
+            await context.SaveChangesAsync();
+        }
+
+        using (var scope = sp.CreateScope())
+        {
+            var employees = scope.ServiceProvider.GetRequiredService<IEmployeeQueryRepository>();
+            var found = await employees.FindEmployeeByUserId(userId, CancellationToken.None);
+
+            Assert.IsNotNull(found);
+            Assert.AreEqual(currentEmployee.Id, found.Id);
         }
     }
 }

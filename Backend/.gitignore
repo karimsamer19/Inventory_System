@@ -1,0 +1,7 @@
+*.log
+**/bin/
+**/obj/
+tools/
+.vscode/
+.editorconfig
+.env

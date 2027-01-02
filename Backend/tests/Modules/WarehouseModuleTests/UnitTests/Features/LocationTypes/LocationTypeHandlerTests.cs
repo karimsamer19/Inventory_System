@@ -122,7 +122,6 @@ public class LocationTypeHandlerTests
     }
 
     [TestMethod]
-    [Ignore("Known production bug: RemoveAllowedChildToLocationTypeHandler returns AllowedChildNotFound (NotFound) instead of AllowedChildInUse (Conflict) at RemoveAllowedChildToLocationTypeHandler.cs:37")]
     public async Task RemoveAllowedChildHandler_WhenInUse_ShouldReturnConflict()
     {
         var parent = LocationTypeTestData.CreateActiveLocationType();
@@ -138,7 +137,6 @@ public class LocationTypeHandlerTests
     }
 
     [TestMethod]
-    [Ignore("Known production bug: DeactivateLocationTypeHandler has inverted condition (!IsInactive()) making Deactivate() unreachable at DeactivateLocationTypeHandler.cs:22-26")]
     public async Task DeactivateLocationTypeHandler_WhenActive_ShouldDeactivateAndCommit()
     {
         var lt = LocationTypeTestData.CreateActiveLocationType();

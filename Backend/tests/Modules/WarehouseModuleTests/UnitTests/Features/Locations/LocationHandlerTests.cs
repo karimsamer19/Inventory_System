@@ -166,14 +166,17 @@ public class LocationHandlerTests
     [TestMethod]
     public async Task LocationLifecycleHandlers_ActivateDeactivateArchiveRestoreDelete_ShouldEnforceHierarchyAndStockRules()
     {
-        var parent = WarehouseLocationTestData.CreateLocation(name: "Zone A", code: "ZA");
-        var child = WarehouseLocationTestData.CreateLocation(name: "Rack A", code: "RA", parentLocationId: parent.Id);
+        var warehouse = WarehouseTestData.CreateActiveWarehouse();
+        var parent = WarehouseLocationTestData.CreateLocation(name: "Zone A", code: "ZA", warehouseId: warehouse.Id);
+        var child = WarehouseLocationTestData.CreateLocation(name: "Rack A", code: "RA", warehouseId: warehouse.Id, parentLocationId: parent.Id);
         AddChild(parent, child);
 
         _locQuery.Setup(r => r.FindLocationById(parent.Id, It.IsAny<CancellationToken>())).ReturnsAsync(parent);
         _locQuery.Setup(r => r.FindLocationById(child.Id, It.IsAny<CancellationToken>())).ReturnsAsync(child);
+        _whQuery.Setup(r => r.FindWarehouseById(warehouse.Id, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(warehouse);
 
-        var activate = new ActivateLocationHandler(_locQuery.Object, _commit.Object);
+        var activate = new ActivateLocationHandler(_locQuery.Object, _whQuery.Object, _commit.Object);
         var deactivate = new DeactivateLocationHandler(_locQuery.Object, _commit.Object);
         var archive = new ArchiveLocationHandler(_locQuery.Object, _stockChecker.Object, _commit.Object);
         var restore = new RestoreLocationHandler(_locQuery.Object, _commit.Object);
@@ -217,6 +220,23 @@ public class LocationHandlerTests
         // Delete child -> Success
         Assert.IsTrue((await delete.Handle(new DeleteLocationCommand(child.Id), CancellationToken.None)).IsSuccess);
         _locCmd.Verify(r => r.Remove(child), Times.Once);
+    }
+
+    [TestMethod]
+    public async Task ActivateLocationHandler_WhenWarehouseIsNotActive_ShouldReturnConflict()
+    {
+        var location = WarehouseLocationTestData.CreateLocation();
+        var warehouse = WarehouseTestData.CreateWarehouse();
+        _locQuery.Setup(r => r.FindLocationById(location.Id, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(location);
+        _whQuery.Setup(r => r.FindWarehouseById(location.WarehouseId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(warehouse);
+
+        var handler = new ActivateLocationHandler(_locQuery.Object, _whQuery.Object, _commit.Object);
+        var result = await handler.Handle(new ActivateLocationCommand(location.Id, "u2"), CancellationToken.None);
+
+        Assert.AreEqual(ResultStatus.Conflict, result.Status);
+        _commit.Verify(c => c.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [TestMethod]

@@ -77,6 +77,8 @@ public class EmployeeQueryRepository(WarehouseDbContext context) : IEmployeeQuer
     {
         return await context.Employees
             .Include(emp => emp.Position)
-            .FirstOrDefaultAsync(emp => userId == emp.UserId, cancellationToken);
+            .Where(emp => emp.UserId == userId && emp.Status != EmployeeStatus.Ended)
+            .OrderByDescending(emp => emp.AssignedAt)
+            .FirstOrDefaultAsync(cancellationToken);
     }
 }

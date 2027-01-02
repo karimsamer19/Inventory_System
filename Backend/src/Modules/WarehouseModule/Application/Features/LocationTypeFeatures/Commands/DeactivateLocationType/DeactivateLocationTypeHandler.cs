@@ -19,10 +19,13 @@ public class DeactivateLocationTypeHandler(
         if (locationType is null)
             return LocationTypeErrors.LocationTypeNotFound(request.LocationTypeId);
 
-        if (!locationType.IsInactive())
-            return Result.Success();
-        if (!locationType.IsDraft())
-            return LocationTypeErrors.LocationTypeNotDraft(request.LocationTypeId);
+        if (locationType.IsInactive())
+            return LocationTypeErrors.LocationTypeIsAlreadyInactive(request.LocationTypeId);
+        if (locationType.IsArchived())
+            return LocationTypeErrors.LocationTypeArchived(request.LocationTypeId);
+        if (locationType.IsDraft())
+            return LocationTypeErrors.LocationTypeIsDraft(request.LocationTypeId);
+
         locationType.Deactivate(request.DeactivatedBy);
 
         await commitChanges.SaveChangesAsync(cancellationToken);

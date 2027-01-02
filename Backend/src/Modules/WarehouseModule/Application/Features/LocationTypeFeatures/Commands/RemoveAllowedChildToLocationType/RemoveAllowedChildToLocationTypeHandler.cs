@@ -34,7 +34,7 @@ public class RemoveAllowedChildToLocationTypeHandler(
             locationType.Id, request.AllowedChildLocationTypeId, cancellationToken);
         
         if (isInUse)
-            return LocationTypeErrors.AllowedChildNotFound(request.AllowedChildLocationTypeId);
+            return LocationTypeErrors.AllowedChildInUse(request.AllowedChildLocationTypeId);
 
         locationType.RemoveAllowedChild(request.AllowedChildLocationTypeId, request.UpdatedBy);
 

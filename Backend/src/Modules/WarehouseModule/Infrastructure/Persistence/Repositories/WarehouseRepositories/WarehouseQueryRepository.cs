@@ -8,7 +8,7 @@ public class WarehouseQueryRepository(WarehouseDbContext context) : IWarehouseQu
 {
     public async Task<ICollection<Warehouse>> Warehouses(CancellationToken cancellationToken = default)
     {
-        return await context.Warehouses.ToListAsync(cancellationToken);
+        return await context.Warehouses.AsNoTracking().ToListAsync(cancellationToken);
     }
     public async Task<Warehouse?> FindWarehouseById(Guid id, CancellationToken cancellationToken = default)
     {

@@ -43,6 +43,9 @@ public static class LocationErrors
     public static Result WarehouseArchived(Guid warehouseId) =>
         Result.Conflict($"Warehouse with Id:{warehouseId} is Archived", "Cannot create location in an archived warehouse");
 
+    public static Result WarehouseNotActive(Guid warehouseId) =>
+        Result.Conflict($"Warehouse with Id:{warehouseId} is not Active", "Only locations in active warehouses can be activated");
+
     public static Result LocationTypeNotActive(Guid locationTypeId) =>
         Result.Conflict($"Location Type with Id:{locationTypeId} is not Active", "Location Type must be active");
 

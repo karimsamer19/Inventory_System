@@ -9,7 +9,7 @@ public class PositionQueryRepository(WarehouseDbContext context) : IPositionQuer
 {
     public async Task<ICollection<Position>> Positions(CancellationToken cancellationToken = default)
     {
-        return await context.Positions.ToListAsync(cancellationToken);
+        return await context.Positions.AsNoTracking().ToListAsync(cancellationToken);
     }
     public async Task<Position?> FindPositionById(Guid id, CancellationToken cancellationToken = default)
     {
